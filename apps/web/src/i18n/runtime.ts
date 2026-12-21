@@ -67,6 +67,8 @@ function activateLocale(locale: string): void {
 function applyLanguageSetting(): void {
   // Not desktopBridge.getSystemLocale(): that is the regional/time locale, not the UI language.
   requestedLocale = resolveWebLocaleSelection(getClientSettings().language, navigator.languages);
+  const startupLabel = document.getElementById("boot-shell-progress");
+  if (startupLabel) startupLabel.lang = requestedLocale.catalogLocale;
   void whenLocaleReady();
 }
 

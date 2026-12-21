@@ -21,9 +21,9 @@ pnpm run dev --browser
 
 ## 构建 Mac 桌面版
 
-首个公开版本只提供源码。在 Apple 芯片的 Mac 上，安装上述依赖、Xcode 命令行工具和 Rust 稳定版工具链，然后运行 `pnpm run dist:desktop:dmg:arm64`。打开 `release` 目录下生成的 DMG，将带灯塔图标的 AgentHarbor 拖入「应用程序」。
+当前版本提供源码。在 Apple 芯片的 Mac 上，安装上述依赖、Xcode 命令行工具和 Rust 稳定版工具链，然后运行 `pnpm run dist:desktop:dmg:arm64`。打开 `release` 目录下生成的 DMG，将带灯塔图标的 AgentHarbor 拖入「应用程序」。
 
-本地构建默认采用临时签名，未经 Apple 公证。重新构建后，macOS 可能再次询问是否允许访问钥匙串。
+本地构建默认采用临时签名，未经 Apple 公证。重新构建后，macOS 可能再次询问是否允许访问钥匙串。已有 Developer ID Application 证书的维护者可使用同一签名身份运行 `pnpm run dist:desktop:dmg:arm64 --signed`。此模式会校验签名和应用标识，公证需要另行配置。
 
 桌面版和网页版共用 `~/.agentharbor/userdata`。如果网页版正在运行，请先在启动它的终端按 Control+C，再打开桌面版。AgentVela 仍然使用自己的数据目录。桌面版不会接管 AgentVela 的命令或自动安装上游更新。
 

@@ -25,7 +25,7 @@ The root development commands use `~/.agentharbor/userdata`, skip database seedi
 
 ## Releases
 
-The first public release ships source code. To build an Apple silicon disk image, install Xcode Command Line Tools and stable Rust, then run `pnpm run dist:desktop:dmg:arm64` after installing dependencies. Local builds use ad hoc signing by default. macOS may ask again for Keychain access after a rebuild.
+Releases currently ship source code. To build an Apple silicon disk image, install Xcode Command Line Tools and stable Rust, then run `pnpm run dist:desktop:dmg:arm64` after installing dependencies. Local builds use ad hoc signing by default. macOS may ask again for Keychain access after a rebuild. Maintainers with a Developer ID Application certificate can reuse the same identity with `pnpm run dist:desktop:dmg:arm64 --signed`. This mode verifies the signature and app identifier. Notarization requires separate configuration.
 
 ## Integration notes
 

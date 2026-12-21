@@ -702,22 +702,48 @@
       </div>
     </div>
     <script>
-      const migrationLabel = document.getElementById("boot-shell-progress");
-      const readMigrationProgress = window.desktopBridge?.getDatabaseMigrationProgress;
-      if (readMigrationProgress && migrationLabel) {
-        const updateMigrationProgress = async () => {
-          if (!migrationLabel.isConnected) return;
-          try {
-            const progress = await readMigrationProgress();
-            migrationLabel.textContent = progress
-              ? `Upgrading database (${progress.current} of ${progress.total})`
-              : "";
-          } catch {
-            migrationLabel.textContent = "";
-          }
-          if (migrationLabel.isConnected) setTimeout(updateMigrationProgress, 1000);
+      const startupLabel = document.getElementById("boot-shell-progress");
+      if (startupLabel) {
+        const readProgress = window.desktopBridge?.getDatabaseMigrationProgress;
+        let migration = null;
+        let slow = false;
+        const renderStatus = () => {
+          const zh = /^zh(-|$)/i.test(startupLabel.lang || navigator.language);
+          const message = migration
+            ? zh
+              ? `正在升级数据库（${migration.current}/${migration.total}）`
+              : `Upgrading database (${migration.current} of ${migration.total})`
+            : slow
+              ? zh
+                ? "启动时间较长，请检查是否有待处理的系统提示。"
+                : "Startup is taking longer than usual. Check for a system prompt."
+              : zh
+                ? "正在启动 AgentHarbor…"
+                : "Starting AgentHarbor…";
+          if (startupLabel.textContent !== message) startupLabel.textContent = message;
         };
-        void updateMigrationProgress();
+        // Keep fast launches quiet. A pending IPC call must never block the slow-start hint.
+        setTimeout(() => {
+          if (startupLabel.isConnected) renderStatus();
+        }, 900);
+        setTimeout(() => {
+          if (!startupLabel.isConnected) return;
+          slow = true;
+          renderStatus();
+        }, 8000);
+        const pollMigration = async () => {
+          if (!startupLabel.isConnected || !readProgress) return;
+          const previous = migration;
+          try {
+            migration = await readProgress();
+          } catch {
+            migration = null;
+          }
+          if (!startupLabel.isConnected) return;
+          if (previous || migration || startupLabel.textContent) renderStatus();
+          setTimeout(pollMigration, 1000);
+        };
+        void pollMigration();
       }
     </script>
     <script type="module" src="/src/bootstrap.ts"></script>

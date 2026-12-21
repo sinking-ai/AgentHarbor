@@ -4,6 +4,18 @@
 
 ## Unreleased · 待发布
 
+## [0.1.37](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.37) · 2026-12-22
+
+- **钥匙串**。没有连接目录且没有旧连接需要迁移时，桌面端跳过安全存储检查。已保存的远程凭据仍需解密。
+- **启动反馈**。启动超过约 1 秒时显示状态，超过 8 秒时提醒检查系统弹窗。数据库升级期间优先显示实际进度。
+- **Mac 打包**。显式要求签名时，打包流程会检查应用标识和 Apple 签名。普通本地构建仍使用临时签名，更新后 macOS 可能再次要求授权。
+
+无需重新导入会话。本次仅发布源码。
+
+### English
+
+Local-only startup skips the connection store's Keychain check when there is nothing to migrate. Slow launches show a status message while database progress takes priority. Signed macOS builds now verify the bundle identity and Apple signature. Local ad hoc builds can still prompt after updates. This release ships source only.
+
 ## [0.1.36](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.36) · 2026-12-22
 
 首个公开源码版。沿用应用已有版本号，以下改动汇总了公开前的开发工作。

@@ -2695,6 +2695,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   if (platform === "mac") {
     const path = yield* Path.Path;
     const repoRoot = yield* RepoRoot;
+    // A requested signed update must not silently fall back to a new ad hoc identity.
+    buildConfig.forceCodeSigning = signed;
     buildConfig.mac = {
       target: [target],
       icon: "icon.icns",
@@ -3417,28 +3419,53 @@ export class MacPackagedAppMissingError extends Schema.TaggedError<MacPackagedAp
 }
 
 export const validateMacPackagedPayload = Effect.fn("desktopArtifact.validateMacPackagedPayload")(
-  function* (input: { readonly stageDistDir: string; readonly verbose?: boolean }) {
+  function* (input: {
+    readonly stageDistDir: string;
+    readonly verbose?: boolean;
+    readonly signed?: boolean;
+    readonly skipBundleProbe?: boolean;
+  }) {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const asarPaths: string[] = [];
+    const bundles: string[] = [];
     for (const entry of yield* fs.readDirectory(input.stageDistDir)) {
       if (!entry.startsWith("mac")) continue;
       const outputDir = path.join(input.stageDistDir, entry);
       const apps = yield* fs.readDirectory(outputDir).pipe(Effect.orElseSucceed(() => []));
       for (const app of apps) {
         if (app.endsWith(".app")) {
-          asarPaths.push(path.join(outputDir, app, "Contents/Resources/app.asar"));
+          bundles.push(path.join(outputDir, app));
         }
       }
     }
-    if (asarPaths.length === 0) {
+    if (bundles.length === 0) {
       return yield* new MacPackagedAppMissingError({ stageDistDir: input.stageDistDir });
     }
-    for (const asarPath of asarPaths) {
-      yield* verifyPackagedBundleIsSelfContained({ asarPath, verbose: input.verbose ?? false });
+    for (const bundle of bundles) {
+      // With a custom sign hook electron-builder can skip signing when no identity matches.
+      if (input.signed) {
+        yield* runCommand(
+          ChildProcess.make("/usr/bin/codesign", [
+            "--verify",
+            "--strict",
+            `-R=anchor apple generic and identifier "${DESKTOP_APP_ID}"`,
+            bundle,
+          ]),
+          {
+            label: "Verify the signed AgentHarbor bundle and Apple signing identity",
+            verbose: input.verbose ?? false,
+          },
+        );
+      }
+      if (!input.skipBundleProbe) {
+        yield* verifyPackagedBundleIsSelfContained({
+          asarPath: path.join(bundle, "Contents/Resources/app.asar"),
+          verbose: input.verbose ?? false,
+        });
+      }
     }
     yield* Effect.log(
-      `[desktop-artifact] Validated macOS payload (${String(asarPaths.length)} app bundle(s)).`,
+      `[desktop-artifact] Validated macOS payload (${String(bundles.length)} app bundle(s)).`,
     );
   },
 );
@@ -3980,9 +4007,14 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   ) {
     yield* validateLinuxPackagedPayload({ stageDistDir, verbose: options.verbose });
   }
-  // x64 builds on arm64 runners; the arm64 check covers the shared JS bundle.
-  if (options.platform === "mac" && options.arch === "arm64" && hostPlatform === "darwin") {
-    yield* validateMacPackagedPayload({ stageDistDir, verbose: options.verbose });
+  if (options.platform === "mac" && hostPlatform === "darwin") {
+    yield* validateMacPackagedPayload({
+      stageDistDir,
+      verbose: options.verbose,
+      signed: options.signed,
+      // x64 builds on arm64 runners. Verify signing for both, probe shared JS only on arm64.
+      skipBundleProbe: options.arch !== "arm64",
+    });
   }
 
   const copiedArtifacts = yield* copyDesktopBuildArtifacts(

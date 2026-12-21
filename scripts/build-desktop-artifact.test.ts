@@ -595,6 +595,23 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     }),
   );
 
+  it.effect("requires a signing identity only for signed macOS builds", () =>
+    Effect.gen(function* () {
+      for (const signed of [false, true]) {
+        const config = yield* createBuildConfig(
+          "mac",
+          "dmg",
+          "0.1.37",
+          signed,
+          false,
+          undefined,
+          undefined,
+        );
+        assert.equal(config.forceCodeSigning, signed);
+      }
+    }),
+  );
+
   it.effect("declares Calendar and Apple Events access for hosted commands in macOS builds", () =>
     Effect.gen(function* () {
       for (const version of ["0.1.0", "0.1.1-nightly.20261019.1"]) {
@@ -1422,6 +1439,21 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
 
         assert.instanceOf(error, BundleNotSelfContainedError);
         assert.include(error.output, "t3code-deliberately-missing-package");
+      }),
+    ),
+  );
+
+  it.effect("rejects an unsigned app in a signed macOS stage even without the JS probe", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        if ((yield* HostProcess.Platform) !== "darwin") return;
+        const fixture = yield* makePackagedAppFixture({});
+        const error = yield* validateMacPackagedPayload({
+          stageDistDir: fixture.stageDistDir,
+          signed: true,
+          skipBundleProbe: true,
+        }).pipe(Effect.flip);
+        assert.instanceOf(error, BuildCommandFailedError);
       }),
     ),
   );
