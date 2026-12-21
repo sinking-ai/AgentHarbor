@@ -1,0 +1,11 @@
+<!-- The AgentVela mark, full bleed, so it renders as large as other apps' status bar icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="128" android:viewportHeight="128">
+    <group android:translateX="-8" android:translateY="-6" android:scaleX="1.15" android:scaleY="1.15">
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M18,42L42,32C46,53 50,74 53,94H40C31,77 23,60 18,42Z" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M86,28L108,21C102,52 90,80 74,104H63C68,78 76,52 86,28Z" />
+    </group>
+</vector>

@@ -1,0 +1,133 @@
+import type { ResourceTelemetryProcess, ResourceTelemetrySourceStatus } from "@t3tools/contracts";
+import { msg } from "gt-react";
+
+import { m, type MessageResolver } from "../../i18n/messages";
+import { formatFixed } from "../../lib/formatBytes";
+
+export function processIdentityKey(process: Pick<ResourceTelemetryProcess, "identity">): string {
+  return `${process.identity.pid}:${process.identity.startTimeMs}`;
+}
+
+export function visibleResourceTelemetryProcesses(
+  processes: ReadonlyArray<ResourceTelemetryProcess>,
+  collapsed: ReadonlySet<string>,
+): ReadonlyArray<ResourceTelemetryProcess> {
+  const childrenByParent = new Map<number, ResourceTelemetryProcess[]>();
+  for (const process of processes) {
+    const children = childrenByParent.get(process.ppid) ?? [];
+    children.push(process);
+    childrenByParent.set(process.ppid, children);
+  }
+
+  const hidden = new Set<string>();
+  const hideDescendants = (pid: number): void => {
+    for (const child of childrenByParent.get(pid) ?? []) {
+      // Depth 0 rows are their own roots, e.g. the server launched by Electron main.
+      if (child.depth === 0) continue;
+      const key = processIdentityKey(child);
+      if (hidden.has(key)) continue;
+      hidden.add(key);
+      hideDescendants(child.identity.pid);
+    }
+  };
+  for (const process of processes) {
+    if (collapsed.has(processIdentityKey(process))) {
+      hideDescendants(process.identity.pid);
+    }
+  }
+  return processes.filter((process) => !hidden.has(processIdentityKey(process)));
+}
+
+export function shouldShowResourceMonitorRetry(input: {
+  readonly nativeStatus: ResourceTelemetrySourceStatus | null;
+  readonly error: string | null;
+}): boolean {
+  return (
+    (input.nativeStatus === null && input.error !== null) ||
+    input.nativeStatus === "degraded" ||
+    input.nativeStatus === "unavailable" ||
+    input.nativeStatus === "stopped"
+  );
+}
+
+export function resourceHistoryBarHeight(input: {
+  readonly value: number;
+  readonly max: number;
+  readonly minimumVisiblePercent: number;
+}): number {
+  if (input.value <= 0) return 0;
+  return Math.max(input.minimumVisiblePercent, (input.value / Math.max(1, input.max)) * 100);
+}
+
+export function resourceHistoryCpuScaleMax(
+  buckets: ReadonlyArray<{ readonly avgCpuPercent: number }>,
+): number {
+  return Math.max(1, ...buckets.map((bucket) => bucket.avgCpuPercent));
+}
+
+export function formatCpuPercent(value: number): string {
+  // Round like toFixed first: ICU rounds ties such as 0.15 up to 0.2.
+  return formatFixed(Number(value.toFixed(1)), 1);
+}
+
+export function formatDurationSeconds(value: number): string {
+  const rounded = Number(value.toFixed(2));
+  return formatFixed(rounded, Number.isInteger(rounded) ? 0 : 2);
+}
+
+export function formatDurationMicros(value: number): string {
+  if (value < 1_000) return `${Math.round(value)} µs`;
+  if (value < 1_000_000) return `${formatDurationSeconds(value / 1_000)} ms`;
+  return `${formatDurationSeconds(value / 1_000_000)} s`;
+}
+
+export function formatCpuTime(seconds: number, resolve: MessageResolver = m): string {
+  const format = (value: number, digits: number) =>
+    formatFixed(value, Number.isInteger(value) ? 0 : digits);
+  // Pick the unit after rounding so 59.97 seconds never renders as "60s".
+  const secondDigits = seconds >= 10 ? 1 : 2;
+  const shortSeconds = Number(seconds.toFixed(secondDigits));
+  if (shortSeconds < 60) {
+    return resolve(
+      msg("{value}s", {
+        value: format(shortSeconds, secondDigits),
+        $context: "CPU time in seconds",
+      }),
+    );
+  }
+  const minutes = seconds / 60;
+  const minuteDigits = minutes >= 10 ? 1 : 2;
+  const shortMinutes = Number(minutes.toFixed(minuteDigits));
+  if (shortMinutes < 60) {
+    return resolve(
+      msg("{value}m", {
+        value: format(shortMinutes, minuteDigits),
+        $context: "CPU time in minutes",
+      }),
+    );
+  }
+  return resolve(
+    msg("{value}h", {
+      value: format(Number((seconds / 3_600).toFixed(2)), 2),
+      $context: "CPU time in hours",
+    }),
+  );
+}
+
+export function formatSamplingStatus(intervalMs: number, resolve: MessageResolver = m): string {
+  // The server reports 0 while the native monitor is idle and samples only on request.
+  if (intervalMs <= 0) return resolve(msg("Sampling on demand"));
+  if (intervalMs < 1_000) {
+    return resolve(msg("Sampling every {ms} ms", { ms: Math.round(intervalMs) }));
+  }
+  const seconds = intervalMs / 1_000;
+  return resolve(
+    msg(
+      "{count, plural, one {Sampling every {seconds} second} other {Sampling every {seconds} seconds}}",
+      {
+        count: seconds,
+        seconds: seconds.toLocaleString(undefined, { maximumFractionDigits: 1 }),
+      },
+    ),
+  );
+}

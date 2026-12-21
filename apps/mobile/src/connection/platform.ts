@@ -1,0 +1,174 @@
+import { ClientCapabilities, PlatformConnectionSource } from "@t3tools/client-runtime/platform";
+import {
+  ConnectionBlockedError,
+  ConnectionTransientError,
+  Wakeups,
+} from "@t3tools/client-runtime/connection";
+import { RelaySession } from "@t3tools/client-runtime/relay";
+import * as Clock from "effect/Clock";
+import { msg } from "gt-react-native";
+import { m } from "../i18n/messages";
+import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import * as Queue from "effect/Queue";
+import * as Stream from "effect/Stream";
+import Constants from "expo-constants";
+import * as Network from "expo-network";
+import { AppState } from "react-native";
+
+import { authClientMetadata } from "../lib/authClientMetadata";
+import * as Runtime from "../lib/runtime";
+import * as MobileStorage from "../persistence/mobile-storage";
+import { mobileApplicationActiveWakeup } from "./app-state-wakeups";
+import * as EnvironmentOwnedDataCleanup from "./environment-owned-data-cleanup";
+import { createMobileNetworkState } from "./network-state";
+import * as ConnectionStorage from "./storage";
+
+const mobileNetworkState = createMobileNetworkState({
+  getNetworkState: () => Network.getNetworkStateAsync(),
+  addNetworkStateListener: (listener) => Network.addNetworkStateListener(listener),
+  addAppStateListener: (listener) => AppState.addEventListener("change", listener),
+});
+
+const layerConnectivity = mobileNetworkState.layerConnectivity;
+const networkPathChanges = mobileNetworkState.networkPathChanges;
+
+const layerWakeups = Layer.effect(
+  Wakeups.ConnectionWakeups,
+  Effect.map(RelaySession.RelayAuthSession, (relaySession) =>
+    Wakeups.ConnectionWakeups.of({
+      changes: Stream.mergeAll(
+        [
+          Stream.callback<"application-active-probe" | "application-active-long">((queue) =>
+            Effect.acquireRelease(
+              Effect.gen(function* () {
+                const nowMs = yield* Clock.currentTimeMillis;
+                let backgroundedAtMs = AppState.currentState === "background" ? nowMs : null;
+                return AppState.addEventListener("change", (state) => {
+                  if (state === "background") {
+                    backgroundedAtMs = Date.now();
+                    return;
+                  }
+                  if (state === "active") {
+                    const wakeup = mobileApplicationActiveWakeup(backgroundedAtMs, Date.now());
+                    if (wakeup !== null) Queue.offerUnsafe(queue, wakeup);
+                    backgroundedAtMs = null;
+                  }
+                });
+              }),
+              (subscription) => Effect.sync(() => subscription.remove()),
+            ).pipe(Effect.asVoid),
+          ),
+          relaySession.accountChanges.pipe(Stream.map(() => "credentials-changed" as const)),
+          networkPathChanges,
+        ],
+        { concurrency: "unbounded" },
+      ),
+    }),
+  ),
+);
+
+const layerCapabilities = Layer.effectContext(
+  Effect.gen(function* () {
+    const storage = yield* MobileStorage.MobileStorage;
+    return Context.make(
+      ClientCapabilities.PrimaryEnvironmentAuth,
+      ClientCapabilities.PrimaryEnvironmentAuth.of({
+        bearerToken: Effect.succeedNone,
+      }),
+    ).pipe(
+      Context.add(
+        ClientCapabilities.RelayDeviceIdentity,
+        ClientCapabilities.RelayDeviceIdentity.of({
+          deviceId: storage.loadOrCreateAgentAwarenessDeviceId.pipe(
+            Effect.mapError(
+              (cause) =>
+                new ConnectionTransientError({
+                  reason: "remote-unavailable",
+                  detail: m(
+                    msg("Could not load the mobile device identity: {cause}", {
+                      cause: String(cause),
+                    }),
+                  ),
+                }),
+            ),
+            Effect.asSome,
+          ),
+        }),
+      ),
+      Context.add(
+        ClientCapabilities.ClientPresentation,
+        ClientCapabilities.ClientPresentation.of({
+          metadata: authClientMetadata(Constants.expoConfig?.version),
+        }),
+      ),
+      Context.add(
+        ClientCapabilities.SshEnvironmentGateway,
+        ClientCapabilities.SshEnvironmentGateway.of({
+          provision: Effect.fn("ClientCapabilities.SshEnvironmentGateway.provision")(() =>
+            Effect.fail(
+              new ConnectionBlockedError({
+                reason: "unsupported",
+                detail: m(
+                  msg("{feature} environments are only available in the desktop app.", {
+                    feature: "SSH",
+                  }),
+                ),
+              }),
+            ),
+          ),
+          prepare: Effect.fn("ClientCapabilities.SshEnvironmentGateway.prepare")(() =>
+            Effect.fail(
+              new ConnectionBlockedError({
+                reason: "unsupported",
+                detail: m(
+                  msg("{feature} environments are only available in the desktop app.", {
+                    feature: "SSH",
+                  }),
+                ),
+              }),
+            ),
+          ),
+          disconnect: Effect.fn("ClientCapabilities.SshEnvironmentGateway.disconnect")(
+            () => Effect.void,
+          ),
+        }),
+      ),
+    );
+  }),
+);
+
+const layerPlatformConnectionSource = Layer.succeed(
+  PlatformConnectionSource.PlatformConnectionSource,
+  PlatformConnectionSource.PlatformConnectionSource.of({
+    registrations: Stream.empty,
+  }),
+);
+
+const layerProvidedConnectionStorage = ConnectionStorage.layer.pipe(Layer.provide(Runtime.layer));
+const layerProvidedWakeups = layerWakeups.pipe(Layer.provide(Runtime.layer));
+const layerProvidedCapabilities = layerCapabilities.pipe(Layer.provide(Runtime.layer));
+
+type ConnectionPlatformLayerSource =
+  | typeof layerProvidedConnectionStorage
+  | typeof Runtime.layer
+  | typeof layerConnectivity
+  | typeof layerProvidedWakeups
+  | typeof layerProvidedCapabilities
+  | typeof layerPlatformConnectionSource
+  | typeof EnvironmentOwnedDataCleanup.layer;
+
+export const layer: Layer.Layer<
+  Layer.Success<ConnectionPlatformLayerSource>,
+  Layer.Error<ConnectionPlatformLayerSource>,
+  Layer.Services<ConnectionPlatformLayerSource>
+> = Layer.mergeAll(
+  layerProvidedConnectionStorage,
+  Runtime.layer,
+  layerConnectivity,
+  layerProvidedWakeups,
+  layerProvidedCapabilities,
+  layerPlatformConnectionSource,
+  EnvironmentOwnedDataCleanup.layer,
+);

@@ -1,0 +1,64 @@
+import {
+  DesktopUpdateActionResultSchema,
+  DesktopUpdateCheckResultSchema,
+  DesktopUpdateStateSchema,
+} from "@t3tools/contracts";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
+
+import * as DesktopUpdates from "../../updates/DesktopUpdates.ts";
+import * as IpcChannels from "../channels.ts";
+import * as DesktopIpc from "../DesktopIpc.ts";
+
+export const getUpdateState = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.UPDATE_GET_STATE_CHANNEL,
+  payload: Schema.Void,
+  result: DesktopUpdateStateSchema,
+  handler: Effect.fn("desktop.ipc.updates.getState")(function* () {
+    const updates = yield* DesktopUpdates.DesktopUpdates;
+    return yield* updates.getState;
+  }),
+});
+
+export const setUpdateMirrorUrl = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.UPDATE_SET_MIRROR_URL_CHANNEL,
+  payload: Schema.NullOr(Schema.String),
+  result: DesktopUpdateStateSchema,
+  handler: Effect.fn("desktop.ipc.updates.setMirrorUrl")(function* (mirrorUrl) {
+    const updates = yield* DesktopUpdates.DesktopUpdates;
+    return yield* updates.setMirrorUrl(mirrorUrl);
+  }),
+});
+
+export const downloadUpdate = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.UPDATE_DOWNLOAD_CHANNEL,
+  payload: Schema.Void,
+  result: DesktopUpdateActionResultSchema,
+  handler: Effect.fn("desktop.ipc.updates.download")(function* () {
+    const updates = yield* DesktopUpdates.DesktopUpdates;
+    return yield* updates.download;
+  }),
+});
+
+export const installUpdate = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.UPDATE_INSTALL_CHANNEL,
+  /** A version installs only that downloaded build, never one that replaced it. */
+  payload: Schema.UndefinedOr(Schema.String),
+  result: DesktopUpdateActionResultSchema,
+  handler: Effect.fn("desktop.ipc.updates.install")(function* (expectedVersion) {
+    const updates = yield* DesktopUpdates.DesktopUpdates;
+    if (expectedVersion === undefined) return yield* updates.install;
+    const { accepted, completed, state } = yield* updates.installPrepared(expectedVersion);
+    return { accepted, completed, state };
+  }),
+});
+
+export const checkForUpdate = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.UPDATE_CHECK_CHANNEL,
+  payload: Schema.Void,
+  result: DesktopUpdateCheckResultSchema,
+  handler: Effect.fn("desktop.ipc.updates.check")(function* () {
+    const updates = yield* DesktopUpdates.DesktopUpdates;
+    return yield* updates.check("web-ui");
+  }),
+});

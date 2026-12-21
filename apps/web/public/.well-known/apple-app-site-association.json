@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "ARK85ZXQ4Z.io.github.redwolf2019.agentvela",
+          "ARK85ZXQ4Z.io.github.redwolf2019.agentvela.preview",
+          "ARK85ZXQ4Z.io.github.redwolf2019.agentvela.dev"
+        ],
+        "components": [{ "/": "/threads/*" }]
+      }
+    ]
+  }
+}

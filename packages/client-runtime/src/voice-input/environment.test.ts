@@ -1,0 +1,186 @@
+import { describe, expect, it } from "@effect/vitest";
+import {
+  DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+  EnvironmentId,
+  type EnvironmentSpeechModel,
+} from "@t3tools/contracts";
+import { encodeSpeechPcmRequest, speechPcm16ToFloat32 } from "@t3tools/shared/speech";
+import * as Effect from "effect/Effect";
+import { HttpClient, HttpClientResponse } from "effect/http";
+
+import { BearerConnectionTarget, type PreparedConnection } from "../connection/model.ts";
+import * as RpcHttp from "../rpc/http.ts";
+import {
+  getEnvironmentSpeechStreamUrl,
+  installEnvironmentSpeechModel,
+  transcribeEnvironmentPcm,
+} from "./environment.ts";
+
+const ENVIRONMENT_ID = EnvironmentId.make("environment-1");
+const PREPARED: PreparedConnection = {
+  environmentId: ENVIRONMENT_ID,
+  label: "Remote environment",
+  httpBaseUrl: "https://remote.example.test",
+  socketUrl: "wss://remote.example.test/ws",
+  httpAuthorization: { _tag: "Bearer", token: "token" },
+  target: new BearerConnectionTarget({
+    environmentId: ENVIRONMENT_ID,
+    label: "Remote environment",
+    connectionId: "connection-1",
+  }),
+};
+
+const model = (
+  state: EnvironmentSpeechModel["state"],
+  active: boolean,
+): EnvironmentSpeechModel => ({
+  id: "voxtral-mini",
+  name: "Voxtral Mini",
+  description: "",
+  size: 1,
+  languages: ["en"],
+  accuracy: 1,
+  speed: 1,
+  recommended: false,
+  supportsStreaming: false,
+  supportsLanguageDetection: false,
+  supportsTranslation: false,
+  active,
+  state,
+});
+
+describe("installEnvironmentSpeechModel", () => {
+  it.effect.each([
+    {
+      name: "keeps the current model after a cancelled download",
+      downloaded: model("downloadable", false),
+      selects: false,
+    },
+    {
+      name: "selects the model once its download finishes",
+      downloaded: model("installed", false),
+      selects: true,
+    },
+    {
+      name: "leaves a model already in use alone",
+      downloaded: model("installed", true),
+      selects: false,
+    },
+  ])("$name", ({ downloaded, selects }) =>
+    Effect.gen(function* () {
+      const paths: string[] = [];
+      const client = HttpClient.make((request) => {
+        const path = new URL(request.url).pathname;
+        paths.push(path);
+        const answer = path.endsWith("/select") ? model("installed", true) : downloaded;
+        return Effect.succeed(
+          HttpClientResponse.fromWeb(request, Response.json({ models: [answer] })),
+        );
+      });
+
+      const { models } = yield* installEnvironmentSpeechModel(PREPARED, downloaded.id).pipe(
+        Effect.provideService(HttpClient.HttpClient, client),
+      );
+
+      expect(paths).toEqual([
+        "/api/voice/models/download",
+        ...(selects ? ["/api/voice/models/select"] : []),
+      ]);
+      expect(models[0]?.active).toBe(selects || downloaded.active);
+    }),
+  );
+
+  it.effect("keeps the current model when cancellation leaves the weights installed", () =>
+    Effect.gen(function* () {
+      const downloaded = model("installed", false);
+      const client = HttpClient.make((request) =>
+        Effect.succeed(
+          HttpClientResponse.fromWeb(
+            request,
+            Response.json(
+              new URL(request.url).pathname.endsWith("/select")
+                ? { models: [model("installed", true)] }
+                : { models: [downloaded], cancelled: true },
+            ),
+          ),
+        ),
+      );
+      const { models } = yield* installEnvironmentSpeechModel(PREPARED, downloaded.id).pipe(
+        Effect.provideService(HttpClient.HttpClient, client),
+      );
+      expect(models).toEqual([downloaded]);
+    }),
+  );
+
+  it.effect("preserves /e/:endpointKey prefixes in the speech stream websocket URL", () =>
+    Effect.gen(function* () {
+      const requestedUrls: Array<string> = [];
+      const client = HttpClient.make((request) => {
+        requestedUrls.push(request.url);
+        return Effect.succeed(
+          HttpClientResponse.fromWeb(
+            request,
+            Response.json({
+              ticket: "voice-ticket",
+              expiresAt: "2026-06-01T00:05:00.000Z",
+            }),
+          ),
+        );
+      });
+      const relayPrepared: PreparedConnection = {
+        ...PREPARED,
+        httpBaseUrl: "https://relay.example.com/e/env-1234567890abcdef",
+        socketUrl: "wss://relay.example.com/e/env-1234567890abcdef/ws",
+      };
+      const streamUrl = yield* getEnvironmentSpeechStreamUrl(relayPrepared).pipe(
+        Effect.provideService(HttpClient.HttpClient, client),
+      );
+      expect(requestedUrls).toEqual([
+        "https://relay.example.com/e/env-1234567890abcdef/api/auth/websocket-ticket/media",
+      ]);
+      expect(streamUrl).toBe(
+        "wss://relay.example.com/e/env-1234567890abcdef/ws/voice?wsTicket=voice-ticket",
+      );
+    }),
+  );
+});
+
+describe("transcribeEnvironmentPcm", () => {
+  const s16le = new Uint8Array(new Int16Array([16384, -32768]).buffer);
+  it.effect.each([
+    { name: "uploads 16-bit PCM as recorded to a server that reads it", voicePcm16: true },
+    { name: "widens 16-bit PCM to Float32 for an older server", voicePcm16: false },
+  ])("$name", ({ voicePcm16 }) =>
+    Effect.gen(function* () {
+      let body: ArrayBuffer | undefined;
+      yield* transcribeEnvironmentPcm(
+        {
+          ...PREPARED,
+          descriptor: {
+            environmentId: PREPARED.environmentId,
+            label: "Speech",
+            platform: { os: "linux", arch: "x64" },
+            serverVersion: "1.0.0",
+            capabilities: { repositoryIdentity: true, voicePcm16 },
+          },
+        },
+        { s16le },
+        DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+        () => true,
+      ).pipe(
+        Effect.provide(
+          RpcHttp.layerRemoteHttpClient(async (input, init) => {
+            body = await new Request(input, init).arrayBuffer();
+            return Response.json({ text: "hello" });
+          }),
+        ),
+      );
+      expect(new Uint8Array(body!)).toEqual(
+        encodeSpeechPcmRequest(
+          voicePcm16 ? { s16le } : speechPcm16ToFloat32(s16le),
+          DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+        ),
+      );
+    }),
+  );
+});
