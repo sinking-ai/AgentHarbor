@@ -19,6 +19,8 @@ pnpm run dev --browser
 
 New profiles list each project folder separately, even when several folders share a Git remote. The sidebar distinguishes duplicate names with parent folders, such as `work / api` and `test / api`. These labels leave saved titles intact. Existing profiles keep their saved grouping preferences. The grouped sidebar follows the configured project order, which defaults to your most recent message in each project. Project pickers still show pinned projects first.
 
+In the [grouped sidebar](docs/user/thread-sidebar.md#sidebar-layout-and-organization), hover over a project or conversation to check its path. Collapse project folders together without hiding your open thread. Large folders expand 25 conversations at a time.
+
 On a prepared Mac, double-click [AgentHarbor.command](AgentHarbor.command). Keep its terminal open and press Control+C to stop. The launcher uses the project-local Node runtime when present. Keep the pairing URL private. For Electron development use `pnpm run dev:desktop`. Cargo enables optional process monitoring.
 
 The root development commands use `~/.agentharbor/userdata`, skip database seeding and disable application updates. Provider CLIs retain their own account settings. Some CLI names and platform integrations still reference AgentVela. Upstream releases do not update this checkout.

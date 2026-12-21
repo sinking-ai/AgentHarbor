@@ -16,11 +16,11 @@ import {
 } from "../../sidebarProjectGrouping";
 import { useEnvironmentSummaries, usePrimaryEnvironmentId } from "../../state/environments";
 import { resolveProjectExpanded, useUiStateStore } from "../../uiStateStore";
-import { routeThreadOnly, sidebarFolderExpansionKeys } from "../Sidebar.logic";
+import { sidebarFolderExpansionKeys } from "../Sidebar.logic";
 import { sidebarFolderRowId } from "./SidebarProjectFolderHeader";
 
 const FOLDER_PREVIEW_COUNT = 6;
-const NO_THREADS: readonly EnvironmentThreadShell[] = [];
+const FOLDER_PAGE_SIZE = 25;
 const NO_ENVIRONMENT_IDS: readonly string[] = [];
 const COLLAPSED_ENVIRONMENTS_KEY = "t3code:sidebar:collapsed-environments";
 const CollapsedEnvironmentIds = Schema.Array(Schema.String);
@@ -40,6 +40,7 @@ export interface SidebarProjectFolder extends FolderIdentity {
   readonly threads: readonly EnvironmentThreadShell[];
   readonly hiddenThreads: readonly EnvironmentThreadShell[];
   readonly canShowLess: boolean;
+  readonly nextPageCount: number;
 }
 
 export interface SidebarFolderEnvironment {
@@ -92,28 +93,39 @@ function presentSidebarProjectFolder(
   identity: FolderIdentity,
   state: {
     readonly collapsed: boolean;
-    readonly showAll: boolean;
+    readonly additionalCount: number;
     readonly routeRowThreadKey: string | null;
   },
 ): SidebarProjectFolder {
   const { collapsed, routeRowThreadKey } = state;
-  const showAll = !collapsed && state.showAll;
   const previewCount = collapsed ? 0 : FOLDER_PREVIEW_COUNT;
-  const tail = folder.threads.slice(previewCount);
-  const hidden = tail.filter(
-    (thread) =>
-      scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)) !== routeRowThreadKey,
-  );
-  const listsAll = showAll || hidden.length === 0;
+  const threads = folder.threads.slice(0, previewCount);
+  const hiddenThreads: EnvironmentThreadShell[] = [];
+  // The open thread is always listed in its original position. It doesn't consume
+  // a page slot, even when a new page reaches it.
+  let added = 0;
+  for (let i = previewCount; i < folder.threads.length; i++) {
+    const thread = folder.threads[i]!;
+    if (
+      routeRowThreadKey !== null &&
+      scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)) === routeRowThreadKey
+    ) {
+      threads.push(thread);
+    } else if (!collapsed && added < state.additionalCount) {
+      threads.push(thread);
+      added++;
+    } else {
+      hiddenThreads.push(thread);
+    }
+  }
   return {
     ...identity,
     group: folder.group,
     collapsed,
-    threads: listsAll
-      ? folder.threads
-      : [...folder.threads.slice(0, previewCount), ...routeThreadOnly(tail, routeRowThreadKey)],
-    hiddenThreads: listsAll ? NO_THREADS : hidden,
-    canShowLess: showAll && hidden.length > 0,
+    threads,
+    hiddenThreads,
+    nextPageCount: collapsed ? 0 : Math.min(FOLDER_PAGE_SIZE, hiddenThreads.length),
+    canShowLess: added > 0,
   };
 }
 
@@ -121,22 +133,36 @@ function useFolderPresenter(routeRowThreadKey: string | null) {
   // Shared with the old per-project sidebar, so folders keep their open state.
   const projectExpandedById = useUiStateStore((store) => store.projectExpandedById);
   const setProjectExpanded = useUiStateStore((store) => store.setProjectExpanded);
-  const [showAllFolderKeys, setShowAllFolderKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const [additionalCounts, setAdditionalCounts] = useState<ReadonlyMap<string, number>>(
+    () => new Map(),
+  );
   return {
     present: (folder: RawFolder, identity: FolderIdentity, environmentCollapsed = false) =>
       presentSidebarProjectFolder(folder, identity, {
         collapsed:
           environmentCollapsed ||
           !resolveProjectExpanded(projectExpandedById, identity.expansionKeys),
-        showAll: showAllFolderKeys.has(identity.key),
+        additionalCount: additionalCounts.get(identity.key) ?? 0,
         routeRowThreadKey,
       }),
-    toggleExpanded: (keys: readonly string[]) =>
-      setProjectExpanded(keys, !resolveProjectExpanded(projectExpandedById, keys)),
-    toggleShowAll: (key: string) =>
-      setShowAllFolderKeys((current) => {
-        const next = new Set(current);
-        if (!next.delete(key)) next.add(key);
+    setExpanded: (folders: readonly SidebarProjectFolder[], expanded: boolean) => {
+      setProjectExpanded(
+        folders.flatMap((folder) => folder.expansionKeys),
+        expanded,
+      );
+      if (!expanded && additionalCounts.size > 0) {
+        setAdditionalCounts((current) => {
+          const next = new Map(current);
+          for (const folder of folders) next.delete(folder.key);
+          return next;
+        });
+      }
+    },
+    changePage: (key: string, count: number) =>
+      setAdditionalCounts((current) => {
+        const next = new Map(current);
+        if (count === 0) next.delete(key);
+        else next.set(key, (current.get(key) ?? 0) + count);
         return next;
       }),
   };
@@ -228,7 +254,8 @@ export function useSidebarProjectFolders(input: {
     toggleProjectFolder: (folder: SidebarProjectFolder) =>
       folder.environmentId !== null && collapsedEnvironmentIds.includes(folder.environmentId)
         ? toggleEnvironment(folder.environmentId)
-        : folders.toggleExpanded(folder.expansionKeys),
-    toggleProjectFolderShowAll: folders.toggleShowAll,
+        : folders.setExpanded([folder], folder.collapsed),
+    setProjectFoldersExpanded: folders.setExpanded,
+    changeProjectFolderPage: folders.changePage,
   };
 }

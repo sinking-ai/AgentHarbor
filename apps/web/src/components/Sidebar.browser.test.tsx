@@ -161,7 +161,11 @@ describe("sidebar project folder new thread", () => {
     using stack = new DisposableStack();
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, boringSidebarEnabled: true });
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      boringSidebarEnabled: true,
+      sidebarProjectGroupingMode: "repository",
+    });
     const primary = EnvironmentId.make("local");
     const dev1 = EnvironmentId.make("dev1");
     const repositoryIdentity = {
@@ -219,7 +223,11 @@ describe("sidebar environment tree", () => {
     using stack = new DisposableStack();
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, boringSidebarEnabled: true });
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      boringSidebarEnabled: true,
+      sidebarProjectGroupingMode: "repository",
+    });
     const primary = EnvironmentId.make("local");
     const dev1 = EnvironmentId.make("dev1");
     const repositoryIdentity = {
@@ -973,6 +981,75 @@ describe("sidebar views", () => {
     expect(screen.container.textContent).toContain("Thread 0");
     await userEvent.click(toggle);
     await expect.element(screen.getByText("Thread 1", { exact: true })).toBeInTheDocument();
+  });
+
+  it("pages a large folder, counts the open thread once and leaves scratch alone", async () => {
+    using stack = new DisposableStack();
+    const style = document.createElement("style");
+    style.textContent = appCss;
+    document.head.append(style);
+    stack.defer(() => style.remove());
+    const initial = useUiStateStore.getState().projectExpandedById;
+    stack.defer(() => useUiStateStore.setState({ projectExpandedById: initial }));
+    const repo = { ...project("demo"), title: "api", workspaceRoot: "/work/api" };
+    const other = { ...project("other"), title: "api", workspaceRoot: "/test/api" };
+    const scratch = { ...project("scratch38"), isScratch: true as const };
+    const threads = Array.from({ length: 58 }, (_, index) => ({
+      ...threadShell(repo.id, index),
+      latestUserAuthoredMessageAt: new Date(Date.UTC(2026, 0, 1, 0, index)).toISOString(),
+    }));
+    const routeThreadRef = scopeThreadRef(repo.environmentId, threads[0]!.id);
+    vi.mocked(useEnvironmentSummaries).mockReturnValue([]);
+    vi.mocked(useProjects).mockReturnValue([repo, other, scratch]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([
+      ...threads,
+      threadShell(other.id, 100),
+      threadShell(scratch.id, 101),
+    ]);
+    vi.mocked(useThreadRouteTarget).mockReturnValue({ kind: "server", threadRef: routeThreadRef });
+    vi.mocked(useHandleNewThread).mockReturnValue({
+      activeDraftThread: null,
+      activeThread: null,
+      defaultProjectRef: scopeProjectRef(repo.environmentId, repo.id),
+      defaultProjectFallbackReady: true,
+      handleNewThread: vi.fn(),
+      routeDraftId: null,
+      routeThreadRef,
+    });
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+    const rows = () => screen.container.querySelectorAll("[data-thread-item]");
+    const click = (name: string) =>
+      userEvent.click(screen.getByRole("button", { name, exact: true }));
+    const current = screen.getByText("Thread 0", { exact: true });
+    await expect.element(current).toBeInTheDocument();
+    expect(rows()).toHaveLength(9);
+    await userEvent.hover(screen.getByText("work / api", { exact: true }));
+    await expect.element(page.getByText("/work/api", { exact: true })).toBeVisible();
+    await userEvent.hover(screen.getByText("Thread 100", { exact: true }));
+    await expect.element(page.getByText("/test/api", { exact: true })).toBeVisible();
+    await click("Show 25 more");
+    expect(rows()).toHaveLength(34);
+    await expect.element(screen.getByText("32 / 58", { exact: true })).toBeInTheDocument();
+    const wrapper = screen.container.querySelector<HTMLElement>('[data-slot="sidebar-wrapper"]')!;
+    expect(wrapper.scrollWidth).toBe(wrapper.clientWidth);
+    await click("Show less");
+    expect(rows()).toHaveLength(9);
+    await click("Show 25 more");
+    await click("Show 25 more");
+    expect(rows()).toHaveLength(59);
+    await click("Show 1 more");
+    expect(rows()).toHaveLength(60);
+    await click("Collapse all folders");
+    expect(rows()).toHaveLength(2);
+    await expect.element(current).toBeInTheDocument();
+    await expect.element(screen.getByText("Thread 101", { exact: true })).toBeInTheDocument();
+    await expect.element(screen.getByText("58", { exact: true })).toBeInTheDocument();
+    await click("Expand all folders");
+    expect(rows()).toHaveLength(9);
   });
 
   it("can start without a project before any folder exists", async () => {

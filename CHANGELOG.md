@@ -4,6 +4,19 @@
 
 ## Unreleased · 待发布
 
+## [0.1.38](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.38) · 2026-12-22
+
+- **核对目录**。悬停在项目名上查看完整文件夹路径，悬停在会话上查看项目目录或独立工作树路径，方便区分同名项目。
+- **批量折叠**。在「分组」视图里，一键折叠或展开当前主机下列出的项目。「无项目」保持原状，当前会话仍然可见。
+- **浏览长列表**。每次最多展开 25 条，显示已展开数量和已加载总数。修复折叠时漏算当前会话的问题。
+- **触屏操作**。增加侧栏顶部按钮与视图切换栏之间的间距，减少点击「新建会话」时误切视图的情况。
+
+已有项目、会话和排序设置无需迁移。本次仅发布源码。
+
+### English
+
+Hover over projects and conversations to verify folder and worktree paths. Collapse or expand the listed projects per machine without affecting **No project**. Large folders now reveal up to 25 additional conversations at a time and show the visible and loaded counts. Collapsed counts include the current conversation. On touchscreens, the New thread button has more space above the view switcher. This release ships source only.
+
 ## [0.1.37](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.37) · 2026-12-22
 
 - **钥匙串**。没有连接目录且没有旧连接需要迁移时，桌面端跳过安全存储检查。已保存的远程凭据仍需解密。

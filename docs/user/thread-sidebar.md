@@ -31,6 +31,10 @@ On desktop and web, switch views below Search. **Grouped** opens by default and 
 
 In **Grouped**, **No project** has its own collapsible group above the project folders. Use its compose button to start a conversation without choosing a folder, even before adding your first project. The shortcut appears when the connected environment supports it.
 
+Hover over a folder to see its full paths. A conversation shows its worktree path when available, otherwise its project root. The double chevron beside **Projects** collapses or expands the listed projects for that machine, leaving **No project** alone. The open conversation remains visible and is counted once.
+
+Each expanded folder previews six conversations plus the current one if it falls outside the preview. **Show more** reveals up to 25 at a time. The fraction shows how many of the loaded conversations in this folder are visible. Use **Show less** or collapse and reopen the folder to return to the preview.
+
 Pinned conversations stay above the list. Snoozed conversations keep their own section. In Projects and Recent, the first page includes up to 50 settled conversations plus the current conversation. Expand a folder to see its conversations, or load older history below the list.
 
 - **Resize or hide** (web/desktop): Drag the sidebar's right edge past its minimum width to hide it; hover the left window edge and click or drag the handle to bring it back.

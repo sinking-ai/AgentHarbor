@@ -12,6 +12,7 @@ import { contextMenuSourceOf } from "../../contextMenuSource";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { useUiStateStore } from "../../uiStateStore";
 import { resolveSidebarFolderDot, resolveThreadLastVisitedAt } from "../Sidebar.logic";
+import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -46,6 +47,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   parentRowId: string | undefined;
   collapsed: boolean;
   hiddenThreads: readonly EnvironmentThreadShell[];
+  threadCount: number;
   onToggle: () => void;
   onNewThread: () => void;
   onContextMenu: (position: { x: number; y: number }, source: ContextMenuSource) => void;
@@ -68,7 +70,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         })),
       )
     : null;
-  const hasCount = collapsed && hasHiddenThreads;
+  const hasCount = collapsed && props.threadCount > 0;
   const newThreadLabel = group.isScratch
     ? gt("New thread without a project")
     : gt("New thread in {project}", { project: group.displayName });
@@ -80,22 +82,39 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         group.isScratch ? "mt-1" : "mt-1.5",
       )}
     >
-      <button
-        type="button"
-        data-sidebar-row={rowId}
-        data-sidebar-parent={props.parentRowId}
-        aria-expanded={!collapsed}
-        onClick={props.onToggle}
-        onContextMenu={(event) => {
-          event.preventDefault();
-          props.onContextMenu({ x: event.clientX, y: event.clientY }, contextMenuSourceOf(event));
-        }}
-        className={cn(
-          "flex h-8 w-full cursor-pointer items-center rounded-(--control-radius) px-(--sidebar-row-content-inset) text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-          group.isScratch
-            ? "gap-1.5 pe-9 text-xs text-sidebar-muted-foreground"
-            : "gap-2.5 text-sm text-sidebar-foreground/90",
-        )}
+      <ThreadHoverCardTrigger
+        disabled={group.isScratch}
+        card={
+          <ThreadHoverCard title={group.displayName}>
+            {group.memberProjects.map((project) => (
+              <bdi key={project.physicalProjectKey} dir="ltr" className="wrap-anywhere">
+                {project.workspaceRoot}
+              </bdi>
+            ))}
+          </ThreadHoverCard>
+        }
+        render={
+          <button
+            type="button"
+            data-sidebar-row={rowId}
+            data-sidebar-parent={props.parentRowId}
+            aria-expanded={!collapsed}
+            onClick={props.onToggle}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              props.onContextMenu(
+                { x: event.clientX, y: event.clientY },
+                contextMenuSourceOf(event),
+              );
+            }}
+            className={cn(
+              "flex h-8 w-full cursor-pointer items-center rounded-(--control-radius) px-(--sidebar-row-content-inset) text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              group.isScratch
+                ? "gap-1.5 pe-9 text-xs text-sidebar-muted-foreground"
+                : "gap-2.5 text-sm text-sidebar-foreground/90",
+            )}
+          />
+        }
       >
         {!group.isScratch && (
           <ProjectFavicon
@@ -112,7 +131,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         </span>
         {group.isScratch && hasCount ? (
           <span className="text-xs tabular-nums text-sidebar-muted-foreground">
-            {hiddenThreads.length}
+            {props.threadCount}
           </span>
         ) : null}
         {dot ? (
@@ -131,7 +150,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
           >
             {hasCount ? (
               <span className="text-xs tabular-nums text-sidebar-muted-foreground group-hover/project-folder:invisible group-has-[[data-sidebar-action-for]:focus]/project-folder:invisible pointer-coarse:invisible">
-                {hiddenThreads.length}
+                {props.threadCount}
               </span>
             ) : null}
           </span>
@@ -143,7 +162,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
             collapsed && "-rotate-90",
           )}
         />
-      </button>
+      </ThreadHoverCardTrigger>
       {/* Sits over the count, which hides on hover or focus, and left of the chevron. */}
       <span
         className={cn(

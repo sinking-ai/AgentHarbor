@@ -1,7 +1,14 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { ContextMenuSource, EnvironmentId } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { ChevronDownIcon, FolderPlusIcon, SquarePenIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ChevronsDownUpIcon,
+  ChevronsUpDownIcon,
+  ChevronsUpIcon,
+  FolderPlusIcon,
+  SquarePenIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
@@ -70,13 +77,35 @@ export function SidebarStartWithoutProject({ empty }: { empty: boolean }) {
   );
 }
 
-function ProjectsHeading({ onAdd }: { onAdd: (() => void) | undefined }) {
+function ProjectsHeading({
+  onAdd,
+  projects,
+  onSetExpanded,
+}: {
+  onAdd: (() => void) | undefined;
+  projects: readonly SidebarProjectFolder[];
+  onSetExpanded: FolderRowsInput["onSetExpanded"];
+}) {
   const gt = useGT();
+  const collapse = projects.some((folder) => !folder.collapsed);
   return (
-    <li className="mt-3 flex h-7 list-none items-center justify-between ps-(--sidebar-row-content-inset) pe-1 text-xs font-medium text-sidebar-muted-foreground">
-      <h3>{gt("Projects")}</h3>
+    <li className="mt-3 isolate flex h-7 list-none items-center pointer-coarse:h-12 ps-(--sidebar-row-content-inset) pe-1 text-xs font-medium text-sidebar-muted-foreground">
+      <h3 className="min-w-0 flex-1 truncate">{gt("Projects")}</h3>
+      {projects.length > 1 && (
+        <SidebarHeaderIconButton
+          className="pointer-coarse:size-11"
+          label={collapse ? gt("Collapse all folders") : gt("Expand all folders")}
+          onClick={() => onSetExpanded(projects, !collapse)}
+        >
+          {collapse ? <ChevronsDownUpIcon aria-hidden /> : <ChevronsUpDownIcon aria-hidden />}
+        </SidebarHeaderIconButton>
+      )}
       {onAdd && (
-        <SidebarHeaderIconButton label={gt("Add project")} onClick={onAdd}>
+        <SidebarHeaderIconButton
+          className="pointer-coarse:size-11"
+          label={gt("Add project")}
+          onClick={onAdd}
+        >
           <FolderPlusIcon aria-hidden />
         </SidebarHeaderIconButton>
       )}
@@ -84,32 +113,52 @@ function ProjectsHeading({ onAdd }: { onAdd: (() => void) | undefined }) {
   );
 }
 
-function SidebarFolderShowMoreRow(props: {
-  folderRow: string;
-  hiddenCount: number;
-  showMore: boolean;
-  onClick: () => void;
+function SidebarFolderShowMoreRow({
+  folder,
+  onChangePage,
+}: {
+  folder: SidebarProjectFolder;
+  onChangePage: FolderRowsInput["onChangePage"];
 }) {
   const gt = useGT();
+  const { rowId, key, nextPageCount } = folder;
+  const row = `${rowId}:more`;
   return (
-    <li className="list-none">
+    <li className="isolate flex list-none items-center pe-1 pointer-coarse:min-h-12">
       <button
         type="button"
-        data-sidebar-row={`${props.folderRow}:more`}
-        data-sidebar-parent={props.folderRow}
-        onClick={props.onClick}
-        className={REVEAL_ROW_CLASS_NAME}
+        data-sidebar-row={row}
+        data-sidebar-parent={rowId}
+        onClick={() => onChangePage(key, nextPageCount)}
+        className={cn(REVEAL_ROW_CLASS_NAME, "min-w-0 flex-1")}
       >
         <ChevronDownIcon
           aria-hidden
-          className={cn("size-4 shrink-0", !props.showMore && "rotate-180")}
+          className={cn("size-4 shrink-0", !nextPageCount && "rotate-180")}
         />
-        {props.showMore
-          ? gt("{count, plural, one {Show {count} more} other {Show {count} more}}", {
-              count: props.hiddenCount,
-            })
-          : gt("Show less")}
+        <span className="truncate">
+          {nextPageCount
+            ? gt("{count, plural, one {Show {count} more} other {Show {count} more}}", {
+                count: nextPageCount,
+              })
+            : gt("Show less")}
+        </span>
+        {nextPageCount > 0 && (
+          <span aria-hidden className="ms-auto shrink-0 text-xs tabular-nums" dir="ltr">
+            {folder.threads.length} / {folder.threads.length + folder.hiddenThreads.length}
+          </span>
+        )}
       </button>
+      {folder.canShowLess && nextPageCount > 0 && (
+        <SidebarHeaderIconButton
+          className="pointer-coarse:size-11"
+          data-sidebar-action-for={row}
+          label={gt("Show less")}
+          onClick={() => onChangePage(key, 0)}
+        >
+          <ChevronsUpIcon aria-hidden />
+        </SidebarHeaderIconButton>
+      )}
     </li>
   );
 }
@@ -121,7 +170,8 @@ type FolderRowsInput = {
   readonly onAddProject: (() => void) | undefined;
   readonly onToggleEnvironment: (environmentId: EnvironmentId) => void;
   readonly onToggle: (folder: SidebarProjectFolder) => void;
-  readonly onToggleShowAll: (folderKey: string) => void;
+  readonly onSetExpanded: (folders: readonly SidebarProjectFolder[], expanded: boolean) => void;
+  readonly onChangePage: (folderKey: string, count: number) => void;
   readonly onNewThread: (group: SidebarProjectSnapshot) => void;
   readonly onContextMenu: (
     folder: SidebarProjectFolder,
@@ -131,11 +181,11 @@ type FolderRowsInput = {
 };
 
 function folderRows(folder: SidebarProjectFolder, input: FolderRowsInput): ReactNode[] {
-  const showMore = !folder.collapsed && folder.hiddenThreads.length > 0;
   return [
     <SidebarProjectFolderHeader
       key={`project-folder:${folder.key}`}
-      group={folder.group}
+      group={folder.targetGroup}
+      threadCount={folder.threads.length + folder.hiddenThreads.length}
       rowId={folder.rowId}
       parentRowId={folder.parentRowId}
       collapsed={folder.collapsed}
@@ -145,14 +195,12 @@ function folderRows(folder: SidebarProjectFolder, input: FolderRowsInput): React
       onContextMenu={(position, source) => input.onContextMenu(folder, position, source)}
     />,
     ...folder.threads.map((thread) => input.renderThreadRow(thread, folder.rowId)),
-    ...(showMore || folder.canShowLess
+    ...(folder.nextPageCount > 0 || folder.canShowLess
       ? [
           <SidebarFolderShowMoreRow
             key={`project-folder-more:${folder.key}`}
-            folderRow={folder.rowId}
-            hiddenCount={folder.hiddenThreads.length}
-            showMore={showMore}
-            onClick={() => input.onToggleShowAll(folder.key)}
+            folder={folder}
+            onChangePage={input.onChangePage}
           />,
         ]
       : []),
@@ -163,15 +211,15 @@ function folderRows(folder: SidebarProjectFolder, input: FolderRowsInput): React
 // and a shelf keeps its element.
 export function sidebarProjectFolderRows(input: FolderRowsInput): ReactNode[] {
   const rows = (folders: readonly SidebarProjectFolder[]) => {
-    const firstProject = input.onAddProject
-      ? folders.find((folder) => !folder.group.isScratch)
-      : undefined;
+    const projects = input.onAddProject ? folders.filter((folder) => !folder.group.isScratch) : [];
     return folders.flatMap((folder) => {
       const items = folderRows(folder, input);
-      if (folder === firstProject) {
+      if (folder === projects[0]) {
         items.unshift(
           <ProjectsHeading
-            key={`projects:${folder.key}`}
+            key={`projects:${folder.parentRowId ?? "local"}`}
+            projects={projects}
+            onSetExpanded={input.onSetExpanded}
             onAdd={input.environments === null ? input.onAddProject : undefined}
           />,
         );
