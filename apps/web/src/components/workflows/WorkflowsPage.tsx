@@ -18,6 +18,7 @@ import {
   useEnvironments,
   usePrimaryEnvironmentId,
 } from "../../state/environments";
+import { TeamReviewButton } from "./TeamReviewPanel";
 import { useWorkflowEnvironmentIds } from "./useWorkflowEnvironmentIds";
 import { Button } from "../ui/button";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
@@ -263,6 +264,9 @@ export function WorkflowsPage() {
             {search.file === undefined ? null : (
               <div ref={setFileActions} className="flex shrink-0 items-center gap-2" />
             )}
+            {environmentId !== null && !editing ? (
+              <TeamReviewButton key={environmentId} environmentId={environmentId} />
+            ) : null}
             {environmentId === null || editing ? null : (
               <Button size="sm" variant="outline" onClick={() => openDefinitions(null)}>
                 <FileCode2Icon />

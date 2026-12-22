@@ -1,4 +1,7 @@
+import * as Cache from "effect/Cache";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as ProcessRunner from "../processRunner.ts";
@@ -21,11 +24,13 @@ const MacDiskInfo = Schema.Struct({
 const decodeMacDiskInfo = Schema.decodeUnknownEffect(Schema.fromJsonString(MacDiskInfo));
 type Storage = { id: string; totalBytes: number; availableBytes: number };
 
-const macDiskInfo = Effect.fn("HostDiskStorage.macDiskInfo")(function* (disk: Disk) {
+const macDiskInfo = Effect.fn("HostDiskStorage.macDiskInfo")(function* (
+  volume: Pick<Disk, "device" | "mountPoints" | "totalBytes">,
+) {
   const runner = yield* ProcessRunner.ProcessRunner;
   const plist = yield* runner.run({
     command: "/usr/sbin/diskutil",
-    args: ["info", "-plist", disk.device],
+    args: ["info", "-plist", volume.device],
     timeout: "1 second",
     maxOutputBytes: 256 * 1024,
     outputMode: "error",
@@ -40,11 +45,27 @@ const macDiskInfo = Effect.fn("HostDiskStorage.macDiskInfo")(function* (disk: Di
     outputMode: "error",
   });
   if (json.code !== 0) return null;
-  return yield* decodeMacDiskInfo(json.stdout);
+  return yield* decodeMacDiskInfo(json.stdout).pipe(Effect.orElseSucceed(() => null));
 });
 
-const macStorage = Effect.fn("HostDiskStorage.macStorage")(function* (disk: Disk) {
-  const result = yield* macDiskInfo(disk).pipe(Effect.option);
+/**
+ * Reading a volume starts two processes, and an open panel samples every two seconds.
+ * macOS reuses device nodes, so the key also holds what tells a swapped disk apart.
+ */
+export const makeMacDiskInfoCache = Cache.makeWith(macDiskInfo, {
+  capacity: 256,
+  timeToLive: (exit) => (Exit.isSuccess(exit) ? Duration.minutes(1) : Duration.zero),
+});
+type MacDiskInfoCache = Effect.Success<typeof makeMacDiskInfoCache>;
+
+const macStorage = Effect.fn("HostDiskStorage.macStorage")(function* (
+  disk: Disk,
+  macDiskInfos: MacDiskInfoCache,
+) {
+  const { device, mountPoints, totalBytes } = disk;
+  const result = yield* Cache.get(macDiskInfos, { device, mountPoints, totalBytes }).pipe(
+    Effect.option,
+  );
   const info = Option.getOrNull(result);
   if (info?.BusProtocol === "Disk Image") return { disk: null, storage: null };
   let storage: Storage | null = null;
@@ -106,6 +127,7 @@ function totalStorage(items: readonly { disk: Disk | null; storage: Storage | nu
 export const readDiskStorage = Effect.fn("HostDiskStorage.read")(function* (
   disks: NativeHostMetrics["disks"],
   platform: string,
+  macDiskInfos: MacDiskInfoCache,
 ) {
   if (!disks) return { disks: null, diskTotal: null };
   if (platform !== "darwin") {
@@ -131,7 +153,7 @@ export const readDiskStorage = Effect.fn("HostDiskStorage.read")(function* (
     disks,
     (disk, index) =>
       Effect.gen(function* () {
-        items[index] = yield* macStorage(disk);
+        items[index] = yield* macStorage(disk, macDiskInfos);
       }),
     { concurrency: 2 },
   ).pipe(

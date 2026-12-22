@@ -38,7 +38,9 @@ On web and desktop with 2+ connected machines, enable **Settings → Environment
 
 ## Desktop-managed SSH
 
-In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). AgentVela downloads its runtime to `~/.agentvela/runtime` on the Linux or Apple Silicon macOS host, starts or reuses a server, and manages port forwarding automatically.
+In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). AgentVela downloads its runtime to `~/.agentharbor/runtime` on the Linux or Apple Silicon macOS host, starts or reuses a server, and manages port forwarding automatically.
+
+- Releases attach this runtime for Apple Silicon macOS hosts only. For a Linux host, build an archive with `scripts/build-cli-archive.ts`, host it with its `SHA256SUMS` under `<mirror>/v<version>/`, and enter that mirror in **Settings → About → Update mirror**. An `agentvela` command of the same version on the host's `PATH` is used as is.
 
 - Provider CLIs must be on a non-interactive login shell's `PATH` (check with `ssh user@example.com 'sh -lc "command -v claude codex"'`).
 - For 2FA/Duo hosts on macOS/Linux, enable SSH `ControlMaster` in `~/.ssh/config` and open a terminal SSH session first.
@@ -90,7 +92,7 @@ Manage pairing links and active client sessions in **Settings → Sharing & acce
 
 ## Desktop app as a remote only
 
-Switch off **Settings → Environments → Local environment** in the desktop app to run with no local server, WSL backend, or incoming connections while continuing to drive remote hosts (if a local background service uses the same home state directory (`~/.agentvela`), **Open in** still works locally).
+Switch off **Settings → Environments → Local environment** in the desktop app to run with no local server, WSL backend, or incoming connections while continuing to drive remote hosts (if a local background service uses the same home state directory (`~/.agentharbor`), **Open in** still works locally).
 
 ## Troubleshooting
 

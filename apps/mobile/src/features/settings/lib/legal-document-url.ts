@@ -1,5 +1,5 @@
 // The project has no website; the repository's security document is its published policy.
-export const LEGAL_URL = "https://github.com/redwolf2019/AgentVela/blob/main/SECURITY.md";
+export const LEGAL_URL = "https://github.com/sinking-ai/AgentHarbor/blob/main/SECURITY.md";
 
 function webDocumentIdentity(value: string): string | null {
   try {

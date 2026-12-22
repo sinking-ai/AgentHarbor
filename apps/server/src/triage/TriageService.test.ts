@@ -169,8 +169,8 @@ it.effect("defaults triage repository to AgentVela and honors T3CODE_TRIAGE_REPO
   Effect.gen(function* () {
     const { triage, argsList } = yield* makeTriage();
     yield* triage.prepare({ client: {} });
-    assert.equal(argsList[0]?.[1], "https://github.com/redwolf2019/AgentVela");
-    assert.include(yield* readContext, "- Repo: https://github.com/redwolf2019/AgentVela");
+    assert.equal(argsList[0]?.[1], "https://github.com/sinking-ai/AgentHarbor");
+    assert.include(yield* readContext, "- Repo: https://github.com/sinking-ai/AgentHarbor");
 
     const custom = yield* makeTriage().pipe(
       Effect.provideService(HostProcess.Environment, {

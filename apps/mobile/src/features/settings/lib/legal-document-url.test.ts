@@ -12,7 +12,7 @@ describe("isLegalDocumentUrl", () => {
 
   it.each([
     "https://example.com/legal",
-    "https://github.com/redwolf2019/AgentVela/blob/main/README.md",
+    "https://github.com/sinking-ai/AgentHarbor/blob/main/README.md",
     "javascript:alert(1)",
   ])("rejects a URL outside the legal-document allowlist: %s", (url) => {
     expect(isLegalDocumentUrl(url)).toBe(false);

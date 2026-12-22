@@ -34,6 +34,13 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { watchDirectoryPath } from "../watchDirectoryReplacements.ts";
+import {
+  launchReview,
+  reviewsOff,
+  teamFile,
+  type Review,
+  type TemplateFile,
+} from "./TeamReview.ts";
 import { engineTag, text, type WorkflowDefinition } from "./workflow.ts";
 import type * as WorkflowEngine from "./WorkflowEngine.ts";
 import * as WorkflowAgentThreads from "./WorkflowAgentThreads.ts";
@@ -75,6 +82,7 @@ export class WorkflowDefinitions extends Context.Service<
      * Verify `source` as the file `name`, and when nothing is wrong write it and run it from now
      * on. A file that was written can still fail to run, and then says why.
      */
+    readonly review: Review;
     readonly save: (name: string, source: string) => Effect.Effect<WorkflowDefinitionChangeResult>;
     /** Take a file away, unless runs still need what it defines. */
     readonly remove: (name: string) => Effect.Effect<WorkflowDefinitionChangeResult>;
@@ -288,6 +296,55 @@ const definitionProblems = (
     })),
   ];
 };
+
+function forwardCommands(
+  current: Effect.Effect<Workflows.Workflows["Service"]>,
+): Omit<Workflows.Workflows["Service"], "waitFor" | "watch" | "counts" | "sweep"> {
+  return {
+    start: Effect.fn("Workflows.start")(function* (...input) {
+      return yield* (yield* current).start(...input);
+    }),
+    signal: Effect.fn("Workflows.signal")(function* (...input) {
+      return yield* (yield* current).signal(...input);
+    }),
+    answer: Effect.fn("Workflows.answer")(function* (...input) {
+      return yield* (yield* current).answer(...input);
+    }),
+    resume: Effect.fn("Workflows.resume")(function* (...input) {
+      return yield* (yield* current).resume(...input);
+    }),
+    cancel: Effect.fn("Workflows.cancel")(function* (...input) {
+      return yield* (yield* current).cancel(...input);
+    }),
+    withdraw: Effect.fn("Workflows.withdraw")(function* (...input) {
+      return yield* (yield* current).withdraw(...input);
+    }),
+    get: Effect.fn("Workflows.get")(function* (...input) {
+      return yield* (yield* current).get(...input);
+    }),
+    list: Effect.fn("Workflows.list")(function* (...input) {
+      return yield* (yield* current).list(...input);
+    }),
+    about: Effect.fn("Workflows.about")(function* (...input) {
+      return yield* (yield* current).about(...input);
+    }),
+    questions: Effect.flatMap(current, (live) => live.questions),
+    unfinished: Effect.flatMap(current, (live) => live.unfinished),
+    hooks: Effect.flatMap(current, (live) => live.hooks),
+    deliver: Effect.fn("Workflows.deliver")(function* (...input) {
+      return yield* (yield* current).deliver(...input);
+    }),
+    stored: Effect.fn("Workflows.stored")(function* (...input) {
+      return yield* (yield* current).stored(...input);
+    }),
+    storeSet: Effect.fn("Workflows.storeSet")(function* (...input) {
+      return yield* (yield* current).storeSet(...input);
+    }),
+    storeDelete: Effect.fn("Workflows.storeDelete")(function* (...input) {
+      return yield* (yield* current).storeDelete(...input);
+    }),
+  };
+}
 
 /**
  * `engine` gives the layer that runs a set of definitions. It is asked for only once there is
@@ -641,33 +698,7 @@ export const make = Effect.fn("WorkflowRuntime.make")(function* <E, R>(
       ),
     );
   const service = Workflows.Workflows.of({
-    start: Effect.fn("Workflows.start")(function* (...input) {
-      return yield* (yield* current).start(...input);
-    }),
-    signal: Effect.fn("Workflows.signal")(function* (...input) {
-      return yield* (yield* current).signal(...input);
-    }),
-    answer: Effect.fn("Workflows.answer")(function* (...input) {
-      return yield* (yield* current).answer(...input);
-    }),
-    resume: Effect.fn("Workflows.resume")(function* (...input) {
-      return yield* (yield* current).resume(...input);
-    }),
-    cancel: Effect.fn("Workflows.cancel")(function* (...input) {
-      return yield* (yield* current).cancel(...input);
-    }),
-    withdraw: Effect.fn("Workflows.withdraw")(function* (...input) {
-      return yield* (yield* current).withdraw(...input);
-    }),
-    get: Effect.fn("Workflows.get")(function* (...input) {
-      return yield* (yield* current).get(...input);
-    }),
-    list: Effect.fn("Workflows.list")(function* (...input) {
-      return yield* (yield* current).list(...input);
-    }),
-    about: Effect.fn("Workflows.about")(function* (...input) {
-      return yield* (yield* current).about(...input);
-    }),
+    ...forwardCommands(current),
     waitFor: Effect.fn("Workflows.waitFor")(function* (...input) {
       // A reload replaces the engine, and a wait on the old one would never hear of the run again.
       while (true) {
@@ -683,21 +714,6 @@ export const make = Effect.fn("WorkflowRuntime.make")(function* <E, R>(
           .pipe(Effect.asSome, Effect.raceFirst(Effect.as(reloaded, Option.none())));
         if (Option.isSome(waited)) return waited.value;
       }
-    }),
-    questions: Effect.flatMap(current, (live) => live.questions),
-    unfinished: Effect.flatMap(current, (live) => live.unfinished),
-    hooks: Effect.flatMap(current, (live) => live.hooks),
-    deliver: Effect.fn("Workflows.deliver")(function* (...input) {
-      return yield* (yield* current).deliver(...input);
-    }),
-    stored: Effect.fn("Workflows.stored")(function* (...input) {
-      return yield* (yield* current).stored(...input);
-    }),
-    storeSet: Effect.fn("Workflows.storeSet")(function* (...input) {
-      return yield* (yield* current).storeSet(...input);
-    }),
-    storeDelete: Effect.fn("Workflows.storeDelete")(function* (...input) {
-      return yield* (yield* current).storeDelete(...input);
     }),
     // Every reload starts a watcher over on a whole list, which is where the definition rides.
     watch: followed((live) => live.watch).pipe(
@@ -742,7 +758,11 @@ export const make = Effect.fn("WorkflowRuntime.make")(function* <E, R>(
     };
   });
 
-  const save = Effect.fn("WorkflowRuntime.save")(function* (name: string, source: string) {
+  const save = Effect.fn("WorkflowRuntime.save")(function* (
+    name: string,
+    source: string,
+    exclusive = false,
+  ) {
     const no = refused(name);
     if (no !== undefined) return refusal([no]);
     const file = path.join(directory, name);
@@ -762,12 +782,21 @@ export const make = Effect.fn("WorkflowRuntime.make")(function* <E, R>(
     const definitions = checked.definitions;
     const problems = yield* wouldBreak((files) => files.set(name, definitions));
     if (problems.length > 0) return refusal(problems);
-    const written = yield* fileSystem.writeFileString(file, source).pipe(Effect.result);
+    const written = yield* fileSystem
+      .writeFileString(file, source, exclusive ? { flag: "wx" } : {})
+      .pipe(Effect.result);
     if (written._tag === "Failure") {
       return refusal([{ message: `Could not write ${file}: ${text(written.failure)}` }]);
     }
     return yield* taken(name);
   });
+
+  const reviewTemplate: TemplateFile = {
+    refresh: Effect.suspend(() => (refused(teamFile) ? Effect.succeed(false) : reload())),
+    text: () => seen.get(teamFile),
+    runs: () => !pending.has(teamFile) && !broken.has(teamFile),
+    save: (source, exclusive) => save(teamFile, source, exclusive),
+  };
 
   const remove = Effect.fn("WorkflowRuntime.remove")(function* (name: string) {
     const no = single ? alone : refused(name);
@@ -785,6 +814,9 @@ export const make = Effect.fn("WorkflowRuntime.make")(function* <E, R>(
     Context.add(
       WorkflowDefinitions,
       WorkflowDefinitions.of({
+        review: Effect.fn("WorkflowDefinitions.review")((input) =>
+          lock.withPermits(1)(launchReview(input, reviewTemplate, service)),
+        ),
         read: Effect.gen(function* () {
           const files = yield* Effect.forEach(
             yield* Effect.orElseSucceed(names, () => []),
@@ -848,6 +880,7 @@ export const gate = Effect.fn("WorkflowRuntime.gate")(function* <E, R>(
   const single = DEFINITION_FILE.test(path.basename(target));
   const off = { message: Workflows.OFF };
   const offDefinitions = WorkflowDefinitions.of({
+    review: Effect.fn("WorkflowDefinitions.review")(() => Effect.fail(reviewsOff)),
     read: Effect.succeed({
       directory: single ? path.dirname(target) : target,
       single,
@@ -914,33 +947,7 @@ export const gate = Effect.fn("WorkflowRuntime.gate")(function* <E, R>(
       Stream.switchMap(() => Stream.unwrap(Effect.map(current, pick))),
     );
   const service = Workflows.Workflows.of({
-    start: Effect.fn("Workflows.start")(function* (...input) {
-      return yield* (yield* current).start(...input);
-    }),
-    signal: Effect.fn("Workflows.signal")(function* (...input) {
-      return yield* (yield* current).signal(...input);
-    }),
-    answer: Effect.fn("Workflows.answer")(function* (...input) {
-      return yield* (yield* current).answer(...input);
-    }),
-    resume: Effect.fn("Workflows.resume")(function* (...input) {
-      return yield* (yield* current).resume(...input);
-    }),
-    cancel: Effect.fn("Workflows.cancel")(function* (...input) {
-      return yield* (yield* current).cancel(...input);
-    }),
-    withdraw: Effect.fn("Workflows.withdraw")(function* (...input) {
-      return yield* (yield* current).withdraw(...input);
-    }),
-    get: Effect.fn("Workflows.get")(function* (...input) {
-      return yield* (yield* current).get(...input);
-    }),
-    list: Effect.fn("Workflows.list")(function* (...input) {
-      return yield* (yield* current).list(...input);
-    }),
-    about: Effect.fn("Workflows.about")(function* (...input) {
-      return yield* (yield* current).about(...input);
-    }),
+    ...forwardCommands(current),
     waitFor: Effect.fn("Workflows.waitFor")(function* (...input) {
       // Off, nothing changes a run; a wait goes on once workflows are on again.
       while (true) {
@@ -956,21 +963,6 @@ export const gate = Effect.fn("WorkflowRuntime.gate")(function* <E, R>(
         if (Option.isSome(waited)) return waited.value;
       }
     }),
-    questions: Effect.flatMap(current, (service) => service.questions),
-    unfinished: Effect.flatMap(current, (service) => service.unfinished),
-    hooks: Effect.flatMap(current, (service) => service.hooks),
-    deliver: Effect.fn("Workflows.deliver")(function* (...input) {
-      return yield* (yield* current).deliver(...input);
-    }),
-    stored: Effect.fn("Workflows.stored")(function* (...input) {
-      return yield* (yield* current).stored(...input);
-    }),
-    storeSet: Effect.fn("Workflows.storeSet")(function* (...input) {
-      return yield* (yield* current).storeSet(...input);
-    }),
-    storeDelete: Effect.fn("Workflows.storeDelete")(function* (...input) {
-      return yield* (yield* current).storeDelete(...input);
-    }),
     watch: followed((service) => service.watch),
     counts: followed((service) => service.counts),
     sweep: Effect.flatMap(current, (service) => service.sweep),
@@ -982,6 +974,9 @@ export const gate = Effect.fn("WorkflowRuntime.gate")(function* <E, R>(
       Context.add(
         WorkflowDefinitions,
         WorkflowDefinitions.of({
+          review: Effect.fn("WorkflowDefinitions.review")((input) =>
+            Effect.flatMap(definitions, (files) => files.review(input)),
+          ),
           read: Effect.flatMap(definitions, (files) => files.read),
           save: Effect.fn("WorkflowDefinitions.save")(function* (name, source) {
             return yield* (yield* definitions).save(name, source);

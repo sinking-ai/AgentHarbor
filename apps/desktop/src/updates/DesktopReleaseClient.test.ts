@@ -510,7 +510,7 @@ describe("DesktopReleaseClient", () => {
             request,
             new Response(null, {
               status: 302,
-              headers: { Location: "https://github.com/redwolf2019/AgentVela/loop" },
+              headers: { Location: "https://github.com/sinking-ai/AgentHarbor/loop" },
             }),
           ),
         );
@@ -520,7 +520,7 @@ describe("DesktopReleaseClient", () => {
     return Effect.gen(function* () {
       const client = yield* DesktopReleaseClient.DesktopReleaseClient;
       const err = yield* client
-        .fetchLatestManifest("https://github.com/redwolf2019/AgentVela/releases")
+        .fetchLatestManifest("https://github.com/sinking-ai/AgentHarbor/releases")
         .pipe(Effect.flip);
       assert.equal(err.phase, "manifest");
       assert.equal(requests, 11);

@@ -146,6 +146,7 @@ import * as ThreadMessageIntake from "./orchestration-v2/ThreadMessageIntake.ts"
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as ScheduledTasks from "./scheduledTasks/ScheduledTaskService.ts";
 import * as Workflows from "./workflows/Workflows.ts";
+import { startTeamReview } from "./workflows/TeamReview.ts";
 import * as WorkflowRuntime from "./workflows/WorkflowRuntime.ts";
 import * as SecretRequests from "./secrets/SecretRequests.ts";
 import * as GuestShareService from "./guest/GuestShareService.ts";
@@ -2919,6 +2920,8 @@ export const layerWsRpc = (
             ),
             Effect.mapError(toWorkflowRequestError),
           ),
+        [WS_METHODS.workflowsStartTeamReview]: (input) =>
+          startTeamReview(input, projectService, serverSettings, gitWorkflow, workflowDefinitions),
         [WS_METHODS.workflowsResume]: (input) =>
           workflows.resume(input.runId).pipe(Effect.mapError(toWorkflowRequestError)),
         [WS_METHODS.workflowsCancel]: (input) =>

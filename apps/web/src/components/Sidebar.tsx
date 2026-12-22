@@ -3043,6 +3043,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             <SidebarThreadHeader
               activity={
                 <AgentActivity
+                  currentKey={routeThreadKey}
                   threads={listedThreads}
                   projects={projectDisplayNameByKey}
                   hosts={environmentLabelById}

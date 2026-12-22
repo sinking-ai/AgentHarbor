@@ -1,10 +1,16 @@
 # AgentHarbor
 
-[简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Source releases](https://github.com/sinking-ai/AgentHarbor/releases)
+[简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/sinking-ai/AgentHarbor/releases)
 
-Run coding agents locally, review their work in isolated Git worktrees, and track provider quotas from one workspace. Start in the browser or build the desktop app on a Mac.
+Run coding agents locally, review their work in isolated Git worktrees, and track provider quotas from one workspace. Download the Mac app or start in your browser.
 
 AgentHarbor is an independent fork of [AgentVela](https://github.com/redwolf2019/AgentVela) at `fe0b40e519`. It integrates selected changes from [T3 Code](https://github.com/pingdotgg/t3code) through `c66b006c04`. Neither upstream publishes this fork.
+
+## Download for Mac
+
+On an Apple silicon Mac, download `AgentHarbor-<version>-arm64.dmg` from the [latest release](https://github.com/sinking-ai/AgentHarbor/releases/latest). Open it and drag AgentHarbor into Applications.
+
+Apple has not notarized the app, so macOS blocks the first launch. Open it once, then go to **System Settings → Privacy & Security**, scroll to **Security** and click **Open Anyway**. The button stays there for about an hour.
 
 ## Run locally
 
@@ -14,20 +20,28 @@ Use Node.js 26.14.0 and pnpm 12.26.0. Install and sign in to a provider CLI on t
 git clone https://github.com/sinking-ai/AgentHarbor.git
 cd AgentHarbor
 pnpm install --frozen-lockfile
-pnpm run dev --browser
+pnpm run dev --browser --home-dir ~/.agentharbor
 ```
+
+`--home-dir ~/.agentharbor` opens the same projects and conversations as the desktop app. Quit the desktop app first, because only one of them can use that folder at a time. Leave the flag out when you work on AgentHarbor itself. Development data then stays in `~/.agentharbor/dev`.
 
 New profiles list each project folder separately, even when several folders share a Git remote. The sidebar distinguishes duplicate names with parent folders, such as `work / api` and `test / api`. These labels leave saved titles intact. Existing profiles keep their saved grouping preferences. The grouped sidebar follows the configured project order, which defaults to your most recent message in each project. Project pickers still show pinned projects first.
 
 In the [grouped sidebar](docs/user/thread-sidebar.md#sidebar-layout-and-organization), hover over a project or conversation to check its path. Collapse project folders together without hiding your open thread. Large folders expand 25 conversations at a time.
 
-On a prepared Mac, double-click [AgentHarbor.command](AgentHarbor.command). Keep its terminal open and press Control+C to stop. The launcher uses the project-local Node runtime when present. Keep the pairing URL private. For Electron development use `pnpm run dev:desktop`. Cargo enables optional process monitoring.
+On a prepared Mac, double-click [AgentHarbor.command](AgentHarbor.command) to open the same data. Keep its terminal open and press Control+C to stop. The launcher uses the project-local Node runtime when present. Keep the pairing URL private. For Electron development use `pnpm run dev:desktop`. Cargo enables optional process monitoring.
 
-The root development commands use `~/.agentharbor/userdata`, skip database seeding and disable application updates. Provider CLIs retain their own account settings. Some CLI names and platform integrations still reference AgentVela. Upstream releases do not update this checkout.
+The root development commands disable application updates. Provider CLIs retain their own account settings. Some CLI names and platform integrations still reference AgentVela. Upstream releases do not update this checkout.
+
+## Run a team review
+
+Enable **Settings → Labs → Workflows** on the target host. Click **Team mode** beside sidebar search or choose **Team review** on the Workflows page. Pick a Git project, describe what to check, and start the review. The default is the project's committed HEAD. Use **Assign models** to choose a different model for each role.
+
+Two agents review the code and tests in separate worktrees. Open a task to see progress and inspect each agent's thread. Choose **Stop** after the reports or **Implement** to start a third agent in a fresh worktree. Review the changes before merging. See the [team review guide](docs/user/workflows.md#team-review).
 
 ## Releases
 
-Releases currently ship source code. To build an Apple silicon disk image, install Xcode Command Line Tools and stable Rust, then run `pnpm run dist:desktop:dmg:arm64` after installing dependencies. Local builds use ad hoc signing by default. macOS may ask again for Keychain access after a rebuild. Maintainers with a Developer ID Application certificate can reuse the same identity with `pnpm run dist:desktop:dmg:arm64 --signed`. This mode verifies the signature and app identifier. Notarization requires separate configuration.
+Releases attach the Mac app and the `agentvela` command for Apple silicon Macs. Other systems run from source. To build the disk image yourself, install Xcode Command Line Tools and stable Rust, then run `pnpm run dist:desktop:dmg:arm64` after installing dependencies. Local builds use ad hoc signing by default. macOS may ask again for Keychain access after a rebuild. Maintainers with a Developer ID Application certificate can reuse the same identity with `pnpm run dist:desktop:dmg:arm64 --signed`. This mode verifies the signature and app identifier. Notarization requires separate configuration.
 
 ## Integration notes
 

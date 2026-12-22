@@ -115,7 +115,7 @@ export function UpdateMirrorSettingsRow({
             className="sm:flex-1"
             value={draft}
             disabled={isLocked || isSaving}
-            placeholder="https://github.com/redwolf2019/AgentVela/releases"
+            placeholder="https://github.com/sinking-ai/AgentHarbor/releases"
             aria-label={gt("Update mirror URL")}
             onChange={(event) => {
               setDraft(event.target.value);

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 
-import * as NodeOS from "node:os";
-
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NetService from "@t3tools/shared/Net";
-import { resolveGitWorktreePath, resolveWorktreeT3Home } from "@t3tools/shared/devHome";
+import {
+  defaultT3Home,
+  resolveGitWorktreePath,
+  resolveWorktreeT3Home,
+} from "@t3tools/shared/devHome";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveSpawnCommand } from "@t3tools/shared/shell";
 import * as Config from "effect/Config";
@@ -73,10 +75,6 @@ function backendLoopbackHost(host: string | undefined): string {
   // A `::` wildcard can be IPv6-only (bindv6only), but it always answers on ::1.
   return normalized === "::1" || normalized === "::" ? "[::1]" : "127.0.0.1";
 }
-
-export const DEFAULT_T3_HOME = Effect.map(Effect.service(Path.Path), (path) =>
-  path.join(NodeOS.homedir(), ".agentvela"),
-);
 
 const MODE_ARGS = {
   dev: [
@@ -277,22 +275,17 @@ export function resolveOffset(config: {
 }
 
 const resolveBaseDir = Effect.fn("dev-runner.resolveBaseDir")(function* (
-  baseDir: string | undefined,
+  baseDir: string,
 ): Effect.fn.Return<string, never, Path.Path> {
   const path = yield* Path.Path;
-  const configured = baseDir?.trim();
 
-  if (configured === "~") {
+  if (baseDir === "~") {
     return yield* HostProcess.HomeDirectory;
   }
-  if (configured?.startsWith("~/") || configured?.startsWith("~\\")) {
-    return path.join(yield* HostProcess.HomeDirectory, configured.slice(2));
+  if (baseDir.startsWith("~/") || baseDir.startsWith("~\\")) {
+    return path.join(yield* HostProcess.HomeDirectory, baseDir.slice(2));
   }
-  if (configured) {
-    return path.resolve(configured);
-  }
-
-  return yield* DEFAULT_T3_HOME;
+  return path.resolve(baseDir);
 });
 
 interface CreateDevRunnerEnvInput {
@@ -324,8 +317,7 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
 }: CreateDevRunnerEnvInput): Effect.fn.Return<NodeJS.ProcessEnv, never, Path.Path> {
   const serverPort = port ?? BASE_SERVER_PORT + serverOffset;
   const webPort = BASE_WEB_PORT + webOffset;
-  const configuredBaseDir = t3Home?.trim() || undefined;
-  const resolvedBaseDir = yield* resolveBaseDir(configuredBaseDir);
+  const configuredBaseDir = t3Home?.trim();
   const isDesktopMode = mode === "dev:desktop";
 
   const output: NodeJS.ProcessEnv = {
@@ -338,12 +330,10 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
     VITE_DEV_SERVER_URL: devUrl?.toString() ?? `http://${DEV_WEB_LOOPBACK_HOST}:${webPort}`,
   };
 
-  const path = yield* Path.Path;
-  // The server stores an explicit home's state in userdata, which for ~/.agentvela is the live
-  // install. Left implicit, dev state goes to ~/.agentvela/dev.
-  const isLiveHome = resolvedBaseDir === path.join(yield* HostProcess.HomeDirectory, ".agentvela");
-  if (configuredBaseDir !== undefined && !isLiveHome) {
-    output.T3CODE_HOME = resolvedBaseDir;
+  // The server stores an explicit home's state in userdata, which for ~/.agentharbor is the live
+  // install. Left implicit, dev state goes to ~/.agentharbor/dev.
+  if (configuredBaseDir) {
+    output.T3CODE_HOME = yield* resolveBaseDir(configuredBaseDir);
   } else {
     delete output.T3CODE_HOME;
   }
@@ -671,12 +661,7 @@ const prepareFirstStart = Effect.fn("dev-runner.prepareFirstStart")(function* (i
         );
       }
     }
-    const source = path.join(
-      yield* HostProcess.HomeDirectory,
-      ".agentharbor",
-      "userdata",
-      "statev2.sqlite",
-    );
+    const source = path.join(yield* defaultT3Home, "userdata", "statev2.sqlite");
     // A V1 state.sqlite counts as data too: the server imports it only while
     // statev2.sqlite is missing, so seeding would hide it.
     if (
@@ -809,13 +794,12 @@ export const runDevRunnerWithInput = Effect.fn("dev-runner.runDevRunnerWithInput
   const hostEnvironment = yield* HostProcess.Environment;
   // A parent agent can export its live T3CODE_HOME. Never inherit that database.
   const worktreeHome = yield* resolveWorktreeT3Home(yield* HostProcess.WorkingDirectory);
-  const resolvedT3Home = input.t3Home?.trim() || worktreeHome || "~/.agentharbor";
   const env = yield* createDevRunnerEnv({
     mode: input.mode,
     baseEnv: hostEnvironment,
     serverOffset,
     webOffset,
-    t3Home: resolvedT3Home,
+    t3Home: input.t3Home?.trim() || worktreeHome,
     browser: input.browser,
     autoBootstrapProjectFromCwd: input.autoBootstrapProjectFromCwd,
     logWebSocketEvents: input.logWebSocketEvents,
@@ -828,11 +812,24 @@ export const runDevRunnerWithInput = Effect.fn("dev-runner.runDevRunnerWithInput
     serverOffset !== offset || webOffset !== offset
       ? ` selectedOffset(server=${serverOffset},web=${webOffset})`
       : "";
-  const baseDir = env.T3CODE_HOME ?? (yield* DEFAULT_T3_HOME);
+  const path = yield* Path.Path;
+  const fs = yield* FileSystem.FileSystem;
+  const baseDir = env.T3CODE_HOME ?? (yield* defaultT3Home);
+  const userdata = path.join(baseDir, "userdata");
+  // The same choice as the server's deriveServerPaths.
+  const stateDir = env.T3CODE_HOME ? userdata : path.join(baseDir, "dev");
 
   yield* Effect.logInfo(
-    `[dev-runner] mode=${input.mode} source=${source}${selectionSuffix} serverPort=${String(env.T3CODE_PORT)} webPort=${String(env.PORT)} baseDir=${baseDir}`,
+    `[dev-runner] mode=${input.mode} source=${source}${selectionSuffix} serverPort=${String(env.T3CODE_PORT)} webPort=${String(env.PORT)} stateDir=${stateDir}`,
   );
+  if (
+    stateDir !== userdata &&
+    (yield* fs.exists(userdata).pipe(Effect.orElseSucceed(() => false)))
+  ) {
+    yield* Effect.logInfo(
+      "[dev-runner] development data is kept apart from your AgentHarbor conversations. To open those instead, quit AgentHarbor and add `--home-dir ~/.agentharbor`.",
+    );
+  }
 
   // Before the share block: --dry-run only resolves and prints. Sharing would
   // replace, then tear down, whatever mapping the port already had — a
@@ -841,10 +838,8 @@ export const runDevRunnerWithInput = Effect.fn("dev-runner.runDevRunnerWithInput
     return;
   }
 
-  // Same state directory as the server's deriveServerPaths, so `dev:web` (no server) skips it.
+  // `dev:web` starts no server, so it needs no state directory.
   if (input.mode !== "dev:web") {
-    const path = yield* Path.Path;
-    const fs = yield* FileSystem.FileSystem;
     const localCli = path.join(path.dirname(import.meta.dirname), ".t3", "codexbar", "codexbar");
     if (
       !env.AGENTHARBOR_CODEXBAR_BIN &&
@@ -853,7 +848,7 @@ export const runDevRunnerWithInput = Effect.fn("dev-runner.runDevRunnerWithInput
       env.AGENTHARBOR_CODEXBAR_BIN = localCli;
     }
     yield* acquireDevRunnerLock(
-      env.T3CODE_HOME ? path.join(env.T3CODE_HOME, "userdata") : path.join(baseDir, "dev"),
+      stateDir,
       `pid ${String(process.pid)}, ${input.mode}, server port ${String(env.T3CODE_PORT)}, web port ${String(env.PORT)}`,
     );
   }
@@ -1013,7 +1008,7 @@ const devRunnerCli = Command.make("dev-runner", {
   ),
   t3Home: Flag.String("home-dir").pipe(
     Flag.withDescription(
-      "AgentHarbor data directory. Defaults to ~/.agentharbor or a linked worktree’s .t3 directory.",
+      "AgentHarbor data directory. Unset, development data stays in ~/.agentharbor/dev or a linked worktree’s .t3. Pass ~/.agentharbor to open the app’s own data.",
     ),
     Flag.optional,
     Flag.map(Option.getOrUndefined),

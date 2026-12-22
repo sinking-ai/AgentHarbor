@@ -6,7 +6,15 @@ import * as Fiber from "effect/Fiber";
 import * as TestClock from "effect/testing/TestClock";
 import { ExitCode } from "effect/process/ChildProcessSpawner";
 import * as ProcessRunner from "../processRunner.ts";
-import { readDiskStorage } from "./HostDiskStorage.ts";
+import * as HostDiskStorage from "./HostDiskStorage.ts";
+
+const readDiskStorage = (
+  disks: Parameters<typeof HostDiskStorage.readDiskStorage>[0],
+  platform: string,
+) =>
+  Effect.flatMap(HostDiskStorage.makeMacDiskInfoCache, (macDiskInfos) =>
+    HostDiskStorage.readDiskStorage(disks, platform, macDiskInfos),
+  );
 
 const disk = {
   id: "root",

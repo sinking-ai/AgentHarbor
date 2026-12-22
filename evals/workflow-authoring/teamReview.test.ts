@@ -3,20 +3,22 @@ import * as NodePath from "node:path";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { expect, it } from "vite-plus/test";
-import { grade } from "./grade.ts";
+import { type AgentTurnInput, grade } from "./grade.ts";
+
+const file = NodePath.resolve(import.meta.dirname, "../../examples/workflows/team-review.ts");
+const agent = (turn: AgentTurnInput) =>
+  turn.outputSchema
+    ? { output: { findings: [turn.origin.step + "-finding"], evidence: "sample" } }
+    : { reply: "Fixed." };
 
 it("the shipped team review waits for both reports and approval before making an isolated edit", async () => {
-  const file = NodePath.resolve(import.meta.dirname, "../../examples/workflows/team-review.ts");
   const problems = await grade(file, {
     id: "team-review",
     source: file,
     task: "Run both branches of the team review template",
     scenarios: ["Stop", "Implement"].map((choice) => ({
       name: choice,
-      agent: (turn) =>
-        turn.outputSchema
-          ? { output: { findings: [turn.origin.step + "-finding"], evidence: "sample" } }
-          : { reply: "Fixed." },
+      agent,
       check: (world) =>
         world.server(
           Effect.fn(function* (engine) {
@@ -58,6 +60,53 @@ it("the shipped team review waits for both reports and approval before making an
           }),
         ),
     })),
+  });
+  expect(problems).toEqual([]);
+});
+
+it("a team review waiting for a decision holds up no other project", async () => {
+  const problems = await grade(file, {
+    id: "team-review-waiting",
+    source: file,
+    task: "Review a second project while the first waits for a decision",
+    scenarios: [
+      {
+        name: "second project",
+        agent,
+        check: (world) =>
+          world.server(
+            Effect.fn(function* (engine) {
+              const reviews = yield* Effect.forEach(["p1", "p2"], (project) =>
+                Effect.gen(function* () {
+                  const { runId } = yield* engine.start(
+                    "team-review",
+                    { project, baseRef: "main", task: "Inspect sorting" },
+                    { idempotencyKey: project },
+                  );
+                  return { runId, question: yield* world.asks(engine, runId) };
+                }),
+              );
+              expect(reviews.map(({ question }) => Option.isSome(question))).toEqual([true, true]);
+              const [first] = reviews;
+              yield* engine.signal(
+                { runId: first!.runId, wait: Option.getOrThrow(first!.question) },
+                { choice: "Implement" },
+                { id: "decision" },
+              );
+              const done = yield* world.reaches(engine, first!.runId, "completed", "paused");
+              expect(Option.getOrNull(done)?.status).toBe("completed");
+              expect(world.turns.map((turn) => turn.origin.step)).toEqual([
+                "review",
+                "tests",
+                "review",
+                "tests",
+                "implement",
+              ]);
+              return [];
+            }),
+          ),
+      },
+    ],
   });
   expect(problems).toEqual([]);
 });

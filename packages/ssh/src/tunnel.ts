@@ -507,7 +507,7 @@ T3_RELEASE_BASE_URL=@@T3_RELEASE_BASE_URL@@
 T3_DISABLE_ARCHIVE_DOWNLOAD=@@T3_DISABLE_ARCHIVE_DOWNLOAD@@
 T3_ARCHIVE_DOWNLOAD_DISABLED_MESSAGE=@@T3_ARCHIVE_DOWNLOAD_DISABLED_MESSAGE@@
 T3_RELEASE_BASE_URL_SHOWN=@@T3_RELEASE_BASE_URL_SHOWN@@
-T3_RUNTIME_DIR="$HOME/.agentvela/runtime/versions/$T3_ARCHIVE_VERSION"
+T3_RUNTIME_DIR="$HOME/.agentharbor/runtime/versions/$T3_ARCHIVE_VERSION"
 t3_runtime_ready() {
   [ -x "$T3_RUNTIME_DIR/agentvela" ] && [ "$(cat "$T3_RUNTIME_DIR/.install-complete" 2>/dev/null)" = "$T3_ARCHIVE_VERSION" ]
 }
@@ -516,8 +516,8 @@ if ! t3_runtime_ready && [ "$T3_DISABLE_ARCHIVE_DOWNLOAD" = "1" ]; then
   exit 1
 fi
 if ! t3_runtime_ready; then
-  mkdir -p "$HOME/.agentvela/runtime/versions"
-  T3_LOCK="$HOME/.agentvela/runtime/versions/.$T3_ARCHIVE_VERSION.install.lock"
+  mkdir -p "$HOME/.agentharbor/runtime/versions"
+  T3_LOCK="$HOME/.agentharbor/runtime/versions/.$T3_ARCHIVE_VERSION.install.lock"
   # uutils mkdir can report success on EEXIST, so use shell noclobber.
   # An empty lock gets a short grace period for its owner to publish a PID.
   T3_LOCK_WAITED=0
@@ -559,14 +559,14 @@ if ! t3_runtime_ready; then
     printf 'Remote host needs tar to unpack %s. Install tar on it and try again.\\n' "$T3_ARCHIVE" >&2
     exit 1
   fi
-  T3_STAGING="$(mktemp -d "$HOME/.agentvela/runtime/versions/.staging-XXXXXX")"
+  T3_STAGING="$(mktemp -d "$HOME/.agentharbor/runtime/versions/.staging-XXXXXX")"
   trap 'rm -rf "$T3_STAGING" "$T3_LOCK"' EXIT
   t3_fetch() {
     if command -v curl >/dev/null 2>&1; then curl -fsSL --connect-timeout 30 --max-time "$3" "$1" -o "$2"
     elif command -v wget >/dev/null 2>&1; then wget -q --timeout=30 --tries=1 "$1" -O "$2"
     else printf 'Remote host needs curl or wget to download %s.\\n' "$T3_ARCHIVE" >&2; exit 1
     fi || {
-      printf 'Could not download agentvela %s from %s. If this host cannot reach it, install agentvela %s on it with https://raw.githubusercontent.com/redwolf2019/AgentVela/main/scripts/install.sh (T3CODE_VERSION=%s; T3CODE_RELEASE_BASE_URL selects a mirror).\\n' "$T3_ARCHIVE_VERSION" "$T3_RELEASE_BASE_URL_SHOWN" "$T3_ARCHIVE_VERSION" "$T3_ARCHIVE_VERSION" >&2
+      printf 'Could not download agentvela %s from %s. The release may not attach an archive for this platform. Build one with scripts/build-cli-archive.ts and set the update mirror to where you host it, or put agentvela %s on the PATH of this host.\\n' "$T3_ARCHIVE_VERSION" "$T3_RELEASE_BASE_URL_SHOWN" "$T3_ARCHIVE_VERSION" >&2
       exit 1
     }
   }
@@ -641,10 +641,10 @@ managed_server_running() {
   ! ps -ww -o args= -p "$$" >/dev/null 2>&1
 }`;
 
-// NFS-shared homes can link ~/.agentvela to a directory that does not exist yet, and
+// NFS-shared homes can link ~/.agentharbor to a directory that does not exist yet, and
 // mkdir -p fails with EEXIST on a dangling symlink, so create its target first.
-const REMOTE_ENSURE_T3_HOME_SCRIPT = `if [ -L "$HOME/.agentvela" ] && [ ! -e "$HOME/.agentvela" ]; then
-  (cd "$HOME" && mkdir -p "$(readlink .agentvela)")
+const REMOTE_ENSURE_T3_HOME_SCRIPT = `if [ -L "$HOME/.agentharbor" ] && [ ! -e "$HOME/.agentharbor" ]; then
+  (cd "$HOME" && mkdir -p "$(readlink .agentharbor)")
 fi`;
 
 // The desktop app on the host also takes .launch.lock while it takes the home back from a managed server (DesktopHomeOwner.ts).
@@ -652,8 +652,8 @@ const REMOTE_LAUNCH_SCRIPT = `set -eu
 @@T3_NODE_ENV_SCRIPT@@
 STATE_KEY="$1"
 LAUNCHER_ID="\${2:-}"
-STATE_DIR="$HOME/.agentvela/ssh-launch/$STATE_KEY"
-DEFAULT_SERVER_HOME="$HOME/.agentvela"
+STATE_DIR="$HOME/.agentharbor/ssh-launch/$STATE_KEY"
+DEFAULT_SERVER_HOME="$HOME/.agentharbor"
 DEFAULT_RUNTIME_FILE="$DEFAULT_SERVER_HOME/userdata/server-runtime.json"
 PORT_FILE="$STATE_DIR/port"
 PID_FILE="$STATE_DIR/pid"
@@ -1180,8 +1180,8 @@ printf '{"remotePort":%s,%s"serverKind":"%s"}\\n' "$REMOTE_PORT" "$REMOTE_HOST_F
 `;
 
 const REMOTE_PAIRING_SCRIPT = `set -eu
-STATE_DIR="$HOME/.agentvela/ssh-launch/@@T3_STATE_KEY@@"
-DEFAULT_SERVER_HOME="$HOME/.agentvela"
+STATE_DIR="$HOME/.agentharbor/ssh-launch/@@T3_STATE_KEY@@"
+DEFAULT_SERVER_HOME="$HOME/.agentharbor"
 RUNNER_FILE="$STATE_DIR/run-agentvela.sh"
 @@T3_ENSURE_T3_HOME_SCRIPT@@
 mkdir -p "$STATE_DIR"
@@ -1194,7 +1194,7 @@ PAIRING_BASE_DIR="$DEFAULT_SERVER_HOME"
 `;
 
 const REMOTE_STOP_SCRIPT = `set -eu
-STATE_DIR="$HOME/.agentvela/ssh-launch/@@T3_STATE_KEY@@"
+STATE_DIR="$HOME/.agentharbor/ssh-launch/@@T3_STATE_KEY@@"
 PID_FILE="$STATE_DIR/pid"
 PORT_FILE="$STATE_DIR/port"
 MANAGED_FILE="$STATE_DIR/managed"
@@ -1226,7 +1226,7 @@ printf '{"stopped":true}\\n'
 `;
 
 const REMOTE_LOG_TAIL_SCRIPT = `set -eu
-STATE_DIR="$HOME/.agentvela/ssh-launch/@@T3_STATE_KEY@@"
+STATE_DIR="$HOME/.agentharbor/ssh-launch/@@T3_STATE_KEY@@"
 LOG_FILE="$STATE_DIR/server.log"
 if [ -f "$LOG_FILE" ]; then
   tail -n 80 "$LOG_FILE" 2>/dev/null || true

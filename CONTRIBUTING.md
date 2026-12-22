@@ -33,7 +33,7 @@ vp run dev
 
 Open the pairing URL printed in the terminal to authenticate your browser session. Use `vp run dev:desktop` for Electron or `vp run dev --share` to expose the dev server over Tailscale. Dev mode registers the local `Replay (dev)` ACP agent so you can test threads without paid model keys.
 
-For full platform build prerequisites, see [the development runbook](docs/operations/00_development.md#first-checkout) and [apps/mobile/README.md](apps/mobile/README.md). Keep two dev rules in mind: never run a dev server against a live `~/.t3/userdata` directory, and never set `VITE_HTTP_URL` or `VITE_WS_URL` in dev (Vite proxies `/api`, `/ws`, `/oauth`, and `/.well-known` single-origin).
+For full platform build prerequisites, see [the development runbook](docs/operations/00_development.md#first-checkout) and [apps/mobile/README.md](apps/mobile/README.md). Keep two dev rules in mind: never run a dev server against a live `~/.agentharbor/userdata` directory (leave out `--home-dir ~/.agentharbor`), and never set `VITE_HTTP_URL` or `VITE_WS_URL` in dev (Vite proxies `/api`, `/ws`, `/oauth`, and `/.well-known` single-origin).
 
 Where code lives:
 

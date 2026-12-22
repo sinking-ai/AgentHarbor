@@ -23,7 +23,7 @@ pnpm workflow-authoring --out runs/shorter --skill /path/to/variant.md --baselin
   (default 3), `--reasoning <level>` (default `low`), `--baseline <results.ndjson>`.
 - Each answer is saved next to the results as `<case>.<model>.<sample>.ts`, and `summary.md` lists
   every problem the grader found.
-- Cost: proxy quota only, about 5,000 tokens per sample.
+- Cost: proxy quota only, about 9,000 tokens per sample, nearly all of them the skill.
 
 The answers are code the grader runs. They come from a model that saw only the skill and the task,
 but run this on a machine where that is acceptable.

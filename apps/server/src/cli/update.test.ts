@@ -79,7 +79,7 @@ it.effect("resolves the latest stable version from release-manifest.json and mir
       );
 
     assert.equal(
-      yield* resolveFrom("https://github.com/redwolf2019/AgentVela/releases", undefined, () =>
+      yield* resolveFrom("https://github.com/sinking-ai/AgentHarbor/releases", undefined, () =>
         Response.json(sampleManifest("1.4.0")),
       ),
       "1.4.0",
@@ -93,7 +93,7 @@ it.effect("resolves the latest stable version from release-manifest.json and mir
       "1.5.0",
     );
     assert.deepStrictEqual(requested, [
-      "https://github.com/redwolf2019/AgentVela/releases/latest/download/release-manifest.json",
+      "https://github.com/sinking-ai/AgentHarbor/releases/latest/download/release-manifest.json",
       "https://updates.example.com/t3code/latest/download/release-manifest.json?token=abc",
       "https://updates.example.com/t3code/release-manifest.json?token=abc",
     ]);

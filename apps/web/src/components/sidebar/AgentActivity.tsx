@@ -1,9 +1,9 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
-import { ActivityIcon } from "lucide-react";
+import { ActivityIcon, UsersIcon } from "lucide-react";
 import { useGT, useLocale } from "gt-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useUiStateStore } from "../../uiStateStore";
 import {
   resolveSidebarRowStatus,
@@ -22,7 +22,12 @@ import {
 import { Input } from "../ui/input";
 import { SidebarHeaderIconButton } from "./SidebarThreadHeader";
 
+const TeamReviewPanel = lazy(() =>
+  import("../workflows/TeamReviewPanel").then((module) => ({ default: module.TeamReviewPanel })),
+);
+
 interface Props {
+  readonly currentKey?: string | null;
   readonly threads: readonly EnvironmentThreadShell[];
   readonly projects: ReadonlyMap<string, string>;
   readonly hosts: ReadonlyMap<EnvironmentId, string>;
@@ -90,17 +95,35 @@ export function activityRows(threads: Props["threads"], visits: Readonly<Record<
   });
 }
 
-export function AgentActivity({ threads, projects, hosts, onSelect }: Props) {
+export function AgentActivity({ threads, projects, hosts, onSelect, currentKey }: Props) {
   const gt = useGT();
   const visits = useUiStateStore((state) => state.threadLastVisitedAtById);
   const rows = activityRows(threads, visits);
   const [open, setOpen] = useState(false);
-  const attention = rows.filter((row) => row.group === "attention").length;
+  const [team, setTeam] = useState(false);
+  const current =
+    open && team && currentKey ? threads.find((thread) => keyOf(thread) === currentKey) : undefined;
+  const attention = rows.some((row) => row.group === "attention");
   const unread = rows.some((row) => row.group === "done" && row.unread);
   const title = gt("Agent activity");
   return (
     <>
-      <SidebarHeaderIconButton label={title} onClick={() => setOpen(true)}>
+      <SidebarHeaderIconButton
+        label={gt("Team mode")}
+        onClick={() => {
+          setTeam(true);
+          setOpen(true);
+        }}
+      >
+        <UsersIcon />
+      </SidebarHeaderIconButton>
+      <SidebarHeaderIconButton
+        label={title}
+        onClick={() => {
+          setTeam(false);
+          setOpen(true);
+        }}
+      >
         <ActivityIcon />
         {attention || unread ? (
           <span
@@ -119,19 +142,52 @@ export function AgentActivity({ threads, projects, hosts, onSelect }: Props) {
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
               <DialogDescription>
-                {gt("Recent threads across projects and hosts. Select one to open it.")}
+                {team
+                  ? gt("Start a review or open a team task on the selected host.")
+                  : gt("Recent threads across projects and hosts. Select one to open it.")}
               </DialogDescription>
             </DialogHeader>
             <DialogPanel>
-              <ActivityList
-                rows={rows}
-                projects={projects}
-                hosts={hosts}
-                onSelect={(ref) => {
-                  setOpen(false);
-                  onSelect(ref);
-                }}
-              />
+              <div className="mb-4 flex gap-2">
+                <Button
+                  size="sm"
+                  variant={team ? "ghost" : "outline"}
+                  aria-pressed={!team}
+                  onClick={() => setTeam(false)}
+                >
+                  {gt("Threads")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant={team ? "outline" : "ghost"}
+                  aria-pressed={team}
+                  onClick={() => setTeam(true)}
+                >
+                  {gt("Team mode")}
+                </Button>
+              </div>
+              {team ? (
+                <Suspense fallback={<p role="status">{gt("Loading team tasks…")}</p>}>
+                  <TeamReviewPanel
+                    preferred={
+                      current
+                        ? { environmentId: current.environmentId, projectId: current.projectId }
+                        : undefined
+                    }
+                    onClose={() => setOpen(false)}
+                  />
+                </Suspense>
+              ) : (
+                <ActivityList
+                  rows={rows}
+                  projects={projects}
+                  hosts={hosts}
+                  onSelect={(ref) => {
+                    setOpen(false);
+                    onSelect(ref);
+                  }}
+                />
+              )}
             </DialogPanel>
           </DialogContent>
         </Dialog>

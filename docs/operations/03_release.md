@@ -1,13 +1,29 @@
-# AgentHarbor source releases
+# AgentHarbor releases
 
 [Releases](https://github.com/sinking-ai/AgentHarbor/releases) use one tag per published version. The first public version keeps the existing 0.1.36 application version.
 
 1. Group user-visible changes in [CHANGELOG.md](../../CHANGELOG.md) under **Unreleased**. Record migration steps, compatibility limits and fixes. Choose a patch increment for fixes and a minor increment for new features during 0.x.
 2. Run `node .github/scripts/set-release-version.cjs X.Y.Z` with the new version. Check that the server, desktop, web, mobile and contracts versions agree. Give the changelog section the same version and release date.
-3. Run `vp run check:changed` and regression tests for affected features. Check a clean install with `pnpm install --frozen-lockfile`. Review the exact public tree and scan for secrets before publishing. Keep local profiles, backups, build output and reference clones private.
-4. Tag the reviewed public commit as `vX.Y.Z`. Verify that the tag and the tested commit agree, then publish the matching changelog section as GitHub release notes. Include the platforms tested and any known limitations. Leave past tags intact.
+3. Run `vp run check:changed` and regression tests for affected features. Check a clean install with `pnpm install --frozen-lockfile`. Review the exact public tree and scan for secrets before publishing. Keep local profiles, backups, build output and reference clones private. Include `.github/ISSUE_TEMPLATE` and `.github/triage`: the startup failure page and **Triage an issue** send people to those files.
+4. Build the Mac files on an Apple silicon Mac, in a clean clone of the public commit. The files record the folder they were built in, so keep the clone outside your home folder, for example in `/tmp/agentharbor`:
 
-Publish only source archives unless the installer has been separately validated. A local ad hoc macOS build may trigger a new Keychain prompt when the executable changes.
+   ```sh
+   export SDKROOT="$(xcrun --show-sdk-path)" RUSTFLAGS="--remap-path-prefix=$HOME=~"
+   vp run dist:desktop:dmg:arm64 --output-dir release-assets
+   node apps/server/scripts/cli.ts build-exe
+   mkdir -p apps/server/dist/resource-monitor/darwin-arm64
+   cp native/resource-monitor/target/aarch64-apple-darwin/release/t3-resource-monitor apps/server/dist/resource-monitor/darwin-arm64/
+   node scripts/build-cli-archive.ts --platform mac --arch arm64 --version X.Y.Z --output-dir release-assets
+   node scripts/generate-release-manifest.ts --dir release-assets --version X.Y.Z
+   ```
+
+   Start both with `scripts/smoke-desktop-app.ts` and `scripts/smoke-cli-archive.ts`. For the desktop check, set `HOME` and `CFFIXED_USER_HOME` to an empty folder. Otherwise it shares the profile of an installed AgentHarbor and exits while that app is open. Then run `grep -rlaF "$HOME"` on the app and the unpacked archive. It must print nothing.
+
+5. Tag the reviewed public commit as `vX.Y.Z`. Verify that the tag, the tested commit and the commit in the app agree. Upload the disk image, the archive, `release-manifest.json` and `SHA256SUMS` to a draft release, and publish it once they are all there. Use the matching changelog section as release notes. Include the platforms tested, how to open an app that is not notarized, and any known limitations. Leave past tags intact.
+
+SSH environments, `agentvela update` and the install scripts look for `AgentVela-X.Y.Z-<platform>` archives and `SHA256SUMS` on the release. They stop with an error on a platform the release does not attach.
+
+Attach only files that were installed and started on their own platform. Without a Developer ID certificate the Mac files are signed ad hoc: macOS blocks the first launch, and may ask again for Keychain access after an update.
 
 ## Upstream reference
 

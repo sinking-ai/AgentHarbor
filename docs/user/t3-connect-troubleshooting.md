@@ -64,8 +64,8 @@ If AgentVela stops on the host when SSH disconnects, see [background-service tro
 
 ## Report a problem
 
-If none of this helps, open an issue on [GitHub](https://github.com/redwolf2019/AgentVela/issues). Redact tokens, passwords, and private URLs, and include:
+If none of this helps, open an issue on [GitHub](https://github.com/sinking-ai/AgentHarbor/issues). Redact tokens, passwords, and private URLs, and include:
 
 - The text from **Copy diagnostics** in the environment's **Details**.
 - The output of `agentvela relay status` on the host and `GET /health` from the AgentVela Connect server.
-- Relevant logs from `relay.sqlite` host status (`journalctl -u agent-vela-relay` or `docker compose logs relay`) and `~/.agentvela/userdata/logs/server.trace.ndjson` on the host.
+- Relevant logs from `relay.sqlite` host status (`journalctl -u agent-vela-relay` or `docker compose logs relay`) and `~/.agentharbor/userdata/logs/server.trace.ndjson` on the host.

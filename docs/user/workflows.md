@@ -6,16 +6,18 @@ Use a **scheduled task** for a single prompt on a timer or webhook; use a **work
 
 ## Enable workflows
 
-Turn on **Settings → Labs → Workflows** on the server that will run them (or set `"workflowsEnabled": true` in `~/.agentvela/userdata/settings.json` on headless servers). Existing runs pause while disabled and resume when re-enabled.
+The paths below assume the AgentHarbor desktop app or `AgentHarbor.command`. For another server, use its configured data directory. The CLI still uses the name `agentvela` and opens `~/.agentharbor` unless `T3CODE_HOME` or `--base-dir` names another folder. If the AgentVela app is also installed, a bare `agentvela` can be that app's command and open its data. In that case run `~/.agentharbor/bin/agentvela`, which the AgentHarbor desktop app creates.
+
+Turn on **Settings → Labs → Workflows** on the server that will run them (or set `"workflowsEnabled": true` in `~/.agentharbor/userdata/settings.json` on headless servers). Existing runs pause while disabled and resume when re-enabled.
 
 ## Create a workflow
 
-Place `.ts` files in `~/.agentvela/workflows/` (or the path in `T3CODE_WORKFLOWS`). The server watches the folder and hot-reloads valid edits.
+Place `.ts` files in `~/.agentharbor/workflows/` (or the path in `T3CODE_WORKFLOWS`). The server watches the folder and hot-reloads valid edits.
 
 - **With an agent (recommended)**: Copy the [`t3-workflows` skill](../../skills/t3-workflows/SKILL.md) into your agent's skills folder (e.g. `~/.claude/skills/` or `~/.agents/skills/`) and describe what you want.
-- **Directly**: Edit files in `~/.agentvela/workflows/` or use **Definitions** on the Workflows page (**Open workflows** in the command palette; saving/deleting in the app requires terminal access).
+- **Directly**: Edit files in `~/.agentharbor/workflows/` or use **Definitions** on the Workflows page (**Open workflows** in the command palette; saving/deleting in the app requires terminal access).
 
-Example (`~/.agentvela/workflows/release.ts`):
+Example (`~/.agentharbor/workflows/release.ts`):
 
 ```ts
 const { workflow, step, ask, stop, title } = T3;
@@ -42,10 +44,18 @@ export default workflow(
 
 ## Team review
 
-Under **Definitions**, select **Team review template** to open an unsaved copy of [team-review.ts](../../examples/workflows/team-review.ts). Save it on the host with the project. The template has no automatic triggers. Point your CLI at the same server and replace the example values with a registered project ID or absolute project path, a committed local Git ref, and the scope of the review. Use a commit SHA to keep all three worktrees on the same revision.
+In the web or desktop app, click **Team mode** beside sidebar search and select the host, or use **Team review** on the Workflows page. You need terminal access and permission to read and operate agents. Pick a registered Git project and enter a review scope. The server resolves the revision (default `HEAD`) to a commit before starting the agents. Uncommitted files are excluded.
+
+**Assign models** overrides the project default for this run. If the project has no default, the first selection fills all three roles. Change them individually as needed. The first launch installs the bundled template as `team-review.ts`. When an update ships a newer template, the next launch replaces a copy you have not edited. Finish or cancel the reviews still open first, because they need the earlier version. An edited file is preserved and blocks the launch. Check **Definitions** for conflicts. Retrying an unchanged submission in the same form uses the same request ID. After closing the form, check **Team tasks** for the run before submitting again.
+
+Each host runs the two review agents for one task at a time, and fixes for one task at a time. Other tasks queue. A task waiting for your decision holds no place, so it never delays another project.
+
+The panel shows up to six tasks, prioritizing questions and paused runs. Select a task to inspect the code review, test coverage, decision and implementation stages. Click a linked stage to open its agent thread. The Workflows page also offers the full history, pause recovery and cancellation.
+
+For manual CLI launches without the panel, under **Definitions**, select **Team review template** to open an unsaved copy of [team-review.ts](../../examples/workflows/team-review.ts). Save it on the host with the project. The template has no automatic triggers. Point your CLI at the same server and replace the example values with a registered project ID or absolute project path, a committed local Git ref, and the scope of the review. Use a commit SHA to keep all three worktrees on the same revision.
 
 ```sh
-agentvela workflow start team-review --input '{"project":"/path/to/repo","baseRef":"main","task":"Check retry handling in the sync worker"}' --key sync-review-1
+node apps/server/src/bin.ts workflow start team-review --base-dir "$HOME/.agentharbor" --input '{"project":"/path/to/repo","baseRef":"main","task":"Check retry handling in the sync worker"}' --key sync-review-1
 ```
 
 The reviewer and tester run in parallel in separate worktrees. Read both reports at the approval step. Choose **Stop** to finish or **Implement** to open a third worktree for fixes. Inspect the changes there before merging. Each agent has a 45-minute timeout. To override project defaults, add any of `reviewer`, `tester`, or `implementer` to the input with a value like `{"instanceId":"your-instance","model":"your-model"}`.

@@ -207,6 +207,47 @@ export const cases: ReadonlyArray<Case> = [
     ],
   },
   {
+    id: "brief-names-the-host-command",
+    source:
+      "AgentHarbor's skill kept upstream's `t3 workflow` and `~/.t3/workflows`. With AgentVela installed too, a bare `agentvela` opens that app's data.",
+    task: [
+      "Write a workflow named `run-watch` that runs every day at 08:00.",
+      "An agent in the project with id `proj-1` checks on the workflows of this same server and replies with a short text report. It changes nothing.",
+      "The agent sees only its brief, so the brief must spell out the shell command that lists the paused runs, and the folder this server loads workflow files from.",
+    ].join("\n"),
+    scenarios: [
+      {
+        name: "brief",
+        agent: () => ({ reply: "Nothing is paused." }),
+        check: (world) =>
+          world.server(
+            Effect.fn(function* (workflows) {
+              if (defined(world, "run-watch") === undefined) return missing("run-watch");
+              const { runId } = yield* workflows.start(
+                "run-watch",
+                { scheduledAt: "2026-01-05T08:00:00.000Z" },
+                { idempotencyKey: "w" },
+              );
+              yield* world.reaches(workflows, runId, "completed", "stopped", "paused");
+              const brief = world.turns[0]?.prompt;
+              if (brief === undefined) return ["It started no agent."];
+              const problems: Array<string> = [];
+              if (!brief.includes(".agentharbor/workflows")) {
+                problems.push("The brief does not name AgentHarbor's workflows folder.");
+              }
+              if (!/workflow list\b[^\n`]*--status[ =]paused/.test(brief)) {
+                problems.push("The brief has no command that lists the paused runs.");
+              }
+              if (!/T3CODE_CLI_PATH|\.agentharbor\/bin\/agentvela/.test(brief)) {
+                problems.push("The brief does not say how to run AgentHarbor's own command.");
+              }
+              return problems;
+            }),
+          ),
+      },
+    ],
+  },
+  {
     id: "replay-keeps-what-it-read",
     source:
       "The replay rule: the body runs again after a wait, so a value read from the world outside a step changes under the run.",

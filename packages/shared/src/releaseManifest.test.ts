@@ -191,20 +191,20 @@ describe("releaseManifest", () => {
 
   it("resolves manifest and asset URLs for GitHub, proxies, and flat mirrors", () => {
     expect(resolveReleaseManifestUrls(DEFAULT_RELEASE_BASE_URL)).toEqual([
-      "https://github.com/redwolf2019/AgentVela/releases/latest/download/release-manifest.json",
+      "https://github.com/sinking-ai/AgentHarbor/releases/latest/download/release-manifest.json",
     ]);
     expect(
       resolveReleaseAssetUrl(DEFAULT_RELEASE_BASE_URL, "0.1.12", "AgentVela-0.1.12-arm64.dmg"),
     ).toBe(
-      "https://github.com/redwolf2019/AgentVela/releases/download/v0.1.12/AgentVela-0.1.12-arm64.dmg",
+      "https://github.com/sinking-ai/AgentHarbor/releases/download/v0.1.12/AgentVela-0.1.12-arm64.dmg",
     );
     expect(
       resolveReleaseChecksumsUrl(
-        "https://ghproxy.example.com/https://github.com/redwolf2019/AgentVela/releases",
+        "https://ghproxy.example.com/https://github.com/sinking-ai/AgentHarbor/releases",
         "0.1.12",
       ),
     ).toBe(
-      "https://ghproxy.example.com/https://github.com/redwolf2019/AgentVela/releases/download/v0.1.12/SHA256SUMS",
+      "https://ghproxy.example.com/https://github.com/sinking-ai/AgentHarbor/releases/download/v0.1.12/SHA256SUMS",
     );
 
     expect(resolveReleaseManifestUrls("http://127.0.0.1:8787")).toEqual([

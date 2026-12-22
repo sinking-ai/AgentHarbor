@@ -74,6 +74,11 @@ snapshots. This metadata step has its own two-second timeout, at most two concur
 one-second subprocess timeouts and 256 KiB output limits. Completed filtering is retained if the batch
 times out; unfinished queries are cancelled.
 
+Each query starts two processes per volume, so its answer is reused for one minute. On a Mac with
+three volumes, eight samples start 14 processes instead of 56. The combined free space can lag by up
+to a minute, while per-volume capacities stay current. A timed-out query is not reused. The cache key
+includes the mount points and size, because macOS can give a swapped disk the same device node.
+
 On Linux, when a volume has capacity readings but its backing storage is unknown, the server
 queries `lsblk` once per sample with a one-second timeout. It counts Btrfs subvolumes with a
 common filesystem UUID once if the filesystem occupies one disk or partition, including one

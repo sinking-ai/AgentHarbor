@@ -92,7 +92,8 @@ Reintroducing these features requires an explicit port of the excluded changes a
 2. **Translations**: translation keys are hashes of the source text and differ between General Translation versions. Keep AgentVela's catalogs, run `vp run i18n:generate` in `apps/web` and `apps/mobile` to create the new key, copy upstream's translated strings in by source text for the retained locales (`de`, `en`, `es`, `fr`, `ja`, `ko`, `pt-BR`, `ru`, `sv`, `zh`), and drop `pl`. The Chinese catalogs say 会话 for a thread. Verify with `vp run i18n:check`.
 3. **MCP context budget**: run `vp test run apps/server/src/provider/AgentContextBudget.test.ts` and update `apps/server/src/provider/agentContextBudget.json` only for expected tool schema changes.
 4. **Migrations**: run `Migrations.test.ts` whenever a migration lands.
-5. **Changed checks**: put the Node version pinned in root `package.json` (`engines.node`) ahead of any older Node on `PATH`, then run:
+5. **Links to this fork**: run `git grep -n "redwolf2019/AgentVela" -- apps packages scripts`. Only the model manifest, the mobile app links and the demo data may name it. Default data folders stay `.agentharbor`.
+6. **Changed checks**: put the Node version pinned in root `package.json` (`engines.node`) ahead of any older Node on `PATH`, then run:
 
 ```sh
 CHECK_CHANGED_TIMEOUT=3300 vp run check:changed origin/main

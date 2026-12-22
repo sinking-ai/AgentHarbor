@@ -621,9 +621,8 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
         assert.equal(yield* homeFor("~someone/t3-dev"), path.resolve("~someone/t3-dev"));
         assert.equal(yield* homeFor("relative/t3-dev"), path.resolve("relative/t3-dev"));
         assert.equal(yield* homeFor("/tmp/t3-dev"), path.resolve("/tmp/t3-dev"));
-        // An explicit ~/.agentvela would put state in the live userdata; leaving it implicit selects ~/.agentvela/dev.
-        assert.equal(yield* homeFor("~/.agentvela"), undefined);
-        assert.equal(yield* homeFor("/home/dev/.agentvela/"), undefined);
+        // AgentHarbor.command names the live home on purpose, so an explicit one is never redirected.
+        assert.equal(yield* homeFor("~/.agentharbor"), path.join("/home/dev", ".agentharbor"));
       }),
     );
 
@@ -877,7 +876,7 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
             Effect.provide(Layer.mergeAll(emptyConfigLayer, netServiceLayer, spawnerLayer)),
             Effect.provideService(HostProcess.Platform, "linux"),
             Effect.provideService(HostProcess.WorkingDirectory, input.cwd),
-            // No ~/.agentvela here, so these runs never seed from this machine's install.
+            // No ~/.agentharbor here, so these runs never seed from this machine's install.
             Effect.provideService(HostProcess.HomeDirectory, NodePath.join(input.cwd, "home")),
             Effect.provideService(
               HostProcess.Environment,
@@ -1051,17 +1050,16 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
           }).pipe(Effect.scoped),
       );
 
-      it.effect("isolates AgentHarbor from an ambient T3CODE_HOME outside a worktree", () =>
+      it.effect("keeps dev data apart from the live userdata outside a worktree", () =>
         Effect.gen(function* () {
-          const path = yield* Path.Path;
           const root = yield* makeWorktree;
-          const ambientHome = path.join(root, "ambient-home");
-          const home = yield* spawnedHome({
-            t3Home: undefined,
-            cwd: NodeOS.tmpdir(),
-            ambientHome,
-          });
-          assert.equal(home, path.join(NodeOS.tmpdir(), "home", ".agentharbor"));
+          NodeFS.rmSync(NodePath.join(root, ".git"));
+          const base = NodePath.join(root, "home", ".agentharbor");
+          NodeFS.mkdirSync(NodePath.join(base, "userdata"), { recursive: true });
+          const home = yield* spawnedHome({ t3Home: undefined, cwd: root, ambientHome: base });
+          assert.equal(home, undefined);
+          assert.deepStrictEqual(NodeFS.readdirSync(NodePath.join(base, "userdata")), []);
+          assert.include(NodeFS.readdirSync(NodePath.join(base, "dev")), "dev-runner.sqlite");
         }).pipe(Effect.scoped),
       );
     });

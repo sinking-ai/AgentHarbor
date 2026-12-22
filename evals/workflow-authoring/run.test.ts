@@ -30,6 +30,21 @@ it("a body that keeps the time in a module variable fails the replay case", asyn
   ]);
 });
 
+it("a brief with the old command and folder fails the host command case", async () => {
+  expect(
+    await grade(fixture("brief-names-the-old-command"), entry("brief-names-the-host-command")),
+  ).toEqual([
+    "brief: The brief does not name AgentHarbor's workflows folder.",
+    "brief: The brief does not say how to run AgentHarbor's own command.",
+  ]);
+});
+
+it("a brief with a command another app can own fails the host command case", async () => {
+  expect(
+    await grade(fixture("brief-names-a-bare-command"), entry("brief-names-the-host-command")),
+  ).toEqual(["brief: The brief does not say how to run AgentHarbor's own command."]);
+});
+
 it("an answer to another task fails with the reason", async () => {
   expect(
     await grade(fixture("webhook-filter-and-dedupe"), entry("replay-keeps-what-it-read")),

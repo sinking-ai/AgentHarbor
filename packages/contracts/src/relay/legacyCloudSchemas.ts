@@ -56,7 +56,7 @@ export function t3ConnectTroubleshootingUrl(
   section: T3ConnectTroubleshootingSection | null,
 ): string {
   const url =
-    "https://github.com/redwolf2019/AgentVela/blob/main/docs/user/t3-connect-troubleshooting.md";
+    "https://github.com/sinking-ai/AgentHarbor/blob/main/docs/user/t3-connect-troubleshooting.md";
   return section === null ? url : `${url}#${section}`;
 }
 

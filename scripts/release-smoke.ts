@@ -140,10 +140,10 @@ try {
   const manifestDir = NodePath.resolve(tempRoot, "release-assets");
   NodeFS.mkdirSync(manifestDir, { recursive: true });
   for (const fileName of [
-    "AgentVela-9.9.9-arm64.dmg",
-    "AgentVela-9.9.9-x86_64.AppImage",
-    "AgentVela-9.9.9-amd64.deb",
-    "AgentVela-9.9.9-x64.exe",
+    "AgentHarbor-9.9.9-arm64.dmg",
+    "AgentHarbor-9.9.9-x86_64.AppImage",
+    "AgentHarbor-9.9.9-amd64.deb",
+    "AgentHarbor-9.9.9-x64.exe",
     "AgentVela-9.9.9-darwin-arm64.tar.gz",
     "AgentVela-9.9.9-linux-x64.tar.gz",
     "AgentVela-9.9.9-win32-x64.zip",
@@ -172,13 +172,13 @@ try {
     NodePath.join(manifestDir, "release-manifest.json"),
     "utf8",
   );
-  assertContains(manifestJson, "AgentVela-9.9.9-arm64.dmg", "Manifest missing macOS DMG.");
+  assertContains(manifestJson, "AgentHarbor-9.9.9-arm64.dmg", "Manifest missing macOS DMG.");
   assertContains(
     manifestJson,
-    "AgentVela-9.9.9-x86_64.AppImage",
+    "AgentHarbor-9.9.9-x86_64.AppImage",
     "Manifest missing Linux AppImage.",
   );
-  assertContains(manifestJson, "AgentVela-9.9.9-amd64.deb", "Manifest missing Linux deb.");
+  assertContains(manifestJson, "AgentHarbor-9.9.9-amd64.deb", "Manifest missing Linux deb.");
   assertContains(
     manifestJson,
     "AgentVela-9.9.9-android-arm64-v8a.apk",

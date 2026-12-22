@@ -148,7 +148,7 @@ it.layer(NodeServices.layer)("ServerReleaseMonitor", (it) => {
         const events = yield* Fiber.join(eventsFiber);
 
         assert.deepStrictEqual(requests, [
-          "https://github.com/redwolf2019/AgentVela/releases/latest/download/release-manifest.json",
+          "https://github.com/sinking-ai/AgentHarbor/releases/latest/download/release-manifest.json",
         ]);
         assert.equal(state.status, "available");
         assert.equal(state.enabled, false);
@@ -156,7 +156,7 @@ it.layer(NodeServices.layer)("ServerReleaseMonitor", (it) => {
         assert.equal(state.releaseNotes, "Faster indexing");
         assert.equal(
           state.releaseUrl,
-          "https://github.com/redwolf2019/AgentVela/releases/tag/v1.2.0",
+          "https://github.com/sinking-ai/AgentHarbor/releases/tag/v1.2.0",
         );
         assert.equal(state.canSelfUpdate, true);
         assert.equal(state.checkedAt, "2026-11-27T12:00:00.000Z");
@@ -198,7 +198,7 @@ it.layer(NodeServices.layer)("ServerReleaseMonitor", (it) => {
         "https://env.example.com/releases/release-manifest.json?token=secret",
       ]);
       // Tokenized mirror URLs must not expose query credentials in releaseUrl.
-      assert.equal(stateFromEnv.releaseUrl, "https://github.com/redwolf2019/AgentVela/releases");
+      assert.equal(stateFromEnv.releaseUrl, "https://github.com/sinking-ai/AgentHarbor/releases");
 
       const policyWins = yield* makeHarness({
         policy: {

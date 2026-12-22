@@ -48,10 +48,10 @@ describe("cliRelease", () => {
     expect(cliArchivePlatformKey("darwin", "x64")).toBeUndefined();
   });
 
-  it("defaults release URLs to redwolf2019/AgentVela and normalizes /releases bases", () => {
-    expect(CLI_RELEASES_PAGE_URL).toBe("https://github.com/redwolf2019/AgentVela/releases");
+  it("defaults release URLs to sinking-ai/AgentHarbor and normalizes /releases bases", () => {
+    expect(CLI_RELEASES_PAGE_URL).toBe("https://github.com/sinking-ai/AgentHarbor/releases");
     expect(cliReleaseDownloadBaseUrl("1.2.3")).toBe(
-      "https://github.com/redwolf2019/AgentVela/releases/download/v1.2.3",
+      "https://github.com/sinking-ai/AgentHarbor/releases/download/v1.2.3",
     );
     expect(cliReleaseDownloadBaseUrl("1.2.3", "https://mirror.example.com/releases")).toBe(
       "https://mirror.example.com/releases/download/v1.2.3",

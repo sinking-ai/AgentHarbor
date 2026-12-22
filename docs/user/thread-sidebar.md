@@ -10,7 +10,7 @@ Use a separate thread for each task. Choose **New worktree** when a task needs i
 
 ### Start without a project
 
-Threads don't require a project. Pick **No project** (or press `mod+alt+n` on web/desktop) to start a scratch thread in `~/.agentvela/scratch/<date>-<slug>-<id>`.
+Threads don't require a project. Pick **No project** (or press `mod+alt+n` on web/desktop) to start a scratch thread in `~/.agentharbor/scratch/<date>-<slug>-<id>`.
 
 - Deleting a scratch thread leaves its folder on disk.
 - Git branch, worktree, and diff controls are hidden (and scratch threads are unavailable if your T3 data directory itself is inside a Git repo).
@@ -95,7 +95,7 @@ The server automatically links open PRs matching an unsettled thread's branch. O
 - **Running dev servers** (web/desktop): The thread details card lists local servers started by the thread's terminals or Claude agent with their ports. Click one to open it in the browser panel, or **Stop** to end it (macOS/Linux only).
 - **Customize thread details**: Right-click the thread details card or open **Settings → Appearance → Thread details** to show/hide rows.
 
-On Desktop, **Host resources** appears below subscription usage, including for providers without usage limits. It follows the selected thread's environment and shows CPU, memory, disk space used and total capacity, and upload/download speeds. Open the disk button to see capacity per mounted volume, with the project volume first. Hide the section through the same thread-details menu.
+On Desktop, **Host resources** appears below subscription usage, including for providers without usage limits. It follows the selected thread's environment and shows CPU, memory, disk space used and total capacity, and upload/download speeds. Open the disk button to see capacity per mounted volume, with the project volume first. On macOS, the combined disk space updates about once a minute. Hide the section through the same thread-details menu.
 
 Values refresh every two seconds while the panel is visible and Desktop is in the foreground. Containers and WSL show resources visible to their environment. Diagnostics access is required. If the host cannot identify shared storage reliably, the disk total shows **N/A**. Individual volumes with readable capacities still appear in the disk list. Network mounts are excluded. Network speed shows **N/A** when the host cannot identify the interfaces to count. The panel does not retain history.
 

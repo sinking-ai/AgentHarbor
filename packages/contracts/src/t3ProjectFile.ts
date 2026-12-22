@@ -151,7 +151,7 @@ export const T3ProjectFile = Schema.Struct({
 }).annotate({
   title: "T3 project file",
   description:
-    "Checked-in project configuration for AgentVela (t3.json at the repository root). See https://github.com/redwolf2019/AgentVela for documentation.",
+    "Checked-in project configuration for AgentHarbor (t3.json at the repository root). See https://github.com/sinking-ai/AgentHarbor for documentation.",
 });
 export type T3ProjectFile = typeof T3ProjectFile.Type;
 

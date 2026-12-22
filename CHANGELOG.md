@@ -4,6 +4,31 @@
 
 ## Unreleased · 待发布
 
+## [0.1.39](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.39) · 2026-12-22
+
+- **Mac 安装包**。Apple 芯片的 Mac 可以直接下载桌面版和 `agentvela` 命令行，不用再自己构建。应用没有经过 Apple 公证，第一次打开时请按[安装说明](docs/user/install.md#mac-app)放行。
+- **团队模式**。先在「设置 → 实验功能」启用工作流，再点击侧栏搜索框旁的「团队模式」。选择项目、Git 版本和每个角色的模型，就能启动团队审查，并在任务面板查看进度。只有你批准后才开始修复。
+- **团队审查排队**。等待你决定的审查不再占用位置，同一主机上其他项目的审查可以继续。应用更新模板后，没有改过的旧模板会自动换新，改过的文件会保留。
+- **下载和反馈**。不再指向上游。启动失败页和「排查 issue」会把问题提交到 AgentHarbor。SSH 远程安装、命令行更新和安装脚本不会再装上 AgentVela 的程序。
+- **数据目录**。从源码运行的命令行、SSH 远程主机和 WSL 默认使用 `~/.agentharbor`，不再打开 AgentVela 的 `~/.agentvela`。旧目录里的内容不会被移动或删除。需要里面的会话时，在那台机器上运行 `agentvela serve --base-dir ~/.agentvela`。
+- **开发数据**。`pnpm run dev` 把开发数据单独存放在 `~/.agentharbor/dev`。想在网页版继续原来的会话，请加上 `--home-dir ~/.agentharbor`，或双击 `AgentHarbor.command`。重建或修改开发数据库的脚本会拒绝操作 `~/.agentharbor` 的正式数据库。
+- **主机资源**。在 Mac 上，同一个磁盘一分钟只查一次。在有 3 个卷的 Mac 上，刷新 8 次启动的进程从 56 个降到 14 个。合计的磁盘空间最多会晚一分钟更新。
+- **工作流技能**。技能文档改为使用 `~/.agentharbor/workflows/` 和 AgentHarbor 自己的命令。以前复制过这份技能的，请重新复制一次。
+
+桌面版已有的项目和会话无需迁移。通过 SSH 连接 Linux 主机时，需要[自己构建命令行包](docs/user/remote-access.md#desktop-managed-ssh)，本版只附带 Mac 的文件。
+
+### English
+
+Apple silicon Macs can now download the desktop app and the `agentvela` command instead of building them. Apple has not notarized the app, so allow its first launch as described in the [install guide](docs/user/install.md#mac-app).
+
+Turn on Workflows in **Settings → Labs**, then start a team review with **Team mode** beside sidebar search. Choose a model per role, track each stage and approve fixes after both reports arrive. A review waiting for your decision no longer holds up other projects on the same host. When an update ships a newer template, the next launch replaces a copy you have not edited.
+
+Startup failures and **Triage an issue** now file reports with AgentHarbor. SSH setup, `agentvela update` and the install scripts no longer install AgentVela builds. The CLI run from source, SSH hosts and WSL default to `~/.agentharbor`. Nothing in `~/.agentvela` is moved or deleted. To reach sessions stored there, run `agentvela serve --base-dir ~/.agentvela` on that machine.
+
+`pnpm run dev` keeps development data in `~/.agentharbor/dev`. To continue your conversations in the browser, add `--home-dir ~/.agentharbor` or double-click `AgentHarbor.command`. Scripts that rebuild or edit a development database refuse the live one. **Host resources** queries each disk once a minute on a Mac, so eight refreshes with three volumes start 14 processes instead of 56, and the combined disk space can lag by up to a minute. The workflow skill now names AgentHarbor's own folder and command. If you copied it before, copy it again.
+
+The desktop app's projects and conversations need no migration. This release attaches files for Macs only, so SSH to a Linux host needs a [CLI archive you build yourself](docs/user/remote-access.md#desktop-managed-ssh).
+
 ## [0.1.38](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.38) · 2026-12-22
 
 - **核对目录**。悬停在项目名上查看完整文件夹路径，悬停在会话上查看项目目录或独立工作树路径，方便区分同名项目。

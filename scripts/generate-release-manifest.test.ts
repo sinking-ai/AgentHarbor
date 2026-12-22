@@ -22,10 +22,10 @@ import {
 const ScriptTestLayer = Layer.mergeAll(NodeServices.layer, TestConsole.layer);
 
 const REQUIRED_FILES = [
-  "AgentVela-1.2.3-arm64.dmg",
-  "AgentVela-1.2.3-x86_64.AppImage",
-  "AgentVela-1.2.3-amd64.deb",
-  "AgentVela-1.2.3-x64.exe",
+  "AgentHarbor-1.2.3-arm64.dmg",
+  "AgentHarbor-1.2.3-x86_64.AppImage",
+  "AgentHarbor-1.2.3-amd64.deb",
+  "AgentHarbor-1.2.3-x64.exe",
   "AgentVela-1.2.3-darwin-arm64.tar.gz",
   "AgentVela-1.2.3-linux-x64.tar.gz",
   "AgentVela-1.2.3-win32-x64.zip",
@@ -33,8 +33,8 @@ const REQUIRED_FILES = [
 ] as const;
 
 const OPTIONAL_LINUX_ARM64_FILES = [
-  "AgentVela-1.2.3-arm64.AppImage",
-  "AgentVela-1.2.3-arm64.deb",
+  "AgentHarbor-1.2.3-arm64.AppImage",
+  "AgentHarbor-1.2.3-arm64.deb",
   "AgentVela-1.2.3-linux-arm64.tar.gz",
 ] as const;
 
@@ -69,21 +69,21 @@ it.layer(ScriptTestLayer)("generate-release-manifest", (it) => {
       if (parsed.ok) {
         assert.equal(
           parsed.manifest.desktop["darwin-arm64-dmg"]?.fileName,
-          "AgentVela-1.2.3-arm64.dmg",
+          "AgentHarbor-1.2.3-arm64.dmg",
         );
         assert.equal(
           parsed.manifest.desktop["linux-x64-appimage"]?.fileName,
-          "AgentVela-1.2.3-x86_64.AppImage",
+          "AgentHarbor-1.2.3-x86_64.AppImage",
         );
         assert.equal(
           parsed.manifest.desktop["linux-x64-deb"]?.fileName,
-          "AgentVela-1.2.3-amd64.deb",
+          "AgentHarbor-1.2.3-amd64.deb",
         );
         assert.equal(parsed.manifest.desktop["linux-arm64-appimage"], undefined);
         assert.equal(parsed.manifest.desktop["linux-arm64-deb"], undefined);
         assert.equal(
           parsed.manifest.desktop["win32-x64-nsis"]?.fileName,
-          "AgentVela-1.2.3-x64.exe",
+          "AgentHarbor-1.2.3-x64.exe",
         );
         assert.equal(
           parsed.manifest.cli["darwin-arm64"]?.fileName,
@@ -103,9 +103,9 @@ it.layer(ScriptTestLayer)("generate-release-manifest", (it) => {
 
       const checksums = yield* fs.readFileString(result.checksumsPath);
       const expectedDigest = NodeCrypto.createHash("sha256")
-        .update("payload:AgentVela-1.2.3-arm64.dmg\n")
+        .update("payload:AgentHarbor-1.2.3-arm64.dmg\n")
         .digest("hex");
-      assert.include(checksums, `${expectedDigest}  AgentVela-1.2.3-arm64.dmg\n`);
+      assert.include(checksums, `${expectedDigest}  AgentHarbor-1.2.3-arm64.dmg\n`);
     }),
   );
 
@@ -128,11 +128,11 @@ it.layer(ScriptTestLayer)("generate-release-manifest", (it) => {
       assert.equal(result.assetCount, 11);
       assert.equal(
         result.manifest.desktop["linux-arm64-appimage"]?.fileName,
-        "AgentVela-1.2.3-arm64.AppImage",
+        "AgentHarbor-1.2.3-arm64.AppImage",
       );
       assert.equal(
         result.manifest.desktop["linux-arm64-deb"]?.fileName,
-        "AgentVela-1.2.3-arm64.deb",
+        "AgentHarbor-1.2.3-arm64.deb",
       );
       assert.equal(
         result.manifest.cli["linux-arm64"]?.fileName,
@@ -147,7 +147,7 @@ it.layer(ScriptTestLayer)("generate-release-manifest", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const dir = yield* fs.makeTempDirectoryScoped({ prefix: "gen-manifest-missing-" });
-        yield* fs.writeFileString(`${dir}/AgentVela-1.2.3-arm64.dmg`, "dmg");
+        yield* fs.writeFileString(`${dir}/AgentHarbor-1.2.3-arm64.dmg`, "dmg");
 
         const error = yield* Effect.flip(
           generateReleaseManifest({ dir, version: "1.2.3", requireAll: true }),

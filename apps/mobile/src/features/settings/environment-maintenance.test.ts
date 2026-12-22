@@ -77,13 +77,13 @@ describe("environment maintenance access", () => {
 describe("environment release checks", () => {
   const signal = new AbortController().signal;
 
-  it("checks release-manifest.json on redwolf2019/AgentVela without GitHub API calls", async () => {
+  it("checks release-manifest.json on sinking-ai/AgentHarbor without GitHub API calls", async () => {
     const manifest = makeManifest("0.2.0");
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
         expect(url).toBe(
-          "https://github.com/redwolf2019/AgentVela/releases/latest/download/release-manifest.json",
+          "https://github.com/sinking-ai/AgentHarbor/releases/latest/download/release-manifest.json",
         );
         return new Response(JSON.stringify(manifest), { status: 200 });
       }),

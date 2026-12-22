@@ -1,11 +1,11 @@
 # Installs the AgentVela CLI from a GitHub Release archive on Windows. Needs
 # only PowerShell 5.1+; no Node, npm, or compiler.
 #
-#   irm https://raw.githubusercontent.com/redwolf2019/AgentVela/main/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/sinking-ai/AgentHarbor/main/scripts/install.ps1 | iex
 #
 # Environment:
 #   T3CODE_VERSION           exact stable X.Y.Z version to install (default: latest release)
-#   T3CODE_HOME              AgentVela home directory (default: ~\.agentvela)
+#   T3CODE_HOME              AgentHarbor home directory (default: ~\.agentharbor)
 #   T3CODE_INSTALL_BIN_DIR   where agentvela.exe is linked (default: ~\.local\bin)
 #   T3CODE_RELEASE_BASE_URL  mirror for releases or downloads (default: GitHub)
 #
@@ -15,7 +15,7 @@
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$repo = "redwolf2019/AgentVela"
+$repo = "sinking-ai/AgentHarbor"
 $rawBase = if ($env:T3CODE_RELEASE_BASE_URL) { $env:T3CODE_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases" }
 if ($rawBase -match '^(?i)(off|false)$') {
   Write-Error "agentvela install: downloads are disabled by T3CODE_RELEASE_BASE_URL=$rawBase"
@@ -31,7 +31,7 @@ if ($rawBase -match '/releases/download$') {
   $releasesBase = $rawBase
   $downloadBase = $rawBase
 }
-$t3Home = if ($env:T3CODE_HOME) { $env:T3CODE_HOME } else { Join-Path $HOME ".agentvela" }
+$t3Home = if ($env:T3CODE_HOME) { $env:T3CODE_HOME } else { Join-Path $HOME ".agentharbor" }
 $binDir = if ($env:T3CODE_INSTALL_BIN_DIR) { $env:T3CODE_INSTALL_BIN_DIR } else { Join-Path $HOME ".local\bin" }
 # Absolute, so PATH never gets a folder that changes with the working directory.
 $binDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($binDir)
@@ -179,7 +179,7 @@ if ($version) {
     }
   }
   if (-not $manifest -or $manifest.version -notmatch '^\d+\.\d+\.\d+$') {
-    Fail "could not resolve a valid release-manifest.json; set T3CODE_VERSION"
+    Fail "could not resolve a valid release-manifest.json from $releasesBase. The release may ship source only; otherwise set T3CODE_VERSION or T3CODE_RELEASE_BASE_URL"
   }
   $version = $manifest.version
 }

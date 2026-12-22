@@ -5,6 +5,7 @@ import * as ByteSize from "effect/ByteSize";
 import * as Option from "effect/Option";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Layer from "effect/Layer";
+import * as TestClock from "effect/testing/TestClock";
 import { ExitCode } from "effect/process/ChildProcessSpawner";
 import * as HostMetrics from "./HostMetrics.ts";
 import * as ResourceMonitorBinary from "./ResourceMonitorBinary.ts";
@@ -169,3 +170,60 @@ it.effect(
     }).pipe(Effect.provide(layer));
   },
 );
+
+it.effect("asks macOS about a volume once a minute, and again after a timeout or a swap", () => {
+  const volume = (mountPoint: string) => ({
+    id: "42",
+    mountPoints: [mountPoint],
+    totalBytes: 1000,
+    availableBytes: 300,
+    device: "/dev/disk4s1",
+    canAggregate: false,
+  });
+  let metadata: Record<string, unknown> = {
+    BusProtocol: "USB",
+    APFSContainerReference: "disk4",
+    APFSContainerSize: 1000,
+    APFSContainerFree: 400,
+  };
+  let disks = [volume("/Volumes/First")];
+  let timesOut = true;
+  let queries = 0;
+  const layer = testLayer((input) => {
+    if (input.command === "/usr/sbin/diskutil") {
+      queries++;
+      if (timesOut)
+        return Effect.fail(
+          new ProcessRunner.ProcessTimeoutError({
+            command: input.command,
+            argumentCount: 3,
+            timeoutMs: 1000,
+          }),
+        );
+    }
+    const sample = { version: 2, sampledAt: 1000, bootTime: 10, disks, network: null };
+    const stdout = JSON.stringify(input.command === "/monitor" ? sample : metadata);
+    return Effect.succeed({ ...nativeOutput, stdout });
+  }, "darwin");
+  return Effect.gen(function* () {
+    const service = yield* HostMetrics.HostMetrics;
+    expect((yield* service.read).diskTotal).toBeNull();
+    timesOut = false;
+    const total = { totalBytes: 1000, availableBytes: 400 };
+    expect((yield* service.read).diskTotal).toEqual(total);
+    expect(queries).toBe(2);
+
+    yield* TestClock.adjust("59 seconds");
+    expect((yield* service.read).diskTotal).toEqual(total);
+    expect(queries).toBe(2);
+    yield* TestClock.adjust("1 second");
+    expect((yield* service.read).diskTotal).toEqual(total);
+    expect(queries).toBe(3);
+
+    disks = [volume("/Volumes/Second")];
+    metadata = {};
+    expect((yield* service.read).diskTotal).toBeNull();
+    expect((yield* service.read).diskTotal).toBeNull();
+    expect(queries).toBe(4);
+  }).pipe(Effect.provide(layer));
+});

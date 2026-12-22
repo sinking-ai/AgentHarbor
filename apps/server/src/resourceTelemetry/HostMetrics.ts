@@ -12,7 +12,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as ProcessRunner from "../processRunner.ts";
 import * as ResourceMonitorBinary from "./ResourceMonitorBinary.ts";
 import { NativeHostMetrics, hostMetrics, diskForPath } from "./HostMetricsModel.ts";
-import { readDiskStorage } from "./HostDiskStorage.ts";
+import { makeMacDiskInfoCache, readDiskStorage } from "./HostDiskStorage.ts";
 
 export class HostMetrics extends Context.Service<
   HostMetrics,
@@ -89,6 +89,7 @@ export const make = Effect.fn("HostMetrics.make")(function* () {
   const platform = yield* HostProcess.Platform;
   const host = { hostname: yield* HostProcess.Hostname, platform };
   const lock = yield* Semaphore.make(1);
+  const macDiskInfos = yield* makeMacDiskInfoCache;
   let previous: NativeHostMetrics | null = null;
 
   const collect = Effect.fn("HostMetrics.collect")(function* () {
@@ -106,7 +107,7 @@ export const make = Effect.fn("HostMetrics.make")(function* () {
     const result = yield* Effect.result(collect());
     const current = Result.isSuccess(result) ? result.success : null;
     const storage = current
-      ? yield* readDiskStorage(current.disks, platform).pipe(
+      ? yield* readDiskStorage(current.disks, platform, macDiskInfos).pipe(
           Effect.provideService(ProcessRunner.ProcessRunner, runner),
         )
       : { disks: null, diskTotal: null };

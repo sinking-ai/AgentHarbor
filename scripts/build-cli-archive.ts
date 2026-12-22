@@ -692,10 +692,10 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
       "tar (zip)",
     );
   } else {
-    // npm rejects Linux hardlink entries; macOS pnpm clones and bsdtar lacks this flag.
+    // Linux: npm rejects hardlink entries. macOS: bsdtar would store the builder's account name.
     yield* runCommand(
       ChildProcess.make("tar", [
-        ...(input.platform === "linux" ? ["--hard-dereference"] : []),
+        ...(input.platform === "linux" ? ["--hard-dereference"] : ["--uid", "0", "--gid", "0"]),
         "-czf",
         archivePath,
         "-C",

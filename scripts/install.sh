@@ -2,11 +2,11 @@
 # Installs the AgentVela CLI from a GitHub Release archive. Needs only sh, tar,
 # sha256sum or shasum, and curl or wget; no Node, npm, or compiler.
 #
-#   curl -fsSL https://raw.githubusercontent.com/redwolf2019/AgentVela/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/sinking-ai/AgentHarbor/main/scripts/install.sh | sh
 #
 # Environment:
 #   T3CODE_VERSION           exact stable X.Y.Z version to install (default: latest release)
-#   T3CODE_HOME              AgentVela home directory (default: ~/.agentvela)
+#   T3CODE_HOME              AgentHarbor home directory (default: ~/.agentharbor)
 #   T3CODE_INSTALL_BIN_DIR   where the `agentvela` command goes (default: ~/.local/bin)
 #   T3CODE_RELEASE_BASE_URL  mirror for releases or downloads (default: GitHub)
 #
@@ -15,7 +15,7 @@
 # instead of fetching the release again.
 set -eu
 
-repo="redwolf2019/AgentVela"
+repo="sinking-ai/AgentHarbor"
 raw_base="${T3CODE_RELEASE_BASE_URL:-https://github.com/${repo}/releases}"
 while [ "${raw_base%/}" != "$raw_base" ] && [ "$raw_base" != / ]; do raw_base="${raw_base%/}"; done
 case "$raw_base" in
@@ -37,7 +37,7 @@ case "$raw_base" in
     ;;
 esac
 
-t3_home="${T3CODE_HOME:-$HOME/.agentvela}"
+t3_home="${T3CODE_HOME:-$HOME/.agentharbor}"
 case "$t3_home" in
   /*) ;;
   *)
@@ -189,7 +189,7 @@ case "$(uname -m)" in
   *) fail "unsupported architecture $(uname -m)" ;;
 esac
 if [ "${platform}-${arch}" = darwin-x64 ]; then
-  fail "there is no agentvela CLI for Intel Macs. Install the desktop app, or run a server from source: https://github.com/${repo}/blob/main/docs/user/install.md#intel-macs"
+  fail "there is no agentvela CLI for Intel Macs. Run it from source: https://github.com/${repo}/blob/main/docs/user/install.md#build-from-source"
 fi
 command -v tar >/dev/null 2>&1 || fail "tar is required"
 if command -v sha256sum >/dev/null 2>&1; then
@@ -231,7 +231,7 @@ else
     version="$(extract_manifest_version "$tmp_manifest")"
   fi
   rm -f "$tmp_manifest"
-  [ -n "$version" ] && is_stable_semver "$version" || fail "could not resolve a valid release-manifest.json; set T3CODE_VERSION"
+  [ -n "$version" ] && is_stable_semver "$version" || fail "could not resolve a valid release-manifest.json from ${releases_base}. The release may ship source only; otherwise set T3CODE_VERSION or T3CODE_RELEASE_BASE_URL"
 fi
 
 stem="AgentVela-${version}-${platform}-${arch}"

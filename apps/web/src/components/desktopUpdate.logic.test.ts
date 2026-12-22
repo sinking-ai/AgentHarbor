@@ -161,10 +161,10 @@ describe("desktop update UI helpers", () => {
     "falls back to default repository for an invalid configured repository: %s",
     (repository) => {
       expect(getDesktopUpdateReleaseHistoryUrl(repository)).toBe(
-        "https://github.com/redwolf2019/AgentVela/releases",
+        "https://github.com/sinking-ai/AgentHarbor/releases",
       );
       expect(getDesktopUpdateReleaseUrl("1.2.3", repository)).toBe(
-        "https://github.com/redwolf2019/AgentVela/releases/tag/v1.2.3",
+        "https://github.com/sinking-ai/AgentHarbor/releases/tag/v1.2.3",
       );
     },
   );

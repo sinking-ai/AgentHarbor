@@ -18,7 +18,7 @@ import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import { buildTriageAppPrompt, type TriageSourceClone } from "./triagePrompt.ts";
 import { triageSourceCacheDir, writeTriageSession } from "./triageSession.ts";
 
-const DEFAULT_TRIAGE_REPOSITORY_URL = "https://github.com/redwolf2019/AgentVela";
+const DEFAULT_TRIAGE_REPOSITORY_URL = "https://github.com/sinking-ai/AgentHarbor";
 const TRIAGE_REPOSITORY_URL_ENV = "T3CODE_TRIAGE_REPOSITORY_URL";
 
 const resolveTriageRepository = (

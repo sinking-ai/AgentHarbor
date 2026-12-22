@@ -1,6 +1,8 @@
 # Updating AgentVela
 
-AgentVela checks and installs updates directly from [`redwolf2019/AgentVela`](https://github.com/redwolf2019/AgentVela/releases) GitHub Releases (or a configured mirror URL). All release surfaces use a single `stable` channel (`vX.Y.Z`) backed by `release-manifest.json` and mandatory SHA-256 verification before install.
+AgentHarbor's desktop app does not check for updates. On an Apple silicon Mac, quit it and [install the new version](./install.md#mac-app) over the old one. macOS blocks the first launch of each version, and may ask again for access to your Keychain. On other systems, pull the new version and build it again.
+
+The sections below describe the updater for releases, or your own mirror, that attach `release-manifest.json` and the platform files. All release surfaces use a single `stable` channel (`vX.Y.Z`) and verify SHA-256 before install.
 
 ## Automatic checks & mirror priority
 
@@ -15,7 +17,7 @@ Desktop and Server pick the release feed base URL in strict fail-closed preceden
 1. Enterprise `ManagedPolicy` (`limits.updates.feedUrl`)
 2. `T3CODE_RELEASE_BASE_URL` environment variable
 3. Custom **Update mirror** configured in Desktop Settings or Server Settings
-4. Default: `https://github.com/redwolf2019/AgentVela/releases`
+4. Default: `https://github.com/sinking-ai/AgentHarbor/releases`
 
 Mobile uses the update mirror configured in Settings → About, or the default GitHub Releases feed. If an override is invalid, checks stop rather than falling back to a different origin.
 
@@ -45,7 +47,7 @@ A client and server must speak the same orchestration protocol. If they do not, 
 | **Update the desktop app** | Update the desktop app on the machine running the server, then reopen it if needed.                                                                                                             |
 | **Copy update command**    | Run the command on the named host, then restart the server with your usual options.                                                                                                             |
 
-For a server you started by hand, stop it and start it again afterwards with your usual options such as `--host` or `--tailscale-serve`. Only one server can use an AgentVela home directory (`~/.agentvela` by default) at a time.
+For a server you started by hand, stop it and start it again afterwards with your usual options such as `--host` or `--tailscale-serve`. Only one server can use an AgentVela home directory (`~/.agentharbor` by default) at a time.
 
 ## Providers
 

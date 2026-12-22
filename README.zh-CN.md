@@ -1,10 +1,16 @@
 # AgentHarbor
 
-[English](README.md) · [版本记录](CHANGELOG.md) · [下载源码](https://github.com/sinking-ai/AgentHarbor/releases)
+[English](README.md) · [版本记录](CHANGELOG.md) · [下载](https://github.com/sinking-ai/AgentHarbor/releases)
 
 本地多 Agent 编程工作台。你可以让不同 Agent 在独立的 Git worktree 中并行开发和审查，也可以通过自建中继把任务交给另一台机器。
 
 这是基于 [AgentVela](https://github.com/redwolf2019/AgentVela) `fe0b40e519` 的独立开发版，移植了 [T3 Code](https://github.com/pingdotgg/t3code) 的部分多 Agent 和调度功能。两个原项目都没有为此版本提供官方发布或更新服务。
+
+## 下载 Mac 桌面版
+
+在 Apple 芯片的 Mac 上，从[最新版本](https://github.com/sinking-ai/AgentHarbor/releases/latest)下载 `AgentHarbor-<版本号>-arm64.dmg`。打开后，将带灯塔图标的 AgentHarbor 拖入「应用程序」。
+
+应用没有经过 Apple 公证，第一次打开会被 macOS 拦下。先尝试打开一次，再到「系统设置 → 隐私与安全性」，在「安全性」一栏点击「仍要打开」。这个按钮约一小时内有效。
 
 ## 从源码运行
 
@@ -14,18 +20,20 @@
 git clone https://github.com/sinking-ai/AgentHarbor.git
 cd AgentHarbor
 pnpm install --frozen-lockfile
-pnpm run dev --browser
+pnpm run dev --browser --home-dir ~/.agentharbor
 ```
+
+`--home-dir ~/.agentharbor` 会打开与桌面版相同的项目和会话。两者不能同时使用这个目录，启动前请先退出桌面版。如果要修改 AgentHarbor 的代码，请去掉这个参数，开发数据会单独存放在 `~/.agentharbor/dev`。
 
 桌面开发入口为 `pnpm run dev:desktop`。如需进程资源监控，请先安装 Rust 和 Cargo。首次运行会尝试构建监控模块。
 
 ## 构建 Mac 桌面版
 
-当前版本提供源码。在 Apple 芯片的 Mac 上，安装上述依赖、Xcode 命令行工具和 Rust 稳定版工具链，然后运行 `pnpm run dist:desktop:dmg:arm64`。打开 `release` 目录下生成的 DMG，将带灯塔图标的 AgentHarbor 拖入「应用程序」。
+想自己构建时，在 Apple 芯片的 Mac 上安装上述依赖、Xcode 命令行工具和 Rust 稳定版工具链，然后运行 `pnpm run dist:desktop:dmg:arm64`。打开 `release` 目录下生成的 DMG，将带灯塔图标的 AgentHarbor 拖入「应用程序」。
 
 本地构建默认采用临时签名，未经 Apple 公证。重新构建后，macOS 可能再次询问是否允许访问钥匙串。已有 Developer ID Application 证书的维护者可使用同一签名身份运行 `pnpm run dist:desktop:dmg:arm64 --signed`。此模式会校验签名和应用标识，公证需要另行配置。
 
-桌面版和网页版共用 `~/.agentharbor/userdata`。如果网页版正在运行，请先在启动它的终端按 Control+C，再打开桌面版。AgentVela 仍然使用自己的数据目录。桌面版不会接管 AgentVela 的命令或自动安装上游更新。
+桌面版和按上面命令启动的网页版共用 `~/.agentharbor/userdata`。如果网页版正在运行，请先在启动它的终端按 Control+C，再打开桌面版。AgentVela 仍然使用自己的数据目录。桌面版不会接管 AgentVela 的命令或自动安装上游更新。
 
 ## 首次设置
 
@@ -87,6 +95,12 @@ pnpm run dev --browser
 
 点击侧栏顶部搜索旁的「Agent 活动中心」，可以跨主机和项目查找已加载的会话。优先查看需要审批或回答、遇到额度限制或执行失败的会话，点击条目可回到对应会话。
 
-在目标主机的「设置 → 实验室」中启用工作流，打开工作流定义，点击「团队审查模板」并保存草稿。按[工作流说明](docs/user/workflows.md#team-review)手动启动，传入已登记的项目、已提交的本地 Git 引用和任务范围。两个 Agent 会在独立工作树中并行审查代码和测试覆盖。查看两份报告后，选 `Stop` 结束，选 `Implement` 才会启动第三个 Agent 在新工作树里修改。可在[模板源码](examples/workflows/team-review.ts)中查看完整步骤。
+在目标主机的「设置 → 实验功能」里启用工作流。点击侧栏搜索框旁的「团队模式」，或在工作流页点击「团队审查」。选择项目，填写审查范围，再点击「启动团队审查」。默认审查项目当前的 Git 提交（HEAD），不含未提交的改动。也可以填写本地分支、标签或提交号。
+
+两个智能体在独立工作树中并行审查代码和测试覆盖。展开「分配模型」可为每个角色选择不同模型。没有项目默认模型时，首次选择会填入三个角色，之后可分别调整。首次启动会在主机上创建[审查模板](examples/workflows/team-review.ts)。应用更新模板后，没有改过的旧模板会在下次启动审查时自动换新，改过的文件会保留。
+
+每台主机一次只运行一个任务的审查智能体，其他任务排队。等待你决定的任务不占位置，不会耽误别的项目。
+
+「团队任务」优先显示等待你处理的任务。打开任务可查看四个阶段和对应会话。看完报告后，选择 Stop 结束，或选择 Implement 让第三个智能体在独立工作树中修复。合并前请检查改动。详见[团队审查说明](docs/user/workflows.md#team-review)。
 
 [多 Agent 委派](docs/user/subagents.md) · [工作流](docs/user/workflows.md) · [开发说明](docs/operations/00_development.md) · [MIT 许可证](LICENSE)

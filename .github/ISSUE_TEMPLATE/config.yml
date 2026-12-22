@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contributing guidelines
+    url: https://github.com/sinking-ai/AgentHarbor/blob/main/CONTRIBUTING.md
+    about: Read scope, setup, and PR verification guidelines before submitting work.

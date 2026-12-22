@@ -1,6 +1,8 @@
 import * as Schema from "effect/Schema";
 
+import { ProjectId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { IssueRef } from "./issue.ts";
+import { ProviderInstanceId } from "./providerInstance.ts";
 import { PullRequestRef } from "./pullRequest.ts";
 
 export const WorkflowRunStatus = Schema.Literals([
@@ -321,6 +323,26 @@ export const WorkflowAnswerInput = Schema.Struct({
   choice: Schema.String,
   reason: Schema.optional(Schema.String),
 });
+
+const TeamModel = Schema.Struct({
+  instanceId: ProviderInstanceId,
+  model: TrimmedNonEmptyString.check(Schema.isMaxLength(512)),
+});
+
+export const TeamReviewInput = Schema.Struct({
+  reviewer: Schema.optionalKey(TeamModel),
+  tester: Schema.optionalKey(TeamModel),
+  implementer: Schema.optionalKey(TeamModel),
+  project: ProjectId,
+  baseRef: TrimmedNonEmptyString.check(
+    Schema.isMaxLength(256),
+    Schema.isPattern(/^[^\s\x00-\x1f-][^\s\x00-\x1f]*$/),
+  ),
+  task: TrimmedNonEmptyString.check(Schema.isMaxLength(4000)),
+  requestId: Schema.String.check(Schema.isUUID()),
+  template: Schema.String.check(Schema.isMaxLength(16384)),
+});
+export type TeamReviewInput = typeof TeamReviewInput.Type;
 
 export const WorkflowRunResumeInput = Schema.Struct({ runId: Schema.String });
 

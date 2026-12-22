@@ -59,7 +59,7 @@ agentvela theme show            # List the default and all published themes
 
 ### Publish a theme
 
-Save an exported theme JSON into `~/.agentvela/userdata/themes/` on the server (or `themes/` under your custom state directory). The filename sets the theme ID (e.g. `nightfall.json` → `agentvela theme set nightfall`). Avoid reserved IDs (`system`, `light`, `dark`, or built-in theme IDs).
+Save an exported theme JSON into `~/.agentharbor/userdata/themes/` on the server (or `themes/` under your custom state directory). The filename sets the theme ID (e.g. `nightfall.json` → `agentvela theme set nightfall`). Avoid reserved IDs (`system`, `light`, `dark`, or built-in theme IDs).
 
 You can also use a minimal palette format—AgentVela generates the remaining tokens:
 

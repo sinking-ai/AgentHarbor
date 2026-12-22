@@ -12,7 +12,7 @@ AgentVela is an independently maintained, self-hosted-first open-source project 
 ## Three Ways to Hurt Yourself
 
 1. **Killing by pattern.** Never `pkill -f`, `pgrep | kill`, or `kill` a PID matched by name, path, or worktree string—your own agent process has this worktree path in `argv`. Kill only a captured child PID or verified port owner (`ss -H -ltnp` after checking `/proc/<pid>/cwd`).
-2. **Writing to the live install.** `~/.t3/userdata` is the active live DB. Reading/copying is fine; never run a server against it, open it read-write, or clean it up.
+2. **Writing to the live install.** `~/.agentharbor/userdata` is the active live DB; `~/.agentvela/userdata` and `~/.t3/userdata` belong to other installs. Reading/copying is fine; never run a server against them, open them read-write, or clean them up. `--home-dir ~/.agentharbor` and `AgentHarbor.command` open the live DB, so start dev servers without them.
 3. **Baking in origins.** Never set `VITE_HTTP_URL` or `VITE_WS_URL` in dev. Dev is single-origin; Vite proxies `/api`, `/ws`, `/oauth`, `/.well-known`. Setting them bakes localhost into the bundle and breaks remote browsers.
 
 ## Sources of Truth & Epistemic Honesty

@@ -6,18 +6,26 @@ AgentVela runs coding agents on your computer and lets you control them from its
 
 You need an installed, authenticated provider CLI before starting a thread, or you can launch AgentVela first and configure providers afterwards.
 
-Prebuilt releases are published on [`redwolf2019/AgentVela` GitHub Releases](https://github.com/redwolf2019/AgentVela/releases/latest) for Desktop (macOS arm64 DMG, Linux x64/arm64 AppImage & `.deb`, Windows x64 NSIS), Server CLI archives, and Android (`arm64-v8a` APK).
+AgentHarbor [releases](https://github.com/sinking-ai/AgentHarbor/releases) attach files for Apple silicon Macs. On other systems, [build from source](#build-from-source).
 
 ## Install prebuilt binaries
 
+### Mac app
+
+1. Download `AgentHarbor-<version>-arm64.dmg` from the [latest release](https://github.com/sinking-ai/AgentHarbor/releases/latest), open it and drag AgentHarbor into Applications.
+2. Open AgentHarbor. Apple has not notarized it, so macOS blocks this first launch.
+3. Go to **System Settings → Privacy & Security**, scroll to **Security** and click **Open Anyway**. The button stays there for about an hour. Enter your login password to confirm.
+
 ### CLI & background service (`agentvela`)
 
+Releases attach the CLI for Apple silicon Macs. For Linux or Windows, set `T3CODE_RELEASE_BASE_URL` to a mirror that hosts archives built with `scripts/build-cli-archive.ts`.
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/redwolf2019/AgentVela/main/scripts/install.sh | sh
-# Windows PowerShell: irm https://raw.githubusercontent.com/redwolf2019/AgentVela/main/scripts/install.ps1 | iex
+curl -fsSL https://raw.githubusercontent.com/sinking-ai/AgentHarbor/main/scripts/install.sh | sh
+# Windows PowerShell: irm https://raw.githubusercontent.com/sinking-ai/AgentHarbor/main/scripts/install.ps1 | iex
 ```
 
-Both installers verify `SHA256SUMS` against `release-manifest.json` before installing `agentvela`, and honor `T3CODE_RELEASE_BASE_URL` for custom mirrors.
+Both installers verify `SHA256SUMS` before installing `agentvela`, and keep its data in `~/.agentharbor` unless `T3CODE_HOME` names another folder.
 
 ## Build from source
 
@@ -27,13 +35,15 @@ Install Vite+ and clone the repository:
 curl -fsSL https://vite.plus | bash
 # Windows PowerShell: irm https://vite.plus/ps1 | iex
 
-git clone https://github.com/redwolf2019/AgentVela.git
-cd AgentVela
+git clone https://github.com/sinking-ai/AgentHarbor.git
+cd AgentHarbor
 vp i
-vp run dev
+vp run dev --home-dir ~/.agentharbor
 ```
 
-_(On Windows, clone with `git clone -c core.longpaths=true https://github.com/redwolf2019/AgentVela.git`.)_
+_(On Windows, clone with `git clone -c core.longpaths=true https://github.com/sinking-ai/AgentHarbor.git`.)_
+
+`--home-dir ~/.agentharbor` uses the same data as the desktop app, so quit that app first. Without the flag, `vp run dev` keeps separate development data in `~/.agentharbor/dev`.
 
 Open the pairing URL printed in the terminal to authenticate your browser session. Use `vp run dev:desktop` to run the Electron desktop app, or see the [development runbook](../operations/00_development.md#first-checkout) for local desktop installers (`vp run dist:desktop:dmg`, `vp run dist:desktop:linux`, `vp run dist:desktop:win`).
 
@@ -56,7 +66,7 @@ If `agentvela` or `agentvela start` reports an already running server, run the `
 
 ### The `agentvela` command
 
-Desktop builds include the `agentvela` command-line tool. A new install sets it up on first launch; after an update, or any time, choose **Install** next to **agentvela command** in **Settings → About**. On macOS and Linux it adds an `agentvela` link in `~/.local/bin` (or `~/bin`); on Windows it adds the app's command folder to your `PATH`. Open a new terminal afterwards. If the folder is not on your `PATH`, **Add to PATH** on the Welcome page or in **Settings → About** adds one line to your shell's startup file. **Remove** takes it off, and the app does not add it again. If you already have another `agentvela`, it leaves that file untouched.
+Desktop builds include the `agentvela` command-line tool. On Linux and Windows, a new install sets it up on first launch. On a Mac, after an update, or any time, choose **Install** next to **agentvela command** in **Settings → About**. On macOS and Linux it adds an `agentvela` link in `~/.local/bin` (or `~/bin`); on Windows it adds the app's command folder to your `PATH`. Open a new terminal afterwards. If the folder is not on your `PATH`, **Add to PATH** on the Welcome page or in **Settings → About** adds one line to your shell's startup file. **Remove** takes it off, and the app does not add it again. If you already have another `agentvela`, it leaves that file untouched.
 
 ### Windows Subsystem for Linux
 
@@ -80,7 +90,7 @@ Drag one or more folders from Finder, Explorer, or your file manager onto the si
 
 The React Native mobile client connects to an AgentVela server over LAN, Tailscale, or [AgentVela Connect](./remote-access.md).
 
-Install the signed Android APK (`AgentVela-<version>-android-arm64-v8a.apk`) from [`redwolf2019/AgentVela` GitHub Releases](https://github.com/redwolf2019/AgentVela/releases/latest) and update in-app via **Settings → About → Updates** (or build iOS/Android from source using [apps/mobile/README.md](../../apps/mobile/README.md)).
+AgentHarbor does not publish its own mobile app. Install AgentVela's signed Android APK (`AgentVela-<version>-android-arm64-v8a.apk`) from [`redwolf2019/AgentVela` GitHub Releases](https://github.com/redwolf2019/AgentVela/releases/latest) and update in-app via **Settings → About → Updates** (or build iOS/Android from source using [apps/mobile/README.md](../../apps/mobile/README.md)).
 
 If the app crashes during launch, open **Settings → Diagnostics** on the next launch that succeeds. It lists startup crashes from the last 7 days with the error and component stack. Copy the report and paste it into a GitHub issue after redacting any local paths or secrets.
 

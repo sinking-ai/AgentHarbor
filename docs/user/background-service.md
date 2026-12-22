@@ -6,15 +6,15 @@ Run AgentVela as a background user service on Linux, macOS, or Windows so your h
 
 Install the `agentvela` CLI first ([Command line](./install.md#command-line)), then run these commands on the host machine:
 
-| Task                                    | Command                                                                 |
-| --------------------------------------- | ----------------------------------------------------------------------- |
-| Set up access from other devices        | `agentvela up`                                                          |
-| Check how other devices reach it        | `agentvela status`                                                      |
-| Install and start (or repair)           | `agentvela service install`                                             |
-| Check status and log path               | `agentvela service status`                                              |
-| Restart                                 | `agentvela service restart`                                             |
-| Stop and remove from startup            | `agentvela service uninstall`                                           |
-| Remove service, launcher, and downloads | `agentvela uninstall` (keeps `~/.agentvela/userdata` and `service.env`) |
+| Task                                    | Command                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------- |
+| Set up access from other devices        | `agentvela up`                                                            |
+| Check how other devices reach it        | `agentvela status`                                                        |
+| Install and start (or repair)           | `agentvela service install`                                               |
+| Check status and log path               | `agentvela service status`                                                |
+| Restart                                 | `agentvela service restart`                                               |
+| Stop and remove from startup            | `agentvela service uninstall`                                             |
+| Remove service, launcher, and downloads | `agentvela uninstall` (keeps `~/.agentharbor/userdata` and `service.env`) |
 
 - Pairing codes are never written to logs; run `agentvela pair` or `agentvela up` on the host to connect a device.
 
@@ -24,7 +24,7 @@ New services bind to localhost only. Run `agentvela up --lan` (sets `T3CODE_LAN=
 
 ## Configure the service environment
 
-Add `KEY=VALUE` entries to `service.env` in your AgentVela home directory (`~/.agentvela/service.env` by default). Values are literal (quote spaces or `#`; no shell expansion) and survive installs and updates.
+Add `KEY=VALUE` entries to `service.env` in your AgentVela home directory (`~/.agentharbor/service.env` by default). Values are literal (quote spaces or `#`; no shell expansion) and survive installs and updates.
 
 ```dotenv
 T3CODE_PORT=3773
@@ -32,7 +32,7 @@ T3CODE_HOST=127.0.0.1
 ```
 
 - `PATH`, `T3CODE_HOME`, `T3_BOOT_SERVICE_UNIT`, and `T3_SERVICE_LAUNCHER_CONTEXT` cannot be overridden here.
-- Run `agentvela service restart` after editing (and `chmod 600 ~/.agentvela/service.env` if it holds secrets).
+- Run `agentvela service restart` after editing (and `chmod 600 ~/.agentharbor/service.env` if it holds secrets).
 
 ## Platform support
 

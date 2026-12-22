@@ -1,3 +1,4 @@
+import { TeamStages } from "./TeamStages";
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
@@ -535,6 +536,9 @@ export function WorkflowRunFeed({
               </>
             ) : null}
           </p>
+          {run.workflow === "team-review" && steps ? (
+            <TeamStages run={run} steps={steps} onOpenThread={onOpenThread} />
+          ) : null}
           {references.length === 0 ? null : (
             <ul aria-label={gt("What the run touched")} className="flex flex-wrap gap-1.5 pt-1.5">
               {references.map((reference) => (

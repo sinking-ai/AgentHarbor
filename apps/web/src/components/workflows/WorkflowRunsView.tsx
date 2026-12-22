@@ -41,7 +41,7 @@ import {
 } from "@t3tools/client-runtime/workflows";
 
 const WORKFLOWS_GUIDE_URL =
-  "https://github.com/redwolf2019/AgentVela/blob/main/docs/user/workflows.md";
+  "https://github.com/sinking-ai/AgentHarbor/blob/main/docs/user/workflows.md";
 const EVERY_WORKFLOW = "";
 // Never a kind: the questions of no kind are filtered by the empty kind.
 const EVERY_KIND = "*";

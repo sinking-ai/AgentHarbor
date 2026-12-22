@@ -392,7 +392,7 @@ describe("DesktopUpdates", () => {
           assert.isNull(reset.mirrorUrl);
           assert.equal(
             reset.effectiveReleaseBaseUrl,
-            "https://github.com/redwolf2019/AgentVela/releases",
+            "https://github.com/sinking-ai/AgentHarbor/releases",
           );
         }),
       ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));

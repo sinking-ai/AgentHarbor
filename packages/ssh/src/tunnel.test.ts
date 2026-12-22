@@ -231,7 +231,7 @@ describe("ssh tunnel scripts", () => {
       const target = { alias: "devbox", hostname: "devbox", username: null, port: null };
       const stateDir = NodePath.join(
         home,
-        ".agentvela",
+        ".agentharbor",
         "ssh-launch",
         yield* remoteStateKey(target),
       );
@@ -345,7 +345,7 @@ describe("ssh tunnel scripts", () => {
           assert.include(result.stderr, ARCHIVE.archiveVersion);
           assert.include(
             result.stderr,
-            "https://github.com/redwolf2019/AgentVela/releases/download",
+            "https://github.com/sinking-ai/AgentHarbor/releases/download",
           );
         } else {
           assert.notInclude(result.stderr, "download attempt");
@@ -375,7 +375,7 @@ describe("ssh tunnel scripts", () => {
         disableArchiveDownload: true,
         archiveDownloadDisabledMessage: "Updates are off per Example Corp policy.",
       });
-      assert.notInclude(script, "github.com/redwolf2019/AgentVela");
+      assert.notInclude(script, "github.com/sinking-ai/AgentHarbor");
       NodeFS.writeFileSync(runner, script);
 
       const blocked = NodeChildProcess.spawnSync("sh", [runner, "--version"], {
@@ -1519,7 +1519,7 @@ describe("ssh tunnel scripts", () => {
 child.on("exit", (code) => process.exit(code ?? 1));`,
         );
         // A launch that died holding the lock must not block or double-admit later ones.
-        const launchLock = path.join(home, ".agentvela", "ssh-launch", ".launch.lock");
+        const launchLock = path.join(home, ".agentharbor", "ssh-launch", ".launch.lock");
         yield* fs.makeDirectory(path.dirname(launchLock), { recursive: true });
         yield* fs.writeFileString(launchLock, "999999999\n");
         const targets = [
@@ -1537,7 +1537,7 @@ child.on("exit", (code) => process.exit(code ?? 1));`,
         ).pipe(Effect.provide(localRemoteShellLayer(home)));
 
         const ownerPid = Number(
-          yield* fs.readFileString(path.join(home, ".agentvela", "userdata", "server.lock")),
+          yield* fs.readFileString(path.join(home, ".agentharbor", "userdata", "server.lock")),
         );
         assert.sameMembers(
           launches.map((launch) => launch.remoteServerKind),
@@ -1551,7 +1551,7 @@ child.on("exit", (code) => process.exit(code ?? 1));`,
           if (launch.remoteServerKind !== "managed") continue;
           const stateKey = yield* remoteStateKey(targets[index]!);
           const recordedPid = yield* fs.readFileString(
-            path.join(home, ".agentvela", "ssh-launch", stateKey, "pid"),
+            path.join(home, ".agentharbor", "ssh-launch", stateKey, "pid"),
           );
           assert.equal(
             Number(recordedPid.trim()),
@@ -1658,7 +1658,7 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
         holderPort,
         sshAsLocalShell,
         staleId: staleId === "an unrelated process" ? holder.pid : tid,
-        stateDir: `${home}/.agentvela/ssh-launch/${yield* remoteStateKey(target)}`,
+        stateDir: `${home}/.agentharbor/ssh-launch/${yield* remoteStateKey(target)}`,
       };
     });
 
@@ -1692,7 +1692,7 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
       // Reboot: our server is gone and its recorded PID now names something that
       // answers on the recorded port.
       process.kill(firstPid, "SIGKILL");
-      yield* fs.remove(`${home}/.agentvela/userdata/server-runtime.json`);
+      yield* fs.remove(`${home}/.agentharbor/userdata/server-runtime.json`);
       yield* fs.writeFileString(`${stateDir}/pid`, `${staleId}\n`);
       yield* fs.writeFileString(`${stateDir}/port`, `${holderPort}\n`);
 
@@ -1763,7 +1763,7 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
           launcherId,
         ).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, sshAsLocalShell));
       const runtimePid = fs
-        .readFileString(`${home}/.agentvela/userdata/server-runtime.json`)
+        .readFileString(`${home}/.agentharbor/userdata/server-runtime.json`)
         .pipe(Effect.map((runtime) => Number(JSON.parse(runtime).pid)));
       const launchedPids: Array<number> = [];
       yield* Effect.addFinalizer(() =>
@@ -1829,17 +1829,10 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
   it.live("adopts a running server bound to IPv6 loopback", () =>
     Effect.gen(function* () {
       const { home, fakeServer, sshAsLocalShell } = yield* prepare("an unrelated process");
+      const base = `${home}/.agentharbor`;
       const realSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
       const external = yield* realSpawner.spawn(
-        ChildProcess.make("node", [
-          fakeServer,
-          "--host",
-          "::1",
-          "--port",
-          "0",
-          "--base-dir",
-          `${home}/.agentvela`,
-        ]),
+        ChildProcess.make("node", [fakeServer, "--host", "::1", "--port", "0", "--base-dir", base]),
       );
       const externalPort = Number(
         Option.getOrThrow(
@@ -1856,9 +1849,8 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
             try {
               process.kill(
                 Number(
-                  JSON.parse(
-                    NodeFS.readFileSync(`${home}/.agentvela/userdata/server-runtime.json`, "utf8"),
-                  ).pid,
+                  JSON.parse(NodeFS.readFileSync(`${base}/userdata/server-runtime.json`, "utf8"))
+                    .pid,
                 ),
                 "SIGKILL",
               );
@@ -1887,7 +1879,7 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
             launcherId,
           ).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, sshAsLocalShell));
         const runtimePid = fs
-          .readFileString(`${home}/.agentvela/userdata/server-runtime.json`)
+          .readFileString(`${home}/.agentharbor/userdata/server-runtime.json`)
           .pipe(Effect.map((runtime) => Number(JSON.parse(runtime).pid)));
 
         assert.equal((yield* launch("a".repeat(32))).remoteServerKind, "managed");
@@ -2074,13 +2066,13 @@ const canBind = (port) =>
       const fs = yield* FileSystem.FileSystem;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-archive-launch-" });
       const home = `${root}/home`;
-      const stateDir = `${home}/.agentvela/ssh-launch/test-state`;
+      const stateDir = `${home}/.agentharbor/ssh-launch/test-state`;
       const fakeT3 = `${root}/fake-t3.cjs`;
       yield* fs.makeDirectory(stateDir, { recursive: true });
       yield* fs.writeFileString(`${stateDir}/port`, `${yield* freeLoopbackPort}\n`);
       yield* fs.writeFileString(fakeT3, FAKE_T3);
       for (const version of versions) {
-        const runtimeDir = `${home}/.agentvela/runtime/versions/${version}`;
+        const runtimeDir = `${home}/.agentharbor/runtime/versions/${version}`;
         yield* fs.makeDirectory(runtimeDir, { recursive: true });
         // The runner gets only HOME, so `node` would resolve on sh's default PATH, which may not have it.
         yield* fs.writeFileString(
@@ -2094,7 +2086,7 @@ const canBind = (port) =>
         .readFileString(`${stateDir}/pid`)
         .pipe(Effect.map((pid) => Number(pid.trim())));
       const readServerVersion = fs
-        .readFileString(`${home}/.agentvela/userdata/server-runtime.json`)
+        .readFileString(`${home}/.agentharbor/userdata/server-runtime.json`)
         .pipe(Effect.map((raw) => (JSON.parse(raw) as { serverVersion: string }).serverVersion));
       // Launched servers outlive the script, so stop each PID it recorded.
       const launchedPids = new Set<number>();
@@ -2140,9 +2132,9 @@ const canBind = (port) =>
       }).pipe(Effect.provide(NodeServices.layer)),
   );
 
-  // An NFS home can carry a ~/.agentvela symlink whose target exists only on another host.
+  // An NFS home can carry a ~/.agentharbor symlink whose target exists only on another host.
   it.live.skipIf(windowsHost)(
-    "launches through a ~/.agentvela symlink whose target is missing",
+    "launches through a ~/.agentharbor symlink whose target is missing",
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
@@ -2150,7 +2142,7 @@ const canBind = (port) =>
         const home = `${root}/home`;
         const target = `${root}/shared/t3`;
         yield* fs.makeDirectory(home, { recursive: true });
-        yield* fs.symlink(target, `${home}/.agentvela`);
+        yield* fs.symlink(target, `${home}/.agentharbor`);
         const launch = `${root}/launch.sh`;
         yield* fs.writeFileString(
           launch,
@@ -2457,7 +2449,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("remote stop sc
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-stop-zombie-" });
       const home = `${root}/home`;
       const target = { alias: "devbox", hostname: "devbox", username: null, port: null } as const;
-      const stateDir = `${home}/.agentvela/ssh-launch/${yield* remoteStateKey(target)}`;
+      const stateDir = `${home}/.agentharbor/ssh-launch/${yield* remoteStateKey(target)}`;
       yield* fs.makeDirectory(stateDir, { recursive: true });
       // The shell starts the server, then becomes a sleep that never waits for it.
       const parent = yield* realSpawner.spawn(

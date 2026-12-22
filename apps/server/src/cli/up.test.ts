@@ -56,7 +56,7 @@ const SERVICE = {
   installed: true,
   current: true,
   unitPath: "/home/me/.config/systemd/user/agentvela.service",
-  logPath: "/home/me/.agentvela/userdata/logs/boot-service.log",
+  logPath: "/home/me/.agentharbor/userdata/logs/boot-service.log",
 } as const;
 
 // Prompts run only when both streams are terminals.

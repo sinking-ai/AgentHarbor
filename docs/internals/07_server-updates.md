@@ -7,7 +7,7 @@
 1. `ManagedPolicy.limits.updates.feedUrl`
 2. `T3CODE_RELEASE_BASE_URL`
 3. User setting `updateMirrorUrl` (`ServerSettings`)
-4. Default `https://github.com/redwolf2019/AgentVela/releases`
+4. Default `https://github.com/sinking-ai/AgentHarbor/releases`
 
 Server, CLI (`t3 update`), installer scripts, Desktop, and Android all consume the unified `stable` track (`release-manifest.json` schema v1, canonical semver `X.Y.Z`) and verify SHA-256 checksums against `release-manifest.json` / `SHA256SUMS` before installing.
 

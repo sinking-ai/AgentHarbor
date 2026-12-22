@@ -54,8 +54,8 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
   const windows = platform === "win32";
   if (Option.isNone(runtime)) {
     const script = windows
-      ? "irm https://raw.githubusercontent.com/redwolf2019/AgentVela/main/scripts/install.ps1 | iex"
-      : "curl -fsSL https://raw.githubusercontent.com/redwolf2019/AgentVela/main/scripts/install.sh | sh";
+      ? "irm https://raw.githubusercontent.com/sinking-ai/AgentHarbor/main/scripts/install.ps1 | iex"
+      : "curl -fsSL https://raw.githubusercontent.com/sinking-ai/AgentHarbor/main/scripts/install.sh | sh";
     return yield* new CliInstallError({
       reason: `Only the standalone agentvela can install itself. Use \`${script}\`, or Settings in the desktop app.`,
     });
