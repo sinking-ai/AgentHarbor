@@ -22,7 +22,7 @@ export function mobileReleaseTarget(userMirrorUrl: string | null): ReleaseCheckT
   return {
     id: "client",
     group: "client",
-    label: "AgentVela",
+    label: "AgentHarbor",
     currentVersion: state.currentVersion,
     latestVersion:
       defaultAndroidReleaseUpdater.getReleaseSource() === resolved.url

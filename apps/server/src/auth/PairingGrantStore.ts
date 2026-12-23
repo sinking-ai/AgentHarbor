@@ -96,7 +96,7 @@ export class BootstrapCredentialConnectApprovalPendingError extends Schema.Tagge
   },
 ) {
   override get message(): string {
-    return "This AgentVela Connect device is waiting for approval.";
+    return "This AgentHarbor Connect device is waiting for approval.";
   }
 }
 
@@ -188,7 +188,7 @@ export class ConnectDevicesError extends Schema.TaggedError<ConnectDevicesError>
   },
 ) {
   override get message(): string {
-    return `Failed to ${this.operation} AgentVela Connect devices.`;
+    return `Failed to ${this.operation} AgentHarbor Connect devices.`;
   }
 }
 

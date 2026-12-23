@@ -143,7 +143,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
     return yield* new CliError.UserError({
       cause: "routes",
       userMessage:
-        "No terminal. Choose access with --lan or --relay, or use --yes for the default. See `agentvela up --help`.",
+        "No terminal. Choose access with --lan or --relay, or use --yes for the default. See `agentharbor up --help`.",
     });
   }
   if (routes.lan && !current.lan) {
@@ -174,7 +174,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
     const confirmed = yield* Prompt.run(
       Prompt.Confirm({
         message: update
-          ? "Update and restart AgentVela? Running agent turns will stop."
+          ? "Update and restart AgentHarbor? Running agent turns will stop."
           : "Apply changes and restart? Running agent turns will stop.",
         initial: true,
       }),
@@ -213,10 +213,10 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
     yield* printServeCommand("Background service unavailable.");
   } else {
     if (newer) {
-      yield* Console.log(`Keeping installed service version agentvela@${installedVersion}.`);
+      yield* Console.log(`Keeping installed service version agentharbor@${installedVersion}.`);
     }
     if (update && !interactive) {
-      yield* Console.log("Updating AgentVela. Running agent turns will stop.");
+      yield* Console.log("Updating AgentHarbor. Running agent turns will stop.");
     }
     const result = newer
       ? ({ changed: false } as const)
@@ -238,13 +238,13 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
       yield* Console.log(CliService.formatServiceChange(result));
     } else if (restart) {
       if (!interactive && !stopped) {
-        yield* Console.log("Restarting AgentVela. Running agent turns will stop.");
+        yield* Console.log("Restarting AgentHarbor. Running agent turns will stop.");
       }
       const outcome = yield* service.restart.pipe(Effect.tapError(() => rollBack));
       if (outcome === "queued") yield* Console.log("Restart queued. This session will disconnect.");
       if (outcome === "skipped") {
         yield* Console.log(
-          "The installed service was not restarted. Run `agentvela service status` to see why.",
+          "The installed service was not restarted. Run `agentharbor service status` to see why.",
         );
       }
     }
@@ -265,12 +265,12 @@ export const upCommand = Command.make("up", {
   ...projectLocationFlags,
   relay: Flag.Boolean("relay").pipe(
     Flag.withDescription(
-      "Connect this host to your AgentVela Connect server (agent-vela-relay). Turn off with --no-relay.",
+      "Connect this host to your AgentHarbor Connect server (agent-vela-relay). Turn off with --no-relay.",
     ),
     Flag.optional,
   ),
   relayUrl: Flag.String("relay-url").pipe(
-    Flag.withDescription("AgentVela Connect server URL when setting up `--relay`."),
+    Flag.withDescription("AgentHarbor Connect server URL when setting up `--relay`."),
     Flag.optional,
   ),
   relayToken: Flag.String("relay-token").pipe(
@@ -290,20 +290,20 @@ export const upCommand = Command.make("up", {
     Flag.withDefault(false),
   ),
 }).pipe(
-  Command.withShortDescription("Set up remote access and the AgentVela background service."),
+  Command.withShortDescription("Set up remote access and the AgentHarbor background service."),
   Command.withDescription(
-    "Set up remote access and the AgentVela background service. Access flags skip the question, and routes not named keep their settings. Without a terminal, a needed restart runs without asking and stops running agent turns.",
+    "Set up remote access and the AgentHarbor background service. Access flags skip the question, and routes not named keep their settings. Without a terminal, a needed restart runs without asking and stops running agent turns.",
   ),
   Command.withExamples([
-    { command: "agentvela up", description: "Choose remote access." },
+    { command: "agentharbor up", description: "Choose remote access." },
     {
-      command: "agentvela up --relay --relay-url https://relay.example.com",
-      description: "Connect via AgentVela Connect.",
+      command: "agentharbor up --relay --relay-url https://relay.example.com",
+      description: "Connect via AgentHarbor Connect.",
     },
-    { command: "agentvela up --lan", description: "Allow LAN access with pairing codes." },
-    { command: "agentvela up --no-lan", description: "Stop LAN access." },
-    { command: "agentvela up --yes", description: "Take the defaults with no questions." },
-    { command: "agentvela status --json", description: "Read the settings from a script." },
+    { command: "agentharbor up --lan", description: "Allow LAN access with pairing codes." },
+    { command: "agentharbor up --no-lan", description: "Stop LAN access." },
+    { command: "agentharbor up --yes", description: "Take the defaults with no questions." },
+    { command: "agentharbor status --json", description: "Read the settings from a script." },
   ]),
   Command.withHandler((flags) => runRelayCommand(flags, setUp(flags), { quietLogs: true })),
 );
@@ -317,8 +317,8 @@ export const statusCommand = Command.make("status", {
 }).pipe(
   Command.withDescription("Show service setup and remote access settings."),
   Command.withExamples([
-    { command: "agentvela status", description: "Show the settings." },
-    { command: "agentvela status --json", description: "Print them for scripts and agents." },
+    { command: "agentharbor status", description: "Show the settings." },
+    { command: "agentharbor status --json", description: "Print them for scripts and agents." },
   ]),
   Command.withHandler(
     Effect.fn("cli.status")(function* (flags) {

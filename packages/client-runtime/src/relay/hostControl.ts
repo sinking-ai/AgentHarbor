@@ -93,7 +93,7 @@ export const readHostRelayStatus = Effect.fn("clientRuntime.relay.hostControl.re
   function* (environmentId: EnvironmentId) {
     return yield* runHostRelayRequest(
       environmentId,
-      msg("Could not read the host's AgentVela Connect status."),
+      msg("Could not read the host's AgentHarbor Connect status."),
       {
         method: "GET",
         url: (urls) => urls.status(),
@@ -116,10 +116,10 @@ export const linkHostToRelay = Effect.fn("clientRuntime.relay.hostControl.link")
   const relayConfig = yield* RelayUrlConfig;
   const relayClient = yield* AgentVelaRelayClient;
   const relay = yield* relayConfig.requireCurrent.pipe(
-    Effect.mapError(mapRelayError(msg("No AgentVela Connect server URL is configured."))),
+    Effect.mapError(mapRelayError(msg("No AgentHarbor Connect server URL is configured."))),
   );
   const challenge = yield* relayClient.createLinkChallenge.pipe(
-    Effect.mapError(mapRelayError(msg("Could not request an AgentVela Connect link challenge."))),
+    Effect.mapError(mapRelayError(msg("Could not request an AgentHarbor Connect link challenge."))),
   );
   const proofResponse = yield* runHostRelayRequest(
     environmentId,
@@ -146,20 +146,22 @@ export const linkHostToRelay = Effect.fn("clientRuntime.relay.hostControl.link")
     .linkEnvironment({ proof: TrimmedNonEmptyString.make(proofResponse.proof) })
     .pipe(
       Effect.mapError(
-        mapRelayError(msg("Could not register the environment with AgentVela Connect.")),
+        mapRelayError(msg("Could not register the environment with AgentHarbor Connect.")),
       ),
     );
 
   if (linked.environmentId !== environmentId) {
     return yield* new HostRelayControlError(
       translatableMessage(
-        msg("The AgentVela Connect server returned link credentials for a different environment."),
+        msg(
+          "The AgentHarbor Connect server returned link credentials for a different environment.",
+        ),
       ),
     );
   }
   return yield* runHostRelayRequest(
     environmentId,
-    msg("Could not save the AgentVela Connect settings on the host."),
+    msg("Could not save the AgentHarbor Connect settings on the host."),
     {
       method: "POST",
       url: (urls) => urls.config(),
@@ -194,7 +196,7 @@ export const unlinkHostFromRelay = Effect.fn("clientRuntime.relay.hostControl.un
 ) {
   yield* runHostRelayRequest(
     environmentId,
-    msg("Could not unlink the host from AgentVela Connect."),
+    msg("Could not unlink the host from AgentHarbor Connect."),
     {
       method: "POST",
       url: (urls) => urls.unlink(),
@@ -214,7 +216,9 @@ export const unlinkHostFromRelay = Effect.fn("clientRuntime.relay.hostControl.un
     ),
     Effect.mapError(
       mapRelayError(
-        msg("Unlinked on the host, but the AgentVela Connect server did not confirm the removal."),
+        msg(
+          "Unlinked on the host, but the AgentHarbor Connect server did not confirm the removal.",
+        ),
       ),
     ),
   );

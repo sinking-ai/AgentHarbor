@@ -14,7 +14,7 @@ function validateRelayUrl(value: string) {
           new Schema.SchemaError(
             new SchemaIssue.InvalidValue({
               message:
-                "AgentVela Connect server URL must use https://, or http:// on loopback, RFC1918 LAN, or Tailscale.",
+                "AgentHarbor Connect server URL must use https://, or http:// on loopback, RFC1918 LAN, or Tailscale.",
             }),
           ),
         ),

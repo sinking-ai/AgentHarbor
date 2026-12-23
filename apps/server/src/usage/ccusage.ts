@@ -53,7 +53,7 @@ const ccusageEnvironment = Effect.fn("LocalUsage.ccusageEnvironment")(function* 
     return { DO_NOT_TRACK: "1", ANTIGRAVITY_DATA_DIR: roots.join(",") };
   }
   yield* Effect.logWarning(
-    "Usage reports omit Antigravity sessions started in AgentVela because a data path contains a comma.",
+    "Usage reports omit Antigravity sessions started in AgentHarbor because a data path contains a comma.",
   );
   return { DO_NOT_TRACK: "1" };
 });

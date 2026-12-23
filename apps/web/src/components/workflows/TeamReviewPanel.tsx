@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogHeader, DialogPanel, DialogTitle } from ".
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
+import { EnableTeamMode } from "./EnableTeamMode";
 import { TeamModelFields, type TeamModels } from "./TeamModels";
 import { WorkflowStateWord } from "./WorkflowRunFeed";
 
@@ -299,12 +300,7 @@ export function TeamReviewPanel({
       {!host || !connected.includes(host) ? (
         <p role="status">{gt("Connect to a host to see team tasks.")}</p>
       ) : !enabled ? (
-        <p>
-          {gt("Enable Workflows on this host in Settings → Labs.")}{" "}
-          <Link className="underline" to="/settings/labs" onClick={onClose}>
-            {gt("Open settings")}
-          </Link>
-        </p>
+        <EnableTeamMode key={host} environmentId={host} />
       ) : (
         <>
           <ReviewForm key={host} environmentId={host} openRun={openRun} preferred={preferred} />

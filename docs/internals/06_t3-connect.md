@@ -1,6 +1,6 @@
 # Self-Hosted Relay (`agent-vela-relay`)
 
-AgentVela uses `agent-vela-relay` (`apps/relay`) for remote multi-device management without third-party auth providers, external cloud databases, or `cloudflared` child binaries. A single Node.js + Effect service backed by SQLite WAL ([`nodeSqliteClient.ts`](../../packages/shared/src/nodeSqliteClient.ts)) terminates client requests on one HTTPS port, while hosts running `apps/server` maintain an in-process reverse tunnel modeled on `fatedier/frp`. Deployment steps and `relay.toml` configuration live in [Self-Hosted Relay Setup](../operations/02_connect-setup.md).
+AgentHarbor uses `agent-vela-relay` (`apps/relay`) for remote multi-device management without third-party auth providers, external cloud databases, or `cloudflared` child binaries. A single Node.js + Effect service backed by SQLite WAL ([`nodeSqliteClient.ts`](../../packages/shared/src/nodeSqliteClient.ts)) terminates client requests on one HTTPS port, while hosts running `apps/server` maintain an in-process reverse tunnel modeled on `fatedier/frp`. Deployment steps and `relay.toml` configuration live in [Self-Hosted Relay Setup](../operations/02_connect-setup.md).
 
 ## Topology & Single-Port Path Routing
 
@@ -13,7 +13,7 @@ flowchart LR
     CTRL["Control Plane & Admin (SQLite WAL)"]
     HUB["Tunnel Hub & Presence"]
   end
-  subgraph HOST["AgentVela Host (apps/server)"]
+  subgraph HOST["AgentHarbor Host (apps/server)"]
     TC["RelayTunnelClient (Outbound WSS Frame Mux)"]
     SRV["Local Server (DPoP · Guest · Webhooks)"]
   end
@@ -64,7 +64,7 @@ Because `apps/relay` owns live tunnel state, it pushes host online/offline trans
 
 ```mermaid
 sequenceDiagram
-  participant H as "AgentVela Host (apps/server)"
+  participant H as "AgentHarbor Host (apps/server)"
   participant R as "Linux Relay (agent-vela-relay)"
   participant C as "Client (Web, Desktop, Mobile)"
 

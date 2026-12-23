@@ -1,6 +1,6 @@
 # Subagents and delegation
 
-AgentVela supports running parallel agents—either spawned natively by a provider or delegated through AgentVela's orchestration tools—so a parent thread can split up research, implementation, or reviews across models, worktrees, or machines.
+AgentHarbor supports running parallel agents—either spawned natively by a provider or delegated through AgentHarbor's orchestration tools—so a parent thread can split up research, implementation, or reviews across models, worktrees, or machines.
 
 ## Two kinds of subagents
 

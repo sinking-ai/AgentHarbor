@@ -3,14 +3,14 @@
   <id>io.github.redwolf2019.agentvela</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <name>AgentVela</name>
+  <name>AgentHarbor</name>
   <summary>Desktop GUI for coding agents</summary>
   <developer id="io.github.redwolf2019">
-    <name>AgentVela</name>
+    <name>AgentHarbor</name>
   </developer>
   <description>
     <p>
-      AgentVela is an open-source desktop app for coding agents. Work with your
+      AgentHarbor is an open-source desktop app for coding agents. Work with your
       existing agent subscriptions, review code changes, and run commands in
       your projects.
     </p>

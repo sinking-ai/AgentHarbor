@@ -53,7 +53,7 @@ const policies = (): ReadonlyArray<Policy> => [
   {
     id: "Organization",
     title: "Organization",
-    help: 'Required whenever any other AgentVela policy is set: AgentVela will not start with policies that do not name an organization.\n\nUsers see the name as "Managed by <organization>" beside every control the policy locks. The support URL is optional.',
+    help: 'Required whenever any other AgentHarbor policy is set: AgentHarbor will not start with policies that do not name an organization.\n\nUsers see the name as "Managed by <organization>" beside every control the policy locks. The support URL is optional.',
     elements: [
       { kind: "text", name: "Organization", label: "Organization name" },
       { kind: "text", name: "SupportUrl", label: "Support URL (optional)" },
@@ -76,7 +76,7 @@ const policies = (): ReadonlyArray<Policy> => [
   {
     id: "Clients",
     title: "Allowed clients",
-    help: "What may connect to AgentVela on this machine.\n\nWithout Remote, AgentVela only listens on this machine, does not create pairing links, signs out devices that paired earlier, and turns AgentVela Connect off. Check at least one client.\n\nDisabled or Not Configured: no restriction.",
+    help: "What may connect to AgentHarbor on this machine.\n\nWithout Remote, AgentHarbor only listens on this machine, does not create pairing links, signs out devices that paired earlier, and turns AgentHarbor Connect off. Check at least one client.\n\nDisabled or Not Configured: no restriction.",
     elements: [
       {
         kind: "checkbox",
@@ -103,8 +103,8 @@ const policies = (): ReadonlyArray<Policy> => [
   },
   {
     id: "Connect",
-    title: "Allow AgentVela Connect",
-    help: "Disabled turns AgentVela Connect off and unlinks this machine. Other remote access still follows Allowed clients.\n\nEnabled or Not Configured leaves AgentVela Connect available.",
+    title: "Allow AgentHarbor Connect",
+    help: "Disabled turns AgentHarbor Connect off and unlinks this machine. Other remote access still follows Allowed clients.\n\nEnabled or Not Configured leaves AgentHarbor Connect available.",
     toggle: "Connect",
   },
   {
@@ -116,19 +116,19 @@ const policies = (): ReadonlyArray<Policy> => [
   {
     id: "BrowserCookieImport",
     title: "Allow importing browser cookies",
-    help: "Disabled stops users from importing cookies from another browser into AgentVela's browser.",
+    help: "Disabled stops users from importing cookies from another browser into AgentHarbor's browser.",
     toggle: "BrowserCookieImport",
   },
   {
     id: "PreviewTunnel",
     title: "Allow the preview tunnel",
-    help: "Disabled stops other devices from opening this machine's local servers through AgentVela: no in-app browser tabs loaded on the device, no Open on this device, no port forwarding. Browser tabs still stream from this machine.",
+    help: "Disabled stops other devices from opening this machine's local servers through AgentHarbor: no in-app browser tabs loaded on the device, no Open on this device, no port forwarding. Browser tabs still stream from this machine.",
     toggle: "PreviewTunnel",
   },
   {
     id: "WorktreeLayoutCommands",
     title: "Allow project worktree layout commands",
-    help: "Disabled stops AgentVela from running the worktreeLayout commands a project's t3.json declares, whether or not a user approved them. Such a project gets no new worktree threads; existing thread folders are restored and removed without the project's commands.",
+    help: "Disabled stops AgentHarbor from running the worktreeLayout commands a project's t3.json declares, whether or not a user approved them. Such a project gets no new worktree threads; existing thread folders are restored and removed without the project's commands.",
     toggle: "WorktreeLayoutCommands",
   },
   {
@@ -140,7 +140,7 @@ const policies = (): ReadonlyArray<Policy> => [
   {
     id: "Telemetry",
     title: "Allow telemetry export",
-    help: "Disabled stops the AgentVela server from exporting traces, metrics, and logs to an OpenTelemetry endpoint, including the browser traces it forwards. Enabled turns nothing on: export still needs a configured endpoint.",
+    help: "Disabled stops the AgentHarbor server from exporting traces, metrics, and logs to an OpenTelemetry endpoint, including the browser traces it forwards. Enabled turns nothing on: export still needs a configured endpoint.",
     toggle: "Telemetry",
   },
   {
@@ -158,7 +158,7 @@ const policies = (): ReadonlyArray<Policy> => [
   {
     id: "Updates",
     title: "Updates",
-    help: "Off stops AgentVela from checking for updates, for machines that receive AgentVela through device management.\n\nA feed URL makes the desktop app update from your own mirror of the release feed instead of GitHub; it must be https. Unchecking nightly makes the nightly channel unavailable.\n\nDisabled or Not Configured: no restriction.",
+    help: "Off stops AgentHarbor from checking for updates, for machines that receive AgentHarbor through device management.\n\nA feed URL makes the desktop app update from your own mirror of the release feed instead of GitHub; it must be https. Unchecking nightly makes the nightly channel unavailable.\n\nDisabled or Not Configured: no restriction.",
     elements: [
       {
         kind: "enum",
@@ -182,13 +182,13 @@ const policies = (): ReadonlyArray<Policy> => [
   {
     id: "Settings",
     title: "Managed settings (JSON)",
-    help: 'Defaults and locks for server settings, as the "settings" object of an AgentVela policy. Each key is a setting path; each value is {"value": ..., "locked": true|false}.\n\nExample: {"enableAgentBrowserAccess": {"value": false, "locked": true}}\n\nRun "agentvela policy check" on a policy file with the same object to validate it first.',
+    help: 'Defaults and locks for server settings, as the "settings" object of an AgentHarbor policy. Each key is a setting path; each value is {"value": ..., "locked": true|false}.\n\nExample: {"enableAgentBrowserAccess": {"value": false, "locked": true}}\n\nRun "agentharbor policy check" on a policy file with the same object to validate it first.',
     elements: [{ kind: "text", name: "Settings", label: "Settings JSON", json: true }],
   },
   {
     id: "ProviderInstances",
     title: "Provider settings (JSON)",
-    help: 'Fields set on every instance of a provider, as the "limits.providers.instances" object of an AgentVela policy: environment variables, binaryPath, launchArgs.\n\nExample: {"claudeAgent": {"locked": true, "environment": [{"name": "CLAUDE_CODE_USE_BEDROCK", "value": "1"}]}}\n\nEvery user on the machine can read this value, so do not put credentials in it.',
+    help: 'Fields set on every instance of a provider, as the "limits.providers.instances" object of an AgentHarbor policy: environment variables, binaryPath, launchArgs.\n\nExample: {"claudeAgent": {"locked": true, "environment": [{"name": "CLAUDE_CODE_USE_BEDROCK", "value": "1"}]}}\n\nEvery user on the machine can read this value, so do not put credentials in it.',
     elements: [
       { kind: "text", name: "ProviderInstances", label: "Provider settings JSON", json: true },
     ],
@@ -290,8 +290,8 @@ const presentationElement = (element: Element) => {
 /** The en-US strings and dialog layouts for `windowsAdmx`. */
 export function windowsAdml(): string {
   const strings: Array<readonly [string, string]> = [
-    ["AgentVela", "AgentVela"],
-    ["SUPPORTED_AgentVela", "AgentVela with managed policy support"],
+    ["AgentVela", "AgentHarbor"],
+    ["SUPPORTED_AgentVela", "AgentHarbor with managed policy support"],
   ];
   const presentations: Array<string> = [];
   for (const policy of policies()) {
@@ -311,8 +311,8 @@ export function windowsAdml(): string {
   }
   return `<?xml version="1.0" encoding="utf-8"?>
 <policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
-  <displayName>AgentVela</displayName>
-  <description>Policies for AgentVela</description>
+  <displayName>AgentHarbor</displayName>
+  <description>Policies for AgentHarbor</description>
   <resources>
     <stringTable>
 ${strings.map(([id, text]) => `      <string id="${id}">${escapeXml(text)}</string>`).join("\n")}
@@ -377,7 +377,7 @@ export function macosProfile(
   const profile = {
     PayloadContent: [
       {
-        PayloadDisplayName: "AgentVela policy",
+        PayloadDisplayName: "AgentHarbor policy",
         PayloadIdentifier: `io.github.redwolf2019.agentvela.policy.${uuids.payload}`,
         PayloadType: "io.github.redwolf2019.agentvela",
         PayloadUUID: uuids.payload,
@@ -385,8 +385,8 @@ export function macosProfile(
         ...document,
       },
     ],
-    PayloadDescription: "Configures AgentVela for every user on this Mac.",
-    PayloadDisplayName: `AgentVela policy for ${document.organization}`,
+    PayloadDescription: "Configures AgentHarbor for every user on this Mac.",
+    PayloadDisplayName: `AgentHarbor policy for ${document.organization}`,
     PayloadIdentifier: `io.github.redwolf2019.agentvela.policy`,
     PayloadOrganization: document.organization,
     PayloadScope: "System",

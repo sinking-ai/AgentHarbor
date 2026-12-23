@@ -45,9 +45,9 @@ export type EnvironmentConnectReachability = typeof EnvironmentConnectReachabili
  */
 export const T3_CONNECT_TROUBLESHOOTING_SECTIONS = [
   "the-hosts-tunnel-is-offline",
-  "the-tunnel-works-but-agentvela-does-not-answer",
+  "the-tunnel-works-but-agentharbor-does-not-answer",
   "sign-in-account-or-link-problems",
-  "common-agentvela-connect-errors",
+  "common-agentharbor-connect-errors",
 ] as const;
 export type T3ConnectTroubleshootingSection = (typeof T3_CONNECT_TROUBLESHOOTING_SECTIONS)[number];
 

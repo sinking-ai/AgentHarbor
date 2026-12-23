@@ -75,21 +75,21 @@ const RELEASE_ASSETS = {
 
 const VARIANT_CONFIG = {
   development: {
-    appName: "AgentVela",
+    appName: "AgentHarbor",
     scheme: "agentvela-dev",
     iosBundleIdentifier: "io.github.redwolf2019.agentvela.dev",
     androidPackage: "io.github.redwolf2019.agentvela.dev",
     assets: DEVELOPMENT_ASSETS,
   },
   preview: {
-    appName: "AgentVela",
+    appName: "AgentHarbor",
     scheme: "agentvela-preview",
     iosBundleIdentifier: "io.github.redwolf2019.agentvela.preview",
     androidPackage: "io.github.redwolf2019.agentvela.preview",
     assets: PREVIEW_ASSETS,
   },
   production: {
-    appName: "AgentVela",
+    appName: "AgentHarbor",
     scheme: "agentvela",
     iosBundleIdentifier: "io.github.redwolf2019.agentvela",
     androidPackage: "io.github.redwolf2019.agentvela",
@@ -162,7 +162,7 @@ const widgetsPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
       {
         name: "AgentActivity",
         displayName: "Agent Activity",
-        description: "Shows the current state of active AgentVela agents.",
+        description: "Shows the current state of active AgentHarbor agents.",
         android: null,
         ios: {
           supportedFamilies: ["systemSmall", "systemMedium", "accessoryRectangular"],
@@ -240,10 +240,10 @@ const config: ExpoConfig = {
         NSAllowsArbitraryLoads: true,
       },
       NSLocalNetworkUsageDescription:
-        "Allow AgentVela to connect to AgentVela servers on your local network or tailnet.",
+        "Allow AgentHarbor to connect to AgentHarbor servers on your local network or tailnet.",
       // Built with the iOS 27 SDK, only view controllers can hide or style the status bar.
       UIViewControllerBasedStatusBarAppearance: true,
-      NSPhotoLibraryAddUsageDescription: "Allow AgentVela to save images to your photo library.",
+      NSPhotoLibraryAddUsageDescription: "Allow AgentHarbor to save images to your photo library.",
       // System picture in picture needs background audio to start and survive outside the app.
       UIBackgroundModes: ["audio"],
       ITSAppUsesNonExemptEncryption: false,
@@ -371,7 +371,7 @@ const config: ExpoConfig = {
     [
       "expo-audio",
       {
-        microphonePermission: "Allow AgentVela to use your microphone for voice input.",
+        microphonePermission: "Allow AgentHarbor to use your microphone for voice input.",
         recordAudioAndroid: true,
         enableBackgroundPlayback: false,
         enableBackgroundRecording: false,
@@ -380,7 +380,8 @@ const config: ExpoConfig = {
     [
       "expo-camera",
       {
-        cameraPermission: "Allow AgentVela to access your camera so you can scan pairing QR codes.",
+        cameraPermission:
+          "Allow AgentHarbor to access your camera so you can scan pairing QR codes.",
         microphonePermission: false,
         barcodeScannerEnabled: true,
         recordAudioAndroid: false,
@@ -391,7 +392,7 @@ const config: ExpoConfig = {
       {
         photosPermission: false,
         // `false` makes this plugin add RECORD_AUDIO to blockedPermissions, breaking Android dictation.
-        microphonePermission: "Allow AgentVela to use your microphone for voice input.",
+        microphonePermission: "Allow AgentHarbor to use your microphone for voice input.",
       },
     ],
     [

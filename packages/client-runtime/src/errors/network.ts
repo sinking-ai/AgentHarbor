@@ -1,7 +1,7 @@
 import { msg } from "gt-i18n";
 
 export const NETWORK_BLOCKING_HINT = msg(
-  "Check that your AgentVela Connect server is running and reachable from this device. A VPN, firewall, or DNS filter can also block it.",
+  "Check that your AgentHarbor Connect server is running and reachable from this device. A VPN, firewall, or DNS filter can also block it.",
 );
 
 /** For a host that stopped answering on an open connection, so the network path was already working. */

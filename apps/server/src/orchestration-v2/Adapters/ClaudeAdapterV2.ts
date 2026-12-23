@@ -6234,7 +6234,7 @@ const claudeTaskListDirectory = Effect.fnUntraced(function* (
   return path.join(configDir, "tasks", listId.replace(/[^a-zA-Z0-9_-]/g, "-"));
 });
 
-// Sessions started before AgentVela set CLAUDE_CODE_TASK_LIST_ID keep their tasks under the session id.
+// Sessions started before AgentHarbor set CLAUDE_CODE_TASK_LIST_ID keep their tasks under the session id.
 const adoptClaudeSessionTaskList = Effect.fnUntraced(
   function* (input: {
     readonly environment: NodeJS.ProcessEnv;
@@ -12217,7 +12217,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               failure: makeProviderFailure({
                 class: "provider_error",
                 code: "claude_mod_ui_unsupported",
-                message: `The Claude Code mod "${focusedPlugin}" is waiting for input in its terminal pane, which AgentVela cannot show. Disable the mod for sessions run from AgentVela, or run the task in the Claude Code terminal.`,
+                message: `The Claude Code mod "${focusedPlugin}" is waiting for input in its terminal pane, which AgentHarbor cannot show. Disable the mod for sessions run from AgentHarbor, or run the task in the Claude Code terminal.`,
               }),
             });
             // Closing ends the CLI process and abandons the held tool call

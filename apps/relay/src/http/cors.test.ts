@@ -65,7 +65,7 @@ function withTestServer<E, R>(
   );
 }
 
-describe("AgentVela Relay browser CORS", () => {
+describe("AgentHarbor Relay browser CORS", () => {
   it.live("answers cross-origin and originless preflights and actual API responses", () =>
     withTestServer(
       ({ baseUrl }) =>

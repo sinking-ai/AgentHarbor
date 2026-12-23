@@ -6,7 +6,7 @@ const report = Schema.Struct({ findings: Schema.Array(Schema.String), evidence: 
 workflow(
   "team-review",
   {
-    version: 2,
+    version: 3,
     payload: Schema.Struct({
       project: Schema.String,
       baseRef: Schema.String,
@@ -27,7 +27,13 @@ workflow(
       runtimeMode: "approval-required",
       timeout: "45 minutes",
     };
-    const inspect = { ...checkout, interactionMode: "plan", returns: report };
+    // Reviewers run routine checks without asking you. Fixes ask, since they change code.
+    const inspect = {
+      ...checkout,
+      runtimeMode: "auto",
+      interactionMode: "plan",
+      returns: report,
+    };
     // Only running agents hold a place, so a task waiting for your decision never blocks another.
     const [review, tests] = yield* within(
       "team-review-agents",

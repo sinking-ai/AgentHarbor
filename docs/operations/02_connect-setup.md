@@ -1,6 +1,6 @@
 # Self-Hosted Relay Setup (`agent-vela-relay`)
 
-Run [`agent-vela-relay`](../../apps/relay/package.json) on any public Linux host behind a single HTTPS domain, then enroll your AgentVela machines and connect clients at runtime. There are no third-party auth providers, external databases, `cloudflared` binaries, or wildcard DNS records to provision. See [Self-Hosted Relay Architecture](../internals/06_t3-connect.md) for protocol and trust-boundary details.
+Run [`agent-vela-relay`](../../apps/relay/package.json) on any public Linux host behind a single HTTPS domain, then enroll your AgentHarbor machines and connect clients at runtime. There are no third-party auth providers, external databases, `cloudflared` binaries, or wildcard DNS records to provision. See [Self-Hosted Relay Architecture](../internals/06_t3-connect.md) for protocol and trust-boundary details.
 
 ## Configuration (`relay.toml` and Environment Overrides)
 
@@ -100,7 +100,7 @@ Administrators manage accounts, invite codes, and connected tunnels from either 
 - **Live tunnels:** `agent-vela-relay admin tunnels list [--url <url>] --token <bearer> [--json]` (or `AGENT_VELA_RELAY_ADMIN_TOKEN`) shows `runId`, heartbeat RTT, active mux streams, and cumulative bytes in/out; `admin tunnels kick <environmentId> --token <bearer>` disconnects an active host session.
 - **Web / Desktop Admin Panel:** visible when signed in with `role=admin`; exposes the same user/invite actions and live tunnel table.
 
-## Enrolling AgentVela Hosts
+## Enrolling AgentHarbor Hosts
 
 Every host running `apps/server` connects outward to the relay using one of three paths:
 
@@ -108,18 +108,18 @@ Every host running `apps/server` connects outward to the relay using one of thre
 - **Interactive CLI:** authenticate and link on machines with a terminal:
 
   ```sh
-  agentvela relay login --url https://relay.example.com
-  agentvela relay link
-  agentvela relay status
+  agentharbor relay login --url https://relay.example.com
+  agentharbor relay link
+  agentharbor relay status
   ```
 
 - **Headless Linux / SSH / Docker:** mint a short-TTL one-time enrollment token from the Web or Desktop Settings page, then paste the generated command on the remote machine without exposing your account password:
 
   ```sh
-  agentvela relay link --url https://relay.example.com --token <enroll-token>
+  agentharbor relay link --url https://relay.example.com --token <enroll-token>
   ```
 
-Use `agentvela up --relay` (paired with [`agentvela service`](../../apps/server/src/cloud/bootService.ts)) to keep the host server and its outbound tunnel running across reboots, and `agentvela relay unlink` to revoke the host's relay registration.
+Use `agentharbor up --relay` (paired with [`agentharbor service`](../../apps/server/src/cloud/bootService.ts)) to keep the host server and its outbound tunnel running across reboots, and `agentharbor relay unlink` to revoke the host's relay registration.
 
 ## Connecting Clients & Transport Rules
 

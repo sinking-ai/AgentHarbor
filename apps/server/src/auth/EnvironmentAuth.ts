@@ -112,7 +112,7 @@ export interface McpClientSession {
 export const clientSessionLabel = (client: AuthClientMetadata | undefined): string =>
   client?.label ??
   ([client?.browser, client?.os].filter((part) => part !== undefined).join(" on ") ||
-    "AgentVela client");
+    "AgentHarbor client");
 
 export interface AuthenticatedSession {
   readonly sessionId: AuthSessionId;
@@ -370,7 +370,7 @@ export class ServerAuthConnectDevicesError extends Schema.TaggedError<ServerAuth
   },
 ) {
   override get message(): string {
-    return "Failed to update AgentVela Connect devices.";
+    return "Failed to update AgentHarbor Connect devices.";
   }
 }
 
@@ -481,7 +481,7 @@ export class ServerAuthConnectApprovalPendingError extends Schema.TaggedError<Se
   {},
 ) {
   override get message(): string {
-    return "This AgentVela Connect device is waiting for approval.";
+    return "This AgentHarbor Connect device is waiting for approval.";
   }
 }
 

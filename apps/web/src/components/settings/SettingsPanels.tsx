@@ -226,7 +226,7 @@ function AboutVersionSection() {
               stackedThreadToast({
                 type: "success",
                 title: gt("Installer opened"),
-                description: gt("Drag AgentVela into Applications to complete the update."),
+                description: gt("Drag AgentHarbor into Applications to complete the update."),
               }),
             );
           }
@@ -2481,7 +2481,7 @@ export function AboutSettingsPanel() {
       <SettingsSection id="legal" title={gt("Legal")}>
         <SettingsRow
           {...setting("privacy-policy")}
-          description={gt("AgentVela has no built-in analytics or crash reporting.")}
+          description={gt("AgentHarbor has no built-in analytics or crash reporting.")}
           control={
             <Button
               render={<a href={PRIVACY_INFO_URL} target="_blank" rel="noreferrer noopener" />}
@@ -2495,7 +2495,7 @@ export function AboutSettingsPanel() {
         <SettingsRow
           {...setting("open-source-licenses")}
           description={gt(
-            "Notices for dependencies, assets, and optional tools used by AgentVela.",
+            "Notices for dependencies, assets, and optional tools used by AgentHarbor.",
           )}
           control={
             <Button

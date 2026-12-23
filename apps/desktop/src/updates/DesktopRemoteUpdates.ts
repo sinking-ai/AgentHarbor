@@ -442,7 +442,7 @@ export const listen: Effect.Effect<
       }
       if (current.mechanism === "manual-installer") {
         const reason =
-          "Unsigned macOS builds require opening the downloaded disk image and dragging AgentVela to Applications on that machine.";
+          "Unsigned macOS builds require opening the downloaded disk image and dragging AgentHarbor to Applications on that machine.";
         if (yield* recordPreparedFailure(commit.requestId, reason)) {
           yield* publishReport(current, { outcome: "failed", reason }, commit.requestId);
         }

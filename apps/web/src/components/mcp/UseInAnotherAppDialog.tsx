@@ -72,7 +72,7 @@ import { closeUseInAnotherApp } from "./useInAnotherAppDialogStore";
 export function UseInAnotherAppDialog({ requested }: { readonly requested: EnvironmentId | null }) {
   const { environment, label } = useAccessEnvironment(requested);
   const gt = useGT();
-  const title = `${gt("Use AgentVela in another app (MCP)")} · ${label ?? "AgentVela"}`;
+  const title = `${gt("Use AgentHarbor in another app (MCP)")} · ${label ?? "AgentHarbor"}`;
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : closeUseInAnotherApp())}>
       <WizardPopup>
@@ -394,7 +394,7 @@ function GateScreen({
     </Button>
   );
   const offlineTitle = gt("{environment}''s tunnel is offline", { environment: name });
-  const cannotCheckTitle = gt("Can't check AgentVela Connect on {environment}", {
+  const cannotCheckTitle = gt("Can't check AgentHarbor Connect on {environment}", {
     environment: name,
   });
   const checkAgain = retry(() => void check());
@@ -403,20 +403,20 @@ function GateScreen({
       return (
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
           <Spinner size="sm" tone="muted" />
-          <T>Checking AgentVela Connect…</T>
+          <T>Checking AgentHarbor Connect…</T>
         </p>
       );
     case "sign-in":
       return (
         <GateMessage
-          title={gt("Sign in to AgentVela Connect")}
+          title={gt("Sign in to AgentHarbor Connect")}
           lines={[
             gt(
               "Apps like Poke and Claude run in the cloud. They need a public address to reach {environment}.",
               { environment: name },
             ),
             gt(
-              "AgentVela Connect gives {environment} that address. Each app still needs your approval.",
+              "AgentHarbor Connect gives {environment} that address. Each app still needs your approval.",
               {
                 environment: name,
               },
@@ -429,7 +429,7 @@ function GateScreen({
               openRelayAuthDialog();
             }}
           >
-            <T>Sign in to AgentVela Connect</T>
+            <T>Sign in to AgentHarbor Connect</T>
           </Button>
         </GateMessage>
       );
@@ -442,13 +442,15 @@ function GateScreen({
         </GateMessage>
       );
     case "update":
-      return <GateMessage title={gt("Update AgentVela on {environment}", { environment: name })} />;
+      return (
+        <GateMessage title={gt("Update AgentHarbor on {environment}", { environment: name })} />
+      );
     case "no-relay-read":
       return (
         <GateMessage
           title={cannotCheckTitle}
           lines={[
-            gt("This device needs the View AgentVela Connect permission on {environment}.", {
+            gt("This device needs the View AgentHarbor Connect permission on {environment}.", {
               environment: name,
             }),
           ]}
@@ -477,7 +479,7 @@ function GateScreen({
       }
       return (
         <GateMessage
-          title={gt("Turn on AgentVela Connect for {environment}", { environment: name })}
+          title={gt("Turn on AgentHarbor Connect for {environment}", { environment: name })}
           lines={[
             gt("{environment} gets a public https address, with no router setup.", {
               environment: name,
@@ -506,10 +508,10 @@ function GateScreen({
             <p className="text-sm text-muted-foreground">{turnOnHere.reason}</p>
           ) : (
             <div className="space-y-2 text-sm">
-              <CommandBlock command="agentvela relay link" />
+              <CommandBlock command="agentharbor relay link" />
               <p>
                 <T>
-                  Restart AgentVela on <Var>{name}</Var>.
+                  Restart AgentHarbor on <Var>{name}</Var>.
                 </T>
               </p>
               {checkAgain}
@@ -612,10 +614,10 @@ function ConnectStep({
       <p className="text-sm text-muted-foreground">
         {app === null
           ? gt(
-              "When the app opens the sign-in page, choose what it may do and approve with your AgentVela Connect account.",
+              "When the app opens the sign-in page, choose what it may do and approve with your AgentHarbor Connect account.",
             )
           : gt(
-              "When {app} opens the sign-in page, choose what it may do and approve with your AgentVela Connect account.",
+              "When {app} opens the sign-in page, choose what it may do and approve with your AgentHarbor Connect account.",
               { app: app.name },
             )}
       </p>

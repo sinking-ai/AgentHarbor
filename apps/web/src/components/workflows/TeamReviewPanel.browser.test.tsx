@@ -26,10 +26,14 @@ const state = vi.hoisted(() => ({
   enabled: true,
   allowed: true,
   hasDefault: true,
+  shell: null as { hasPendingApprovals: boolean; hasPendingUserInput: boolean } | null,
 }));
 vi.mock(import("../../providerInstances"), async (original) => ({
   ...(await original()),
   providerInstanceEntriesFor: (() => [{ instanceId: "local", enabled: true }]) as never,
+}));
+vi.mock("../ChatMarkdown", () => ({
+  default: ({ text }: { readonly text: string }) => <div>{text}</div>,
 }));
 vi.mock("../chat/ProviderModelPicker", () => ({
   ProviderModelPicker: ({
@@ -54,6 +58,7 @@ vi.mock(import("../../state/environments"), async (original) => ({
 }));
 vi.mock(import("../../state/entities"), async (original) => ({
   ...(await original()),
+  useQuietThreadShell: ((ref: unknown) => (ref === null ? null : state.shell)) as never,
   useServerConfigs: (() =>
     new Map([
       [
@@ -84,6 +89,10 @@ vi.mock(import("../../state/server"), async (original) => {
       ...actual.serverEnvironment,
       startTeamReview: {
         ...actual.serverEnvironment.startTeamReview,
+        permissionAtom: () => (state.allowed ? permitted : restricted),
+      },
+      updateSettings: {
+        ...actual.serverEnvironment.updateSettings,
         permissionAtom: () => (state.allowed ? permitted : restricted),
       },
       workflowsLive: (() => null) as never,
@@ -159,49 +168,84 @@ it("explains missing permission and disabled workflows without launching", async
     .toBeVisible();
   state.enabled = false;
   await screen.rerender(<TeamReviewButton environmentId={host} />);
-  await expect.element(page.getByRole("link", { name: "Open settings" })).toBeVisible();
+  await expect
+    .element(page.getByText("You need permission to change this host's settings."))
+    .toBeVisible();
   expect(state.start).not.toHaveBeenCalled();
 });
 
+it("turns on team mode from the dialog and reports a failed attempt", async () => {
+  state.enabled = false;
+  state.allowed = true;
+  state.start
+    .mockReset()
+    .mockResolvedValueOnce({ _tag: "Failure", cause: Cause.fail(new Error("Settings locked")) })
+    .mockResolvedValueOnce({ _tag: "Success", value: {} });
+  await using screen = await render(<TeamReviewButton environmentId={host} />);
+  await screen.getByRole("button", { name: "Team review" }).click();
+  const enable = page.getByRole("button", { name: "Turn on team mode" });
+  await enable.click();
+  await expect.element(page.getByRole("alert")).toHaveTextContent("Settings locked");
+  await enable.click();
+  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  expect(state.start).toHaveBeenCalledTimes(2);
+  expect(state.start).toHaveBeenLastCalledWith({
+    environmentId: host,
+    input: { patch: { workflowsEnabled: true } },
+  });
+  state.enabled = true;
+  await screen.rerender(<TeamReviewButton environmentId={host} />);
+  await expect.element(page.getByRole("button", { name: "Start team review" })).toBeVisible();
+});
+
+const at = "2026-01-01T00:00:00.000Z";
+const step = {
+  kind: "agent",
+  status: "completed",
+  attempts: 1,
+  detail: null,
+  threadId: "child",
+  environmentId: "host-b",
+  result: null,
+  said: null,
+  startedAt: at,
+  endedAt: at,
+} as const;
+const approval = {
+  ...step,
+  name: "approve",
+  kind: "ask",
+  status: "running",
+  threadId: null,
+  endedAt: null,
+} as const;
+const run = {
+  runId: "review",
+  workflow: "team-review",
+  version: 1,
+  title: "Team review",
+  status: "waiting",
+  detail: null,
+  result: null,
+  pauses: 0,
+  retired: false,
+  resumesAt: null,
+  parentRunId: null,
+  parentStep: null,
+  startedAt: at,
+  updatedAt: at,
+  endedAt: null,
+} as const;
 it("links the correct agent and shows approval before implementation", async () => {
   const open = vi.fn();
-  const at = "2026-01-01T00:00:00.000Z";
-  const step = {
-    kind: "agent",
-    status: "completed",
-    attempts: 1,
-    detail: null,
-    threadId: "child",
-    environmentId: "host-b",
-    result: null,
-    said: null,
-    startedAt: at,
-    endedAt: at,
-  } as const;
-  const run = {
-    runId: "review",
-    workflow: "team-review",
-    version: 1,
-    title: "Team review",
-    status: "waiting",
-    detail: null,
-    result: null,
-    pauses: 0,
-    retired: false,
-    resumesAt: null,
-    parentRunId: null,
-    parentStep: null,
-    startedAt: at,
-    updatedAt: at,
-    endedAt: null,
-  } as const;
   await using screen = await render(
     <TeamStages
+      environmentId={host}
       run={run}
       steps={[
         { ...step, name: "review" },
         { ...step, name: "tests", threadId: "second" },
-        { ...step, name: "approve", kind: "ask", status: "running", threadId: null, endedAt: null },
+        approval,
       ]}
       onOpenThread={open}
     />,
@@ -210,6 +254,59 @@ it("links the correct agent and shows approval before implementation", async () 
   expect(open).toHaveBeenCalledWith({ threadId: "child", environmentId: "host-b" });
   await expect.element(screen.getByText("Needs your approval")).toBeVisible();
   await expect.element(screen.getByText("Pending")).toBeVisible();
+});
+
+it("shows both reports before the decision and skips one it cannot read", async () => {
+  const report = {
+    findings: ["`src/retry.js:5` sends one call too many"],
+    evidence: "Ran the project tests: 2 passed",
+  };
+  const tests = { ...step, name: "tests" };
+  const review = { ...step, name: "review", result: report };
+  const props = { environmentId: host, run, onOpenThread: vi.fn() };
+  await using screen = await render(
+    <TeamStages
+      {...props}
+      steps={[review, { ...tests, result: { findings: [], evidence: "" } }, approval]}
+    />,
+  );
+  const card = screen.getByRole("article", { name: "Code review" });
+  await expect.element(card.getByText(/sends one call too many/)).toBeVisible();
+  await expect.element(card.getByText("1 finding")).toBeVisible();
+  await expect.element(card.getByText(/Ran the project tests/)).not.toBeVisible();
+  await card.getByText("How it was checked").click();
+  await expect.element(card.getByText(/Ran the project tests/)).toBeVisible();
+  await expect.element(screen.getByText("0 findings")).toBeVisible();
+  await screen.rerender(
+    <TeamStages
+      {...props}
+      steps={[review, { ...tests, result: { findings: "none" } }, approval]}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("article", { name: "Test coverage" }))
+    .not.toBeInTheDocument();
+  await expect.element(card).toBeVisible();
+});
+
+it("says when an agent waits for you and fits a narrow column", async () => {
+  const running = { ...step, name: "review", status: "running", endedAt: null } as const;
+  const stages = (
+    <div style={{ width: 300 }}>
+      <TeamStages environmentId={host} run={run} steps={[running]} onOpenThread={vi.fn()} />
+    </div>
+  );
+  state.shell = { hasPendingApprovals: true, hasPendingUserInput: false };
+  try {
+    await using screen = await render(stages);
+    await expect.element(screen.getByText("Needs your approval")).toBeVisible();
+    for (const item of screen.getByRole("listitem").elements())
+      expect(item.scrollWidth).toBeLessThanOrEqual(item.clientWidth);
+  } finally {
+    state.shell = null;
+  }
+  await using screen = await render(stages);
+  await expect.element(screen.getByText("Running")).toBeVisible();
 });
 
 it("launches from the sidebar at phone width without a project default model", async () => {

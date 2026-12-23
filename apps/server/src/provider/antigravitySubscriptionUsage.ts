@@ -407,7 +407,7 @@ export const queryAntigravitySubscriptionUsage = Effect.fn("queryAntigravitySubs
       return unavailableUsage({
         checkedAt,
         reason: "unsupported",
-        message: "Antigravity is disabled in AgentVela settings.",
+        message: "Antigravity is disabled in AgentHarbor settings.",
       });
     }
     if (input.auth.authMethod !== "oauth-personal" && input.auth.authMethod !== "oauth-business") {

@@ -224,7 +224,7 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
     onNone: () =>
       m(
         msg(
-          "Another AgentVela server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `agentvela update`. If the older launcher cannot update, run `agentvela service uninstall` and optionally reinstall with `agentvela service install` from a current CLI. If `agentvela` is missing or outdated, install the latest AgentVela release, and pass `--base-dir` with the service's AgentVela home to each command. Then reopen AgentVela. You can also set a separate T3CODE_HOME and pair with the running server.",
+          "Another AgentHarbor server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `agentharbor update`. If the older launcher cannot update, run `agentharbor service uninstall` and optionally reinstall with `agentharbor service install` from a current CLI. If `agentharbor` is missing or outdated, install the latest AgentHarbor release, and pass `--base-dir` with the service's AgentHarbor home to each command. Then reopen AgentHarbor. You can also set a separate T3CODE_HOME and pair with the running server.",
         ),
       ),
     onSome: (owner) => {
@@ -237,13 +237,13 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
         return owner.serverVersion
           ? m(
               msg(
-                "The AgentVela background service is using this AgentVela home (PID {pid}, port {port}, version {version}). Stop it with `agentvela service uninstall`, passing `--base-dir` with this AgentVela home, and reopen AgentVela. You can also set a separate T3CODE_HOME and pair with the running server.",
+                "The AgentHarbor background service is using this AgentHarbor home (PID {pid}, port {port}, version {version}). Stop it with `agentharbor service uninstall`, passing `--base-dir` with this AgentHarbor home, and reopen AgentHarbor. You can also set a separate T3CODE_HOME and pair with the running server.",
               ),
               variables,
             )
           : m(
               msg(
-                "The AgentVela background service is using this AgentVela home (PID {pid}, port {port}). Stop it with `agentvela service uninstall`, passing `--base-dir` with this AgentVela home, and reopen AgentVela. You can also set a separate T3CODE_HOME and pair with the running server.",
+                "The AgentHarbor background service is using this AgentHarbor home (PID {pid}, port {port}). Stop it with `agentharbor service uninstall`, passing `--base-dir` with this AgentHarbor home, and reopen AgentHarbor. You can also set a separate T3CODE_HOME and pair with the running server.",
               ),
               variables,
             );
@@ -251,13 +251,13 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
       return owner.serverVersion
         ? m(
             msg(
-              "Another AgentVela server (for example `agentvela serve`, or one started over SSH) is using this AgentVela home (PID {pid}, port {port}, version {version}). If an AgentVela app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen AgentVela. You can also set a separate T3CODE_HOME and pair with the running server.",
+              "Another AgentHarbor server (for example `agentharbor serve`, or one started over SSH) is using this AgentHarbor home (PID {pid}, port {port}, version {version}). If an AgentHarbor app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen AgentHarbor. You can also set a separate T3CODE_HOME and pair with the running server.",
             ),
             variables,
           )
         : m(
             msg(
-              "Another AgentVela server (for example `agentvela serve`, or one started over SSH) is using this AgentVela home (PID {pid}, port {port}). If an AgentVela app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen AgentVela. You can also set a separate T3CODE_HOME and pair with the running server.",
+              "Another AgentHarbor server (for example `agentharbor serve`, or one started over SSH) is using this AgentHarbor home (PID {pid}, port {port}). If an AgentHarbor app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen AgentHarbor. You can also set a separate T3CODE_HOME and pair with the running server.",
             ),
             variables,
           );

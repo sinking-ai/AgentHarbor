@@ -418,9 +418,9 @@ export function linkPairingNotice(
       };
     case "offline":
       return {
-        title: resolve(msg("{target} is not online in AgentVela.", { target })),
+        title: resolve(msg("{target} is not online in AgentHarbor.", { target })),
         detail: resolve(
-          msg("Start AgentVela there, then reconnect to link without a pairing code."),
+          msg("Start AgentHarbor there, then reconnect to link without a pairing code."),
         ),
         reconnect: true,
       };

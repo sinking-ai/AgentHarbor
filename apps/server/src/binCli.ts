@@ -1,3 +1,4 @@
+import { CLI_COMMAND } from "@t3tools/shared/cliCommand";
 import { doctorCommand } from "./cli/doctor.ts";
 import { policyCommand } from "./cli/policy.ts";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
@@ -48,16 +49,16 @@ import { statusCommand, upCommand } from "./cli/up.ts";
 const layerCliRuntime = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer);
 
 export const makeCli = () =>
-  Command.make("agentvela", { ...sharedServerCommandFlags }).pipe(
+  Command.make(CLI_COMMAND, { ...sharedServerCommandFlags }).pipe(
     Command.withDescription(
-      "Run AgentVela in this terminal and open it in your browser. To use it from your other devices, run `agentvela up`.",
+      "Run AgentHarbor in this terminal and open it in your browser. To use it from your other devices, run `agentharbor up`.",
     ),
     Command.withHandler(runDefaultServerCommand),
     Command.withSubcommands([
       Command.make("help").pipe(
         Command.withDescription("Show command help."),
         Command.withHandler(() =>
-          Effect.fail(new CliError.ShowHelp({ commandPath: ["agentvela"], errors: [] })),
+          Effect.fail(new CliError.ShowHelp({ commandPath: [CLI_COMMAND], errors: [] })),
         ),
       ),
       acpMcpBridgeCommand,

@@ -31,7 +31,7 @@ export const formatSetup = (setup: UpSetup, hints: UpHints): string => {
   const { service } = setup;
   if (service.otherBaseDir !== undefined) {
     return [
-      `  ${"Service".padEnd(19)}installed for another AgentVela home · ${service.otherBaseDir}`,
+      `  ${"Service".padEnd(21)}installed for another AgentHarbor home · ${service.otherBaseDir}`,
       "",
       `Pass \`${BootService.formatBootServiceBaseDirOption(service.otherBaseDir)}\` to manage it.`,
     ].join("\n");
@@ -42,13 +42,13 @@ export const formatSetup = (setup: UpSetup, hints: UpHints): string => {
       !service.supported
         ? "unavailable"
         : service.installed
-          ? `installed · agentvela@${service.installedVersion ?? packageJson.version}`
+          ? `installed · agentharbor@${service.installedVersion ?? packageJson.version}`
           : "not installed",
     ],
     ...(setup.relay.linked
       ? [
           [
-            "AgentVela Connect",
+            "AgentHarbor Connect",
             `on · ${setup.relay.endpointUrl ?? setup.relay.relayUrl ?? "self-hosted"}`,
           ] as const,
         ]
@@ -73,7 +73,7 @@ export const formatSetup = (setup: UpSetup, hints: UpHints): string => {
       : []),
   ];
   return [
-    ...rows.map(([label, value]) => `  ${label.padEnd(19)}${value}`),
+    ...rows.map(([label, value]) => `  ${label.padEnd(21)}${value}`),
     ...(notes.length === 0 ? [] : ["", ...notes]),
   ].join("\n");
 };
@@ -86,19 +86,19 @@ export const formatNextSteps = (
 ): string =>
   [
     ...(relayLinked
-      ? ["Open your AgentVela Connect server's web UI on another device to access this machine."]
+      ? ["Open your AgentHarbor Connect server's web UI on another device to access this machine."]
       : []),
     ...(routes.lan ? [`Run \`${hints.pair}\`. Use the code on your other device.`] : []),
     ...(routes.lan || relayLinked
       ? []
       : [
           serviceInstalled
-            ? "Remote access is off. AgentVela still runs here in the background."
-            : `Remote access is off. Run \`${hints.run}\` to use AgentVela here.`,
+            ? "Remote access is off. AgentHarbor still runs here in the background."
+            : `Remote access is off. Run \`${hints.run}\` to use AgentHarbor here.`,
         ]),
   ].join("\n");
 
-/** `agentvela status --json`, for scripts and agents. */
+/** `agentharbor status --json`, for scripts and agents. */
 export const setupJson = (setup: UpSetup): string =>
   JSON.stringify(
     {

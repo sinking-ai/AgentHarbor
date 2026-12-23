@@ -113,15 +113,15 @@ export type PromptLinkError =
 function englishPromptLinkError(error: PromptLinkError): string {
   switch (error) {
     case "prompt-too-long":
-      return `This prompt is longer than ${PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US")} characters, so AgentVela did not open it.`;
+      return `This prompt is longer than ${PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US")} characters, so AgentHarbor did not open it.`;
     case "prompt-only-hidden":
-      return "This prompt had only hidden characters, so it may be malicious. AgentVela did not open it.";
+      return "This prompt had only hidden characters, so it may be malicious. AgentHarbor did not open it.";
     case "unreadable-pull-request":
-      return "This link names a pull request AgentVela cannot read.";
+      return "This link names a pull request AgentHarbor cannot read.";
     case "missing-prompt":
       return "This link has no prompt.";
     case "unreadable-repository":
-      return "This link names a repository AgentVela cannot read.";
+      return "This link names a repository AgentHarbor cannot read.";
   }
 }
 

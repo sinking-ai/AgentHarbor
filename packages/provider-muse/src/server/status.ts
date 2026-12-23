@@ -53,7 +53,7 @@ export const makePendingMuseProvider = Effect.fn("makePendingMuseProvider")(func
       auth: { status: "unknown" },
       message: settings.enabled
         ? "Checking Muse Code CLI availability..."
-        : "Muse Code is disabled in AgentVela settings.",
+        : "Muse Code is disabled in AgentHarbor settings.",
     },
   });
 });

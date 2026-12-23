@@ -102,13 +102,15 @@ function formatAndroidStatusText(
     }
     case "downloaded":
       return updateState.availableVersion
-        ? gt("AgentVela {version} is ready to install.", { version: updateState.availableVersion })
+        ? gt("AgentHarbor {version} is ready to install.", {
+            version: updateState.availableVersion,
+          })
         : gt("Update is ready to install.");
     case "installing":
       return gt("Opening Android installer…");
     case "available":
       return updateState.availableVersion
-        ? gt("AgentVela {version} is available.", { version: updateState.availableVersion })
+        ? gt("AgentHarbor {version} is available.", { version: updateState.availableVersion })
         : gt("Update available.");
     case "up-to-date":
       return gt("You are up to date.");
@@ -143,7 +145,7 @@ function AndroidUpdatesSection() {
       if (result.outcome === "permission-required") {
         Dialog.alert(
           gt("Allow installing updates"),
-          gt("Android needs permission for AgentVela to install downloaded update APKs."),
+          gt("Android needs permission for AgentHarbor to install downloaded update APKs."),
           [
             { text: gt("Cancel"), style: "cancel" },
             {

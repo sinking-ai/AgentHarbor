@@ -94,7 +94,7 @@ export function IssueListEmptyState(props: {
             : props.capableCount > 0
               ? gt("Reconnect to load issues.")
               : props.environmentCount > 0
-                ? gt("Update the environment's AgentVela server to browse issues.")
+                ? gt("Update the environment's AgentHarbor server to browse issues.")
                 : gt("Add an environment in Settings to browse its issues."))
         }
         variant="plain"

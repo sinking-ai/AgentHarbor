@@ -22,6 +22,7 @@ import {
   parseChecksums,
 } from "@t3tools/shared/cliRelease";
 
+import { CLI_COMMANDS, cliLauncherNames } from "@t3tools/shared/cliCommand";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as HttpObservability from "@t3tools/shared/httpObservability";
 
@@ -322,7 +323,7 @@ const downloadArchive = Effect.fn("cloud.pinned_runtime.download_archive")(funct
   const platformKey = cliArchivePlatformKey(input.platform, input.arch);
   if (platformKey === undefined) {
     return yield* new PinnedRuntimeInstallError({
-      step: `selecting an agentvela release archive for ${input.platform}-${input.arch}`,
+      step: `selecting an agentharbor release archive for ${input.platform}-${input.arch}`,
     });
   }
   const httpClient = input.httpClient;
@@ -331,7 +332,7 @@ const downloadArchive = Effect.fn("cloud.pinned_runtime.download_archive")(funct
   const archive = yield* fetchReleaseAsset(
     httpClient,
     cliReleaseAssetUrl(input.version, fileName, input.releaseBaseUrl),
-    "downloading the agentvela release archive",
+    "downloading the agentharbor release archive",
     true,
     input.onProgress,
   );
@@ -339,11 +340,11 @@ const downloadArchive = Effect.fn("cloud.pinned_runtime.download_archive")(funct
   const digest = yield* Effect.tryPromise({
     try: () => crypto.subtle.digest("SHA-256", archive),
     catch: (cause) =>
-      new PinnedRuntimeInstallError({ step: "verifying the agentvela release archive", cause }),
+      new PinnedRuntimeInstallError({ step: "verifying the agentharbor release archive", cause }),
   });
   if (Hex.encode(new Uint8Array(digest)) !== expected) {
     return yield* new PinnedRuntimeInstallError({
-      step: "verifying the agentvela release archive checksum",
+      step: "verifying the agentharbor release archive checksum",
     });
   }
   return archive;
@@ -361,11 +362,11 @@ const installFromArchive = Effect.fn("cloud.pinned_runtime.install_archive")(fun
     .pipe(
       Effect.mapError(
         (cause) =>
-          new PinnedRuntimeInstallError({ step: "writing the agentvela release archive", cause }),
+          new PinnedRuntimeInstallError({ step: "writing the agentharbor release archive", cause }),
       ),
     );
   input.onProgress?.({ stage: "extract" });
-  const extractStep = "extracting the agentvela release archive";
+  const extractStep = "extracting the agentharbor release archive";
   // Strip the archive's stem directory so the executable lands at <versionDir>/agentvela.
   yield* input.runner
     .run({
@@ -400,7 +401,7 @@ const publishedArchive = Effect.fn("cloud.pinned_runtime.published_archive")(fun
       yield* fetchReleaseAsset(
         input.httpClient,
         cliReleaseAssetUrl(input.version, CLI_RELEASE_CHECKSUMS_FILE, input.releaseBaseUrl),
-        "downloading the agentvela release checksums",
+        "downloading the agentharbor release checksums",
         false,
       ),
     ),
@@ -408,7 +409,7 @@ const publishedArchive = Effect.fn("cloud.pinned_runtime.published_archive")(fun
   const expected = checksums.get(fileName);
   if (expected === undefined) {
     return yield* new PinnedRuntimeInstallError({
-      step: `finding ${fileName} in the agentvela release checksums`,
+      step: `finding ${fileName} in the agentharbor release checksums`,
     });
   }
   return { fileName, expected };
@@ -420,7 +421,7 @@ const isPinnedRuntimeInstallError = Schema.is(PinnedRuntimeInstallError);
 export const isUnpublishedRelease = (error: unknown): error is PinnedRuntimeInstallError =>
   isPinnedRuntimeInstallError(error) &&
   (error.step.startsWith("finding ") ||
-    (error.step.startsWith("downloading the agentvela release") &&
+    (error.step.startsWith("downloading the agentharbor release") &&
       HttpClientError.isHttpClientError(error.cause) &&
       error.cause.response?.status === 404));
 
@@ -445,7 +446,7 @@ const installPinnedRuntime = Effect.fn("cloud.pinned_runtime.ensure_installed")(
       const platformKey = cliArchivePlatformKey(input.platform, input.arch);
       if (platformKey === undefined) {
         return yield* new PinnedRuntimeInstallError({
-          step: `selecting an agentvela release archive for ${input.platform}-${input.arch}`,
+          step: `selecting an agentharbor release archive for ${input.platform}-${input.arch}`,
         });
       }
       yield* publishedArchive(input, platformKey);
@@ -670,7 +671,7 @@ export function isVersionExecutable(
   return !path.isAbsolute(relative) && /^(?!\.\.)[^\\/]+[\\/]agentvela(?:\.exe)?$/i.test(relative);
 }
 
-/** The executable an `agentvela.cmd` shim written by the install script or `agentvela update` runs. */
+/** The executable an `agentharbor.cmd` shim written by the install script or `agentharbor update` runs. */
 export const windowsShimTarget = (contents: string) => /^"([^"]+)"/m.exec(contents)?.[1];
 
 /** Like {@link windowsShimTarget}, but only for a shim exactly as written; never a user's wrapper. */
@@ -740,17 +741,16 @@ export const findPosixLaunchers = Effect.fn("cloud.pinned_runtime.find_posix_lau
       .pipe(Effect.orElseSucceed(() => ""));
     const cwd = yield* HostProcess.WorkingDirectory;
     const searchPath = environment["PATH"] ?? "";
+    const installBinDir =
+      environment["T3CODE_INSTALL_BIN_DIR"] ||
+      path.join(yield* HostProcess.HomeDirectory, ".local", "bin");
     const candidates = [
-      // PATH first, resolved like the shell does: it decides which agentvela the user runs. An empty
+      // PATH first, resolved like the shell does: it decides which agentharbor the user runs. An empty
       // entry of a nonempty PATH is the working directory; an empty PATH searches nothing.
-      ...(searchPath.length === 0 ? [] : searchPath.split(":")).map((directory) =>
-        path.resolve(cwd, directory || ".", "agentvela"),
+      ...(searchPath.length === 0 ? [] : searchPath.split(":")).flatMap((directory) =>
+        CLI_COMMANDS.map((command) => path.resolve(cwd, directory || ".", command)),
       ),
-      path.join(
-        environment["T3CODE_INSTALL_BIN_DIR"] ||
-          path.join(yield* HostProcess.HomeDirectory, ".local", "bin"),
-        "agentvela",
-      ),
+      ...CLI_COMMANDS.map((command) => path.join(installBinDir, command)),
       ...recorded.split(/\r?\n/),
     ].filter((candidate) => path.isAbsolute(candidate));
     for (const candidate of candidates) {
@@ -803,7 +803,6 @@ const shellLauncherTargets = Effect.fn("cloud.pinned_runtime.shell_launcher_targ
   const platform = yield* HostProcess.Platform;
   const environment = yield* HostProcess.Environment;
   const home = yield* HostProcess.HomeDirectory;
-  const launcherName = platform === "win32" ? "agentvela.cmd" : "agentvela";
   const launchersFile = path.join(baseDir, PINNED_RUNTIME_DIR, PINNED_RUNTIME_LAUNCHERS_FILE);
   const recorded = (yield* fs.readFileString(launchersFile).pipe(Effect.orElseSucceed(() => "")))
     .split(/\r?\n/)
@@ -813,7 +812,7 @@ const shellLauncherTargets = Effect.fn("cloud.pinned_runtime.shell_launcher_targ
     ...(environment["PATH"] ?? environment["Path"] ?? "").split(platform === "win32" ? ";" : ":"),
   ]
     .filter((directory) => path.isAbsolute(directory))
-    .map((directory) => path.join(directory, launcherName));
+    .flatMap((directory) => cliLauncherNames(platform).map((name) => path.join(directory, name)));
   const versionsDir = pinnedRuntimeVersionsDir(path, baseDir);
   const realVersionsDir = yield* fs
     .realPath(versionsDir)
@@ -1020,7 +1019,7 @@ const selectUnusedRuntimes = Effect.fn("cloud.pinned_runtime.select_unused")(fun
       Effect.andThen(fs.rename(versionDir, target)),
       Effect.andThen(Effect.sync(() => pruned.add(target))),
       Effect.catch((cause) =>
-        Effect.logWarning("Could not remove an unused agentvela runtime.", { version, cause }),
+        Effect.logWarning("Could not remove an unused agentharbor runtime.", { version, cause }),
       ),
     );
   }
@@ -1055,7 +1054,7 @@ export const prunePinnedRuntimes = Effect.fn("cloud.pinned_runtime.prune")(funct
         }),
       ),
       Effect.catch((cause) =>
-        Effect.logWarning("Could not remove an unused agentvela runtime.", { target, cause }),
+        Effect.logWarning("Could not remove an unused agentharbor runtime.", { target, cause }),
       ),
     );
   }

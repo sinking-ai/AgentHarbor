@@ -1,34 +1,34 @@
-# AgentVela User Guide
+# AgentHarbor User Guide
 
-Welcome to AgentVela. This guide explains how AgentVela works, what you need before starting, what to expect, and where to find documentation for every feature.
+Welcome to AgentHarbor. This guide explains how AgentHarbor works, what you need before starting, what to expect, and where to find documentation for every feature.
 
-## How AgentVela works
+## How AgentHarbor works
 
-AgentVela is an open-source control plane for coding agents. It gives the coding agents already installed on your computer (or server) one fast, unified interface across **desktop**, **web** (self-hosted or local), and **mobile** (iOS and Android).
+AgentHarbor is an open-source control plane for coding agents. It gives the coding agents already installed on your computer (or server) one fast, unified interface across **desktop**, **web** (self-hosted or local), and **mobile** (iOS and Android).
 
 ### Core concepts
 
-- **Host (Environment) vs. Clients**: An AgentVela **server** runs on the machine that holds your code and provider CLIs (your laptop, desktop, workstation, or VPS). Your desktop app, browser, and phone are **clients** connected to one or more environments.
-- **AgentVela is not a harness**: It drives the agent harnesses you already have—Claude Code, Codex, Cursor, Grok Build, Google Antigravity, OpenCode, Kiro, Pi, Muse Code, fx, or any [ACP](./providers-acp.md) agent. You can switch providers or models mid-thread and even let one agent delegate tasks to another.
+- **Host (Environment) vs. Clients**: An AgentHarbor **server** runs on the machine that holds your code and provider CLIs (your laptop, desktop, workstation, or VPS). Your desktop app, browser, and phone are **clients** connected to one or more environments.
+- **AgentHarbor is not a harness**: It drives the agent harnesses you already have—Claude Code, Codex, Cursor, Grok Build, Google Antigravity, OpenCode, Kiro, Pi, Muse Code, fx, or any [ACP](./providers-acp.md) agent. You can switch providers or models mid-thread and even let one agent delegate tasks to another.
 - **Projects**: A project points to a folder on an environment (a single Git repo, a [multi-repo folder](./multi-repo-projects.md), or a plain folder). You can also start scratch threads [without a project](./thread-sidebar.md#start-without-a-project).
 - **Threads & Worktrees**: Each task gets its own **thread**. Run a thread in the project's main checkout, or choose **New worktree** to give it an isolated Git branch and working directory so multiple agents can work in parallel without stepping on each other.
 - **Permission modes**: Control per thread whether an agent asks before acting (**Supervised**), auto-approves file edits (**Auto-accept edits**), uses provider auto-review (**Auto**), or runs without prompts (**Full access**).
 
 ## Prerequisites and expectations
 
-- **Bring your own subscription or API keys**: AgentVela is free and does not resell tokens. You need at least **one installed, authenticated provider** on the host machine before starting a thread (Codex via ChatGPT and Google Antigravity can install and sign in directly from AgentVela).
-- **Code stays on your machine**: Your code and prompts go directly from your host machine to your chosen provider—never through AgentVela servers.
+- **Bring your own subscription or API keys**: AgentHarbor is free and does not resell tokens. You need at least **one installed, authenticated provider** on the host machine before starting a thread (Codex via ChatGPT and Google Antigravity can install and sign in directly from AgentHarbor).
+- **Code stays on your machine**: Your code and prompts go directly from your host machine to your chosen provider—never through AgentHarbor servers.
 - **Your host must stay awake**: Your phone and hosted web UI are remote controls. If the host machine sleeps or shuts down, agents pause until it wakes. Use the [background service](./background-service.md) for always-on hosts.
 - **Git is optional but unlocks the best features**: Branching, isolated worktrees, turn diffs, and one-click PRs require a Git repository (and a signed-in host CLI or token for PRs/issues).
-- **No local-model focus**: AgentVela is designed for frontier coding agents (though OpenAI-compatible local endpoints like Ollama can be used for lightweight [text generation](./text-generation.md) like thread titles).
+- **No local-model focus**: AgentHarbor is designed for frontier coding agents (though OpenAI-compatible local endpoints like Ollama can be used for lightweight [text generation](./text-generation.md) like thread titles).
 - **Device vs. server settings**: Appearance, keybinding preferences, and saved PR views live per device; provider configs, thread rules, worktree cleanup, and scheduled tasks live on each server environment (with per-project overrides).
 
 ## Quickstart
 
-1. **Install AgentVela** on the machine where your agents will run ([Install AgentVela](./install.md)).
+1. **Install AgentHarbor** on the machine where your agents will run ([Install AgentHarbor](./install.md)).
 2. **Set up at least one agent** via the [Welcome page](./welcome-page.md) or **Settings → Providers** (for example, `claude auth login` or `codex login`).
 3. **Open or clone a project** and start a thread ([Working with threads](./thread-sidebar.md)).
-4. **Optional — connect your phone or another computer**: Run `agentvela up` on the host or turn on AgentVela Connect in **Settings → Sharing & access** ([Remote access](./remote-access.md)).
+4. **Optional — connect your phone or another computer**: Run `agentharbor up` on the host or turn on AgentHarbor Connect in **Settings → Sharing & access** ([Remote access](./remote-access.md)).
 
 ---
 
@@ -36,10 +36,10 @@ AgentVela is an open-source control plane for coding agents. It gives the coding
 
 ### Getting started
 
-- [Install AgentVela](./install.md) — Desktop app, `agentvela` CLI, mobile app, WSL, and provider setup.
+- [Install AgentHarbor](./install.md) — Desktop app, `agentharbor` CLI, mobile app, WSL, and provider setup.
 - [Welcome page](./welcome-page.md) — First-run setup and importing existing Claude, Codex, and Pi sessions.
 - [FAQ](./faq.md) — Common questions on pricing, subscriptions, privacy, limits, and troubleshooting.
-- [Threads from older AgentVela versions](./thread-migration.md) — V1 → V2 database migration and recovery backups.
+- [Threads from older AgentHarbor versions](./thread-migration.md) — V1 → V2 database migration and recovery backups.
 
 ### Everyday workflow
 
@@ -59,7 +59,7 @@ AgentVela is an open-source control plane for coding agents. It gives the coding
 - [Developer tools on Desktop](./developer-tools.md) — Offline text conversion, Cron previews, text comparison, UUID v7, and password generation.
 - [Built-in browser](./browser.md) — Preview tabs, profiles, viewports, element picker, annotations, recordings, and agent browser access.
 - [Import browser sessions](./browser-import.md) — Copying cookies from Chrome, Safari, Firefox, Zen, or Helium into the desktop preview browser.
-- [Use AgentVela as your default browser](./default-browser.md) — Opening links and HTML files in AgentVela on macOS.
+- [Use AgentHarbor as your default browser](./default-browser.md) — Opening links and HTML files in AgentHarbor on macOS.
 - [Devices](./devices.md) — Live iOS Simulators, Android Emulators, physical Android devices, SSH device hosts, and Simlock pools.
 - [Visual replies and MCP apps](./html-renders.md) — Inline HTML charts/diagrams/mockups and interactive MCP Apps.
 - [SnapShots](./snap-shot.md) — Desktop window capture with accessibility text attached to drafts.
@@ -93,21 +93,21 @@ AgentVela is an open-source control plane for coding agents. It gives the coding
 
 ### Remote, mobile & integrations
 
-- [Remote access](./remote-access.md) — AgentVela Connect, LAN/Tailscale pairing, desktop SSH, multi-route failover, load balancing, and linked environments.
-- [AgentVela Connect troubleshooting](./t3-connect-troubleshooting.md) — Diagnosing AgentVela Connect connection, tunnel, and sign-in errors.
-- [Mobile notifications](./mobile-notifications.md) — What updates live while connected (remote push is not active in AgentVela).
+- [Remote access](./remote-access.md) — AgentHarbor Connect, LAN/Tailscale pairing, desktop SSH, multi-route failover, load balancing, and linked environments.
+- [AgentHarbor Connect troubleshooting](./t3-connect-troubleshooting.md) — Diagnosing AgentHarbor Connect connection, tunnel, and sign-in errors.
+- [Mobile notifications](./mobile-notifications.md) — What updates live while connected (remote push is not active in AgentHarbor).
 - [Guest links](./guest-links.md) — Sharing a live thread with a teammate in their browser (no account needed).
-- [Outside agents](./outside-agents.md) — Connecting Claude Code, Codex, ChatGPT, or bots to AgentVela over MCP, plus `agentvela thread` host scripting.
+- [Outside agents](./outside-agents.md) — Connecting Claude Code, Codex, ChatGPT, or bots to AgentHarbor over MCP, plus `agentharbor thread` host scripting.
 - [Secrets](./secrets.md) — 1Password CLI references and private in-thread agent secret cards.
 - [1Password service account](./secrets-1password-service-account.md) — Headless 1Password setup with a service account token.
 - [1Password Connect](./secrets-1password-connect.md) — Headless 1Password setup with a Connect server.
 
 ### Operations, monitoring & admin
 
-- [Running AgentVela in the background](./background-service.md) — Background user service, `service.env`, Linux OOM protection, and `agentvela doctor`.
-- [Updating AgentVela](./updating.md) — Updating desktop, servers, providers, and restart continuation.
-- [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `agentvela trace`.
-- [CLI reference (`agentvela`)](./cli.md) — Complete overview of `agentvela` subcommands.
-- [Triage an issue](./triage.md) — Letting an agent investigate an AgentVela bug and draft an issue.
+- [Running AgentHarbor in the background](./background-service.md) — Background user service, `service.env`, Linux OOM protection, and `agentharbor doctor`.
+- [Updating AgentHarbor](./updating.md) — Updating desktop, servers, providers, and restart continuation.
+- [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `agentharbor trace`.
+- [CLI reference (`agentharbor`)](./cli.md) — Complete overview of `agentharbor` subcommands.
+- [Triage an issue](./triage.md) — Letting an agent investigate an AgentHarbor bug and draft an issue.
 - [Managed policy](./managed-policy.md) — Machine-wide enterprise configuration via JSON, macOS profiles, and Windows GPO/registry.
 - [Open source licenses](./open-source-licenses.md) — Viewing third-party license notices in the app.

@@ -589,7 +589,7 @@ const decodeHostSetup = (reason: string): PreviewStreamHostSetup => {
       return { need: value.need, command: value.command };
     }
   } catch {}
-  return { need: "sandbox", command: 'sudo env "PATH=$PATH" agentvela browser setup' };
+  return { need: "sandbox", command: 'sudo env "PATH=$PATH" agentharbor browser setup' };
 };
 
 export const previewStreamHostSetupMessage = (

@@ -20,8 +20,9 @@ import type { Workflows } from "./Workflows.ts";
 const TEMPLATE_SHA256 = [
   "a0354ba22fcde00b722f9886923f4dbb5fc101783b96f8705ad50c5e7be0358f",
   "ddec9e72939662d7e60628461bfa4ebd4c1005589e7a054fa8841e36f35da8f7",
+  "7bc7d70f0e4090388dda1a0d0d8b35861cffd100b934c34b00ed2842135be7bf",
 ];
-const TEMPLATE_VERSION = 2;
+const TEMPLATE_VERSION = 3;
 export const teamFile = "team-review.ts";
 const failure = (message: string) => new WorkflowRequestError({ message });
 export const reviewsOff = failure("Enable Workflows in Settings → Labs on this host first.");

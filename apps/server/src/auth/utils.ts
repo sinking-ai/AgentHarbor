@@ -188,7 +188,7 @@ function resolveClientIpAddress(request: HttpServerRequest.HttpServerRequest): s
 
 /**
  * Whether the client is on this machine or reaches it over Tailscale, with no tunnel between.
- * Cloudflare (`cf-ray`), AgentVela's self-hosted relay (`x-forwarded-prefix`), and `Forwarded`-only
+ * Cloudflare (`cf-ray`), AgentHarbor's self-hosted relay (`x-forwarded-prefix`), and `Forwarded`-only
  * proxies reach the server on loopback, so reject those headers before trusting the peer address.
  */
 export function isDirectRouteRequest(request: HttpServerRequest.HttpServerRequest): boolean {

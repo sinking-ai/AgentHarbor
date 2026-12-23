@@ -1,4 +1,5 @@
 import { ServerUpdateMirrorUrl } from "@t3tools/contracts";
+import { cliLauncherNames } from "@t3tools/shared/cliCommand";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { CLI_RELEASE_BASE_URL_ENV } from "@t3tools/shared/cliRelease";
 import * as HttpObservability from "@t3tools/shared/httpObservability";
@@ -136,7 +137,9 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
     recordPinnedRuntimeLauncher({ baseDir: input.baseDir, launcher }).pipe(
       Effect.mapError(
         () =>
-          new CliUpdateError({ reason: `Could not record the agentvela launcher at ${launcher}.` }),
+          new CliUpdateError({
+            reason: `Could not record the agentharbor launcher at ${launcher}.`,
+          }),
       ),
     );
 
@@ -159,7 +162,7 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
         Effect.mapError(
           () =>
             new CliUpdateError({
-              reason: `Could not rewrite the agentvela launcher at ${shimPath}.`,
+              reason: `Could not rewrite the agentharbor launcher at ${shimPath}.`,
             }),
         ),
       );
@@ -180,7 +183,7 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
       Effect.mapError(
         (cause) =>
           new CliUpdateError({
-            reason: `Could not repoint the agentvela launcher at ${launcher}.`,
+            reason: `Could not repoint the agentharbor launcher at ${launcher}.`,
             cause,
           }),
       ),
@@ -202,16 +205,21 @@ const findWindowsShims = Effect.fn("cli.update.find_windows_shims")(function* (
     ...(environment["PATH"] ?? environment["Path"] ?? "").split(";"),
   ]
     .filter((entry) => entry.trim().length > 0)
-    .map((directory) => ({
-      shimPath: path.join(directory, "agentvela.cmd"),
-      parseTarget: windowsShimTarget,
-    }));
+    .flatMap((directory) =>
+      cliLauncherNames("win32").map((name) => ({
+        shimPath: path.join(directory, name),
+        parseTarget: windowsShimTarget,
+      })),
+    );
   if (versionsDir !== undefined) {
     const recorded = yield* fs
       .readFileString(path.join(path.dirname(versionsDir), "launchers"))
       .pipe(Effect.orElseSucceed(() => ""));
     for (const shimPath of recorded.split(/\r?\n/)) {
-      if (path.isAbsolute(shimPath) && path.basename(shimPath).toLowerCase() === "agentvela.cmd") {
+      if (
+        path.isAbsolute(shimPath) &&
+        cliLauncherNames("win32").includes(path.basename(shimPath).toLowerCase())
+      ) {
         candidates.push({ shimPath, parseTarget: generatedWindowsShimTarget });
       }
     }
@@ -266,7 +274,7 @@ export const updateCommand = Command.make("update", {
   version: versionArgument,
 }).pipe(
   Command.withDescription(
-    "Download a newer agentvela and switch this machine to it, including the background service when one is installed.",
+    "Download a newer agentharbor and switch this machine to it, including the background service when one is installed.",
   ),
   Command.withHandler((flags) =>
     Effect.gen(function* () {
@@ -367,12 +375,12 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
   if (input.requestedVersion !== undefined) {
     if (!isExactServiceVersion(input.requestedVersion)) {
       return yield* new CliUpdateError({
-        reason: `'${input.requestedVersion}' is not an exact agentvela version.`,
+        reason: `'${input.requestedVersion}' is not an exact agentharbor version.`,
       });
     }
     if (!isStableReleaseVersion(input.requestedVersion)) {
       return yield* new CliUpdateError({
-        reason: `Only stable X.Y.Z agentvela releases are supported ('${input.requestedVersion}').`,
+        reason: `Only stable X.Y.Z agentharbor releases are supported ('${input.requestedVersion}').`,
       });
     }
   }
@@ -422,14 +430,14 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
   if (executableCurrent && serviceCurrent) {
     yield* Console.log(
       serviceVersion !== undefined
-        ? `agentvela and its background service are already on ${targetVersion}.`
-        : `agentvela is already on ${targetVersion}.`,
+        ? `agentharbor and its background service are already on ${targetVersion}.`
+        : `agentharbor is already on ${targetVersion}.`,
     );
     return;
   }
   if (!input.allowDowngrade && compareExactServiceVersions(targetVersion, newestInstalled) < 0) {
     return yield* new CliUpdateError({
-      reason: `agentvela@${targetVersion} is older than the installed ${newestInstalled}. Pass --allow-downgrade to install it anyway.`,
+      reason: `agentharbor@${targetVersion} is older than the installed ${newestInstalled}. Pass --allow-downgrade to install it anyway.`,
     });
   }
 
@@ -446,14 +454,14 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
       : executableCurrent
         ? `Updating the background service ${serviceVersion ?? "(unknown version)"} -> ${targetVersion}.`
         : alreadyOnDisk
-          ? "Switching AgentVela"
-          : "Updating AgentVela",
+          ? "Switching AgentHarbor"
+          : "Updating AgentHarbor",
     executableCurrent ? "" : `${currentVersion} → ${targetVersion}`,
   );
   let restartService = false;
   if (serviceInstalled && !serviceCurrent) {
     yield* Console.log(
-      "  A background service is installed for this AgentVela home. Restarting it interrupts anything running in it: agent turns, terminals, remote clients.",
+      "  A background service is installed for this AgentHarbor home. Restarting it interrupts anything running in it: agent turns, terminals, remote clients.",
     );
     if (input.assumeYes) {
       restartService = true;
@@ -466,7 +474,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
       ).pipe(Effect.catchTags({ QuitError: () => Effect.succeed(false) }));
     } else {
       yield* Console.log(
-        "  Not a terminal, so the service keeps running its current version. Rerun with --yes to restart it now, or run `agentvela service restart` later.",
+        "  Not a terminal, so the service keeps running its current version. Rerun with --yes to restart it now, or run `agentharbor service restart` later.",
       );
     }
   }
@@ -503,7 +511,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
                 ? error
                 : new PinnedRuntimePreflightBlockedError({
                     version: targetVersion,
-                    reason: `agentvela@${targetVersion} could not confirm it supports this database (its check exited with code ${error.exitCode}), so agentvela did not switch to it.`,
+                    reason: `agentharbor@${targetVersion} could not confirm it supports this database (its check exited with code ${error.exitCode}), so agentharbor did not switch to it.`,
                   }),
             ),
         }),
@@ -519,8 +527,8 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
         new CliUpdateError({
           reason:
             mirror === undefined
-              ? `No release archive was published for agentvela@${targetVersion}.`
-              : `${mirror.organization}'s update mirror has no agentvela@${targetVersion} for this machine.`,
+              ? `No release archive was published for agentharbor@${targetVersion}.`
+              : `${mirror.organization}'s update mirror has no agentharbor@${targetVersion} for this machine.`,
         }),
       ),
     ),
@@ -556,7 +564,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
       Effect.mapError(
         (error) =>
           new CliUpdateError({
-            reason: `agentvela@${targetVersion} is installed but the background service could not be ${restartService ? "updated" : "pointed at it"}: ${error.message}`,
+            reason: `agentharbor@${targetVersion} is installed but the background service could not be ${restartService ? "updated" : "pointed at it"}: ${error.message}`,
           }),
       ),
     );
@@ -575,9 +583,9 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
     });
   }
 
-  progress.success(`Installed AgentVela ${targetVersion}`);
+  progress.success(`Installed AgentHarbor ${targetVersion}`);
   if (Option.isSome(repointed)) {
-    yield* Console.log("  Run agentvela to get started.\n");
+    yield* Console.log("  Run agentharbor to get started.\n");
   } else {
     yield* Console.log(`  Run ${runtime.entryPath}\n`);
   }
@@ -598,11 +606,11 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
           ? `the version before ${serviceVersion}`
           : serviceVersion;
     yield* Console.log(
-      `  Background service still running ${running}. Run \`agentvela service restart\` when you are ready to switch it to ${targetVersion}.`,
+      `  Background service still running ${running}. Run \`agentharbor service restart\` when you are ready to switch it to ${targetVersion}.`,
     );
   } else if (status.installed && status.installedBaseDir === undefined) {
     yield* Console.log(
-      `  A background service definition was found, but its AgentVela home could not be determined, so it was left unchanged. Check ${status.unitPath}.`,
+      `  A background service definition was found, but its AgentHarbor home could not be determined, so it was left unchanged. Check ${status.unitPath}.`,
     );
   } else if (status.installed && !servesThisHome) {
     yield* Console.log(

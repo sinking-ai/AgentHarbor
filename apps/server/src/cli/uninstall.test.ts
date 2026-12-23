@@ -118,16 +118,16 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("t3 uninstall com
       installedBaseDir: "/home/me/.agentvela",
       otherFromRead: 2,
       removed: [],
-      output: "Left the background service: it now serves another AgentVela home.",
+      output: "Left the background service: it now serves another AgentHarbor home.",
     },
     {
-      // A unit that names no home AgentVela can read, such as a quoted Environment= line.
+      // A unit that names no home AgentHarbor can read, such as a quoted Environment= line.
       label: "names a service whose home it cannot read instead of saying nothing is installed",
       installedBaseDir: undefined,
       otherFromRead: Infinity,
       removed: [],
       output:
-        "An AgentVela service definition was found, but its AgentVela home could not be determined, so it was not removed. Check /home/me/.config/systemd/user/agentvela.service.",
+        "An AgentHarbor service definition was found, but its AgentHarbor home could not be determined, so it was not removed. Check /home/me/.config/systemd/user/agentvela.service.",
     },
   ])("$label", (input) =>
     Effect.gen(function* () {
@@ -198,9 +198,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("t3 uninstall com
           yield* fs.writeFileString(executable, "", { mode: 0o755 });
         }
         const binDir = path.join(home, ".local/bin");
-        const launcher = path.join(binDir, "agentvela");
+        const launchers = ["agentharbor", "agentvela"].map((name) => path.join(binDir, name));
         yield* fs.makeDirectory(binDir, { recursive: true });
-        yield* fs.symlink(installed, launcher);
+        for (const launcher of launchers) yield* fs.symlink(installed, launcher);
         vi.spyOn(BootService, "layer").mockReturnValue(
           Layer.succeed(
             BootService.BootService,
@@ -233,7 +233,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("t3 uninstall com
         );
 
         assert.isFalse(yield* fs.exists(path.join(baseDir, "runtime")));
-        assert.isFalse(yield* fs.readLink(launcher).pipe(Effect.isSuccess));
+        for (const launcher of launchers) {
+          assert.isFalse(yield* fs.readLink(launcher).pipe(Effect.isSuccess), launcher);
+        }
       }),
   );
 });
@@ -277,7 +279,7 @@ it.layer(NodeServices.layer)("t3 uninstall launcher", (it) => {
         ),
         script,
       );
-      const editedScript = path.join(scriptDir, "agentvela-edited");
+      const editedScript = path.join(scriptDir, "agentharbor-edited");
       yield* fs.writeFileString(editedScript, `${posixLauncherScript(exe)}# mine\n`);
 
       // On Windows, only the shim exactly as written is ours; a user's wrapper stays.

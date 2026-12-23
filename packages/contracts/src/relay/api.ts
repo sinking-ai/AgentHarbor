@@ -339,7 +339,10 @@ export const AgentVelaRelayApi = HttpApi.make("AgentVelaRelayApi")
     AdminGroup,
     HooksGroup,
   )
-  .annotate(OpenApi.Title, "AgentVela Relay API")
+  .annotate(OpenApi.Title, "AgentHarbor Relay API")
   .annotate(OpenApi.Version, "1.0.0")
-  .annotate(OpenApi.Description, "Self-hosted control-plane and tunnel broker API for AgentVela.");
+  .annotate(
+    OpenApi.Description,
+    "Self-hosted control-plane and tunnel broker API for AgentHarbor.",
+  );
 export type AgentVelaRelayApi = typeof AgentVelaRelayApi;

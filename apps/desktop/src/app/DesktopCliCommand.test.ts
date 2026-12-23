@@ -101,7 +101,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       const path = yield* Path.Path;
       const home = yield* fs.makeTempDirectoryScoped();
       const command = yield* commandIn({ home, env });
-      const link = path.join(home, ".local", "bin", "agentvela");
+      const link = path.join(home, ".local", "bin", "agentharbor");
 
       expect(yield* command.state).toEqual({
         supported: true,
@@ -113,9 +113,9 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       expect((yield* command.state).installedPath).toBe(link);
       const installed = yield* command.install;
       expect(installed.installedPath).toBe(link);
-      expect(installed.launcherPath).toBe(path.join(home, ".agentvela", "bin", "agentvela"));
+      expect(installed.launcherPath).toBe(path.join(home, ".agentvela", "bin", "agentharbor"));
       expect(installed.pathSetup).toEqual({ file: "~/.zshrc", added: false });
-      expect(yield* fs.readLink(link)).toBe(path.join(home, ".agentvela", "bin", "agentvela"));
+      expect(yield* fs.readLink(link)).toBe(path.join(home, ".agentvela", "bin", "agentharbor"));
       expect((yield* command.install).installedPath).toBe(link);
 
       // Add to PATH appends one line, once, and keeps a final line with no newline intact.
@@ -129,12 +129,12 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       yield* Effect.all([command.addToPath, command.addToPath], { concurrency: "unbounded" });
       expect((yield* command.addToPath).pathSetup).toEqual({ file: "~/.zshrc", added: true });
       expect(yield* fs.readFileString(zshrc)).toBe(
-        '# mine\n# Added by AgentVela\nexport PATH="$PATH:$HOME/.local/bin"\n',
+        '# mine\n# Added by AgentHarbor\nexport PATH="$PATH:$HOME/.local/bin"\n',
       );
 
       expect((yield* command.uninstall).installedPath).toBeNull();
       expect(yield* fs.exists(link)).toBe(false);
-      expect(yield* fs.exists(path.join(home, ".agentvela", "bin", "agentvela"))).toBe(true);
+      expect(yield* fs.exists(path.join(home, ".agentvela", "bin", "agentharbor"))).toBe(true);
       // Removed stays removed: first launch never installs again.
       yield* command.installOnFirstLaunch;
       expect(yield* fs.exists(link)).toBe(false);
@@ -145,57 +145,59 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       yield* later.install;
       yield* later.uninstall;
       yield* later.installOnFirstLaunch;
-      expect(yield* fs.exists(path.join(laterHome, ".local", "bin", "agentvela"))).toBe(false);
+      expect(yield* fs.exists(path.join(laterHome, ".local", "bin", "agentharbor"))).toBe(false);
 
-      // An app that ran before left its settings or launcher. Its user may have removed agentvela or
+      // An app that ran before left its settings or launcher. Its user may have removed agentharbor or
       // chosen another, so first launch leaves it to Settings, where Install still works.
-      for (const left of ["userdata/desktop-settings.json", "bin/agentvela"]) {
+      for (const left of ["userdata/desktop-settings.json", "bin/agentharbor", "bin/agentvela"]) {
         const upgradedHome = yield* fs.makeTempDirectoryScoped();
         const leftFile = path.join(upgradedHome, ".agentvela", left);
         yield* fs.makeDirectory(path.dirname(leftFile), { recursive: true });
         yield* fs.writeFileString(leftFile, `#!/bin/sh\n# ${DesktopCliShim.MARKER}\n`);
         const upgraded = yield* commandIn({ home: upgradedHome, env });
         yield* upgraded.installOnFirstLaunch;
-        const upgradedLink = path.join(upgradedHome, ".local", "bin", "agentvela");
+        const upgradedLink = path.join(upgradedHome, ".local", "bin", "agentharbor");
         expect(yield* fs.exists(upgradedLink)).toBe(false);
         expect((yield* upgraded.install).installedPath).toBe(upgradedLink);
       }
     }),
   );
 
-  it.effect("never replaces or removes an agentvela it did not create", () =>
+  it.effect("never replaces or removes an agentharbor it did not create", () =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fs.makeTempDirectoryScoped();
       const command = yield* commandIn({ home, env });
-      const theirs = path.join(home, ".local", "bin", "agentvela");
+      const theirs = path.join(home, ".local", "bin", "agentharbor");
       yield* fs.makeDirectory(path.dirname(theirs), { recursive: true });
       yield* fs.writeFileString(theirs, "npm's agentvela\n");
       yield* fs.makeDirectory(path.join(home, "bin"), { recursive: true });
-      yield* fs.symlink(path.join(home, "gone"), path.join(home, "bin", "agentvela"));
+      yield* fs.symlink(path.join(home, "gone"), path.join(home, "bin", "agentharbor"));
 
       const error = yield* Effect.flip(command.install);
-      expect(error.message).toContain("Another agentvela command is already in");
+      expect(error.message).toContain("Another agentharbor command is already in");
       yield* command.uninstall;
       expect(yield* fs.readFileString(theirs)).toBe("npm's agentvela\n");
-      expect(yield* fs.readLink(path.join(home, "bin", "agentvela"))).toBe(path.join(home, "gone"));
+      expect(yield* fs.readLink(path.join(home, "bin", "agentharbor"))).toBe(
+        path.join(home, "gone"),
+      );
 
-      // A fresh install beside someone else's agentvela (even off PATH or a dangling link) adds no second
-      // agentvela in ~/bin.
+      // A fresh install beside someone else's agentharbor (even off PATH or a dangling link) adds no second
+      // agentharbor in ~/bin.
       for (const dangling of [false, true]) {
         const besideHome = yield* fs.makeTempDirectoryScoped();
-        const other = path.join(besideHome, ".local", "bin", "agentvela");
+        const other = path.join(besideHome, ".local", "bin", "agentharbor");
         yield* fs.makeDirectory(path.dirname(other), { recursive: true });
         yield* dangling
           ? fs.symlink(path.join(besideHome, "gone"), other)
           : fs.writeFileString(other, "npm's agentvela\n");
         yield* (yield* commandIn({ home: besideHome })).installOnFirstLaunch;
-        expect(yield* fs.exists(path.join(besideHome, "bin", "agentvela"))).toBe(false);
+        expect(yield* fs.exists(path.join(besideHome, "bin", "agentharbor"))).toBe(false);
       }
 
-      const launcher = path.join(home, ".agentvela", "bin", "agentvela");
+      const launcher = path.join(home, ".agentvela", "bin", "agentharbor");
       yield* fs.writeFileString(launcher, "npm's agentvela\n");
       env.PATH = path.dirname(launcher);
       expect(yield* command.state).toMatchObject({ onPath: false, shadowedBy: launcher });
@@ -217,9 +219,9 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       const after = yield* commandIn({ home, baseDir: path.join(home, "new-home"), env });
       // A first launch leaves another home's command alone; only Install takes it over.
       yield* after.installOnFirstLaunch;
-      expect(yield* fs.readLink(link!)).toBe(path.join(home, "old-home", "bin", "agentvela"));
+      expect(yield* fs.readLink(link!)).toBe(path.join(home, "old-home", "bin", "agentharbor"));
       // On PATH, it runs the other home's launcher. Settings offers Install (not Remove, and not
-      // "another agentvela runs first"), which updates that link in place.
+      // "another agentharbor runs first"), which updates that link in place.
       env.PATH = path.dirname(link!);
       expect(yield* after.state).toMatchObject({ installedPath: null, onPath: false });
       expect((yield* after.state).shadowedBy).toBeUndefined();
@@ -228,44 +230,44 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       expect((yield* after.state).pathSetup).toBeUndefined();
       yield* Effect.flip(after.addToPath);
       expect(yield* fs.exists(path.join(home, ".zshrc"))).toBe(false);
-      // Behind another agentvela the install fails, and the old link still works.
+      // Behind another agentharbor the install fails, and the old link still works.
       const shadow = path.join(home, "shadow");
       yield* fs.makeDirectory(shadow);
-      yield* fs.writeFileString(path.join(shadow, "agentvela"), "#!/bin/sh\n", { mode: 0o755 });
+      yield* fs.writeFileString(path.join(shadow, "agentharbor"), "#!/bin/sh\n", { mode: 0o755 });
       env.PATH = shadow;
       yield* Effect.flip(after.install);
-      expect(yield* fs.readLink(link!)).toBe(path.join(home, "old-home", "bin", "agentvela"));
+      expect(yield* fs.readLink(link!)).toBe(path.join(home, "old-home", "bin", "agentharbor"));
       // Install takes it over, also with its folder first on PATH.
       env.PATH = path.dirname(link!);
       expect((yield* after.install).installedPath).toBe(link);
-      expect(yield* fs.readLink(link!)).toBe(path.join(home, "new-home", "bin", "agentvela"));
+      expect(yield* fs.readLink(link!)).toBe(path.join(home, "new-home", "bin", "agentharbor"));
       env.PATH = "";
       yield* after.uninstall;
-      expect(yield* fs.exists(path.join(home, ".local", "bin", "agentvela"))).toBe(false);
-      expect(yield* fs.exists(path.join(home, "bin", "agentvela"))).toBe(false);
+      expect(yield* fs.exists(path.join(home, ".local", "bin", "agentharbor"))).toBe(false);
+      expect(yield* fs.exists(path.join(home, "bin", "agentharbor"))).toBe(false);
 
       // A folder already on PATH wins, even written with a trailing slash.
       env.PATH = `${path.join(home, "bin")}/`;
-      expect((yield* after.install).installedPath).toBe(path.join(home, "bin", "agentvela"));
+      expect((yield* after.install).installedPath).toBe(path.join(home, "bin", "agentharbor"));
 
       // An old link of ours is updated where it is, not moved to a folder that may be off PATH.
-      yield* fs.writeFileString(path.join(home, "bin", "agentvela.staging"), "mine");
-      yield* fs.remove(path.join(home, "bin", "agentvela"));
+      yield* fs.writeFileString(path.join(home, "bin", "agentharbor.staging"), "mine");
+      yield* fs.remove(path.join(home, "bin", "agentharbor"));
       yield* fs.symlink(
-        path.join(home, "old-home", "bin", "agentvela"),
-        path.join(home, "bin", "agentvela"),
+        path.join(home, "old-home", "bin", "agentharbor"),
+        path.join(home, "bin", "agentharbor"),
       );
       env.PATH = "";
-      expect((yield* after.install).installedPath).toBe(path.join(home, "bin", "agentvela"));
-      expect(yield* fs.readLink(path.join(home, "bin", "agentvela"))).toBe(
-        path.join(home, "new-home", "bin", "agentvela"),
+      expect((yield* after.install).installedPath).toBe(path.join(home, "bin", "agentharbor"));
+      expect(yield* fs.readLink(path.join(home, "bin", "agentharbor"))).toBe(
+        path.join(home, "new-home", "bin", "agentharbor"),
       );
-      expect(yield* fs.exists(path.join(home, ".local", "bin", "agentvela"))).toBe(false);
-      expect(yield* fs.readFileString(path.join(home, "bin", "agentvela.staging"))).toBe("mine");
+      expect(yield* fs.exists(path.join(home, ".local", "bin", "agentharbor"))).toBe(false);
+      expect(yield* fs.readFileString(path.join(home, "bin", "agentharbor.staging"))).toBe("mine");
     }),
   );
 
-  it.effect("refuses to install behind another agentvela that runs first", () =>
+  it.effect("refuses to install behind another agentharbor that runs first", () =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
       const fs = yield* FileSystem.FileSystem;
@@ -273,26 +275,26 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       const home = yield* fs.makeTempDirectoryScoped();
       const shadow = path.join(home, "shadow");
       yield* fs.makeDirectory(shadow);
-      yield* fs.writeFileString(path.join(shadow, "agentvela"), "#!/bin/sh\n", { mode: 0o755 });
+      yield* fs.writeFileString(path.join(shadow, "agentharbor"), "#!/bin/sh\n", { mode: 0o755 });
       env.PATH = [shadow, `${path.join(home, ".local", "bin")}/`].join(":");
 
       const command = yield* commandIn({ home, env });
-      const theirs = path.join(shadow, "agentvela");
+      const theirs = path.join(shadow, "agentharbor");
       expect((yield* command.state).shadowedBy).toBe(theirs);
       const error = yield* Effect.flip(command.install);
       expect(error.message).toContain(theirs);
       yield* command.installOnFirstLaunch;
-      expect(yield* fs.exists(path.join(home, ".local", "bin", "agentvela"))).toBe(false);
+      expect(yield* fs.exists(path.join(home, ".local", "bin", "agentharbor"))).toBe(false);
       expect(yield* fs.readFileString(theirs)).toBe("#!/bin/sh\n");
 
       // Its folder is already on PATH behind theirs; adding it again would change which runs.
       yield* fs.makeDirectory(path.join(home, ".local", "bin"), { recursive: true });
       yield* fs.symlink(
-        path.join(home, ".agentvela", "bin", "agentvela"),
-        path.join(home, ".local", "bin", "agentvela"),
+        path.join(home, ".agentvela", "bin", "agentharbor"),
+        path.join(home, ".local", "bin", "agentharbor"),
       );
       const behind = yield* command.state;
-      expect(behind.installedPath).toBe(path.join(home, ".local", "bin", "agentvela"));
+      expect(behind.installedPath).toBe(path.join(home, ".local", "bin", "agentharbor"));
       expect(behind.pathSetup).toBeUndefined();
       // Off PATH behind theirs, adding the folder would still put ours first.
       env.PATH = shadow;
@@ -300,23 +302,23 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       yield* Effect.flip(command.addToPath);
       expect(yield* fs.exists(path.join(home, ".zshrc"))).toBe(false);
       env.PATH = [shadow, `${path.join(home, ".local", "bin")}/`].join(":");
-      yield* fs.remove(path.join(home, ".local", "bin", "agentvela"));
+      yield* fs.remove(path.join(home, ".local", "bin", "agentharbor"));
 
       // A first-launch install that failed is not retried behind the user's back.
       yield* fs.remove(theirs);
       yield* command.installOnFirstLaunch;
-      expect(yield* fs.exists(path.join(home, ".local", "bin", "agentvela"))).toBe(false);
+      expect(yield* fs.exists(path.join(home, ".local", "bin", "agentharbor"))).toBe(false);
       const installed = yield* command.install;
       expect(installed).toMatchObject({
         onPath: true,
-        installedPath: path.join(home, ".local", "bin", "agentvela"),
+        installedPath: path.join(home, ".local", "bin", "agentharbor"),
       });
       expect(installed.shadowedBy).toBeUndefined();
     }),
   );
 
   it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
-    "skips an agentvela directory or a file this user cannot execute",
+    "skips an agentharbor directory or a file this user cannot execute",
     () =>
       Effect.gen(function* () {
         const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
@@ -326,38 +328,38 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
         const folder = path.join(home, "folder");
         const plain = path.join(home, "plain");
         const shadow = path.join(home, "shadow");
-        yield* fs.makeDirectory(path.join(folder, "agentvela"), { recursive: true });
+        yield* fs.makeDirectory(path.join(folder, "agentharbor"), { recursive: true });
         yield* fs.makeDirectory(plain);
-        yield* fs.writeFileString(path.join(plain, "agentvela"), "notes\n");
+        yield* fs.writeFileString(path.join(plain, "agentharbor"), "notes\n");
         // Root can execute mode 0o601; other users must honor the owner permissions.
-        yield* fs.chmod(path.join(plain, "agentvela"), process.getuid?.() === 0 ? 0o600 : 0o601);
+        yield* fs.chmod(path.join(plain, "agentharbor"), process.getuid?.() === 0 ? 0o600 : 0o601);
         yield* fs.makeDirectory(shadow);
-        yield* fs.writeFileString(path.join(shadow, "agentvela"), "#!/bin/sh\n", { mode: 0o755 });
+        yield* fs.writeFileString(path.join(shadow, "agentharbor"), "#!/bin/sh\n", { mode: 0o755 });
         env.PATH = [folder, plain, shadow, path.join(home, ".local", "bin")].join(":");
 
         const command = yield* commandIn({ home, env });
-        expect((yield* command.state).shadowedBy).toBe(path.join(shadow, "agentvela"));
+        expect((yield* command.state).shadowedBy).toBe(path.join(shadow, "agentharbor"));
 
         const error = yield* Effect.flip(command.install);
-        expect(error.message).toContain(path.join(shadow, "agentvela"));
+        expect(error.message).toContain(path.join(shadow, "agentharbor"));
 
         yield* fs.remove(shadow, { recursive: true });
         expect(yield* command.install).toMatchObject({
           onPath: true,
-          installedPath: path.join(home, ".local", "bin", "agentvela"),
+          installedPath: path.join(home, ".local", "bin", "agentharbor"),
         });
       }),
   );
 
   it.effect(
-    "does not treat its own launcher as another agentvela when its folder is first on PATH",
+    "does not treat its own launcher as another agentharbor when its folder is first on PATH",
     () =>
       Effect.gen(function* () {
         const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const home = yield* fs.makeTempDirectoryScoped();
-        const launcher = path.join(home, ".agentvela", "bin", "agentvela");
+        const launcher = path.join(home, ".agentvela", "bin", "agentharbor");
         env.PATH = [path.dirname(launcher), path.join(home, ".local", "bin")].join(":");
 
         const command = yield* commandIn({ home, env });
@@ -366,7 +368,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
         expect(yield* fs.exists(launcher)).toBe(true);
         expect(installed).toMatchObject({
           onPath: true,
-          installedPath: path.join(home, ".local", "bin", "agentvela"),
+          installedPath: path.join(home, ".local", "bin", "agentharbor"),
         });
         expect(installed.shadowedBy).toBeUndefined();
         expect(yield* command.state).toEqual(installed);
@@ -378,6 +380,31 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
         expect(yield* fs.exists(installed.installedPath!)).toBe(false);
         expect(yield* fs.exists(launcher)).toBe(true);
       }),
+  );
+
+  it.effect("keeps a command linked under the former name working until it is removed", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const home = yield* fs.makeTempDirectoryScoped();
+      const command = yield* commandIn({ home });
+      const former = path.join(home, ".agentvela", "bin", "agentvela");
+      const formerLink = path.join(home, ".local", "bin", "agentvela");
+      for (const file of [former, formerLink]) {
+        yield* fs.makeDirectory(path.dirname(file), { recursive: true });
+      }
+      yield* fs.writeFileString(former, `#!/bin/sh\n# ${DesktopCliShim.MARKER}\nexec old-app\n`);
+      yield* fs.symlink(former, formerLink);
+
+      expect((yield* command.state).installedPath).toBeNull();
+      const installed = yield* command.install;
+      expect(installed.installedPath).toBe(path.join(home, ".local", "bin", "agentharbor"));
+      expect(yield* fs.readFileString(formerLink)).not.toContain("old-app");
+
+      yield* command.uninstall;
+      expect(yield* fs.exists(formerLink)).toBe(false);
+      expect(yield* fs.exists(installed.installedPath!)).toBe(false);
+    }),
   );
 
   it.effect("leaves the Windows PATH alone when it cannot be read", () =>
@@ -400,7 +427,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
           baseDir: `${home}/.agentvela`,
           platform: "win32",
         }),
-      ).replace(/[\\/]agentvela\.cmd$/, "");
+      ).replace(/[\\/]agentharbor\.cmd$/, "");
       yield* command.install;
       expect(registry.path).toBe(`${userPath};${launcherDir}`);
       yield* command.uninstall;
@@ -449,7 +476,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       const besideHome = yield* fs.makeTempDirectoryScoped();
       yield* fs.makeDirectory(path.join(besideHome, ".local", "bin"), { recursive: true });
       yield* fs.writeFileString(
-        path.join(besideHome, ".local", "bin", "agentvela.cmd"),
+        path.join(besideHome, ".local", "bin", "agentharbor.cmd"),
         "@echo off\r\n",
       );
       const beside = fakePowerShell("C:\\Tools");

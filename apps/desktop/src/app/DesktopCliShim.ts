@@ -1,3 +1,4 @@
+import { cliLauncherName, cliLauncherNames } from "@t3tools/shared/cliCommand";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -19,7 +20,7 @@ const shellWord = (value: string) => `'${value.replaceAll("'", `'"'"'`)}'`;
 const cmdText = (value: string) => value.replaceAll("%", "%%");
 const cmdWord = (value: string) => `"${cmdText(value)}"`;
 
-const MOVED = "AgentVela has moved or been removed. Open the app once to update this command.";
+const MOVED = "AgentHarbor has moved or been removed. Open the app once to update this command.";
 
 export type CliShimTarget =
   | { readonly kind: "appimage"; readonly appImage: string; readonly executableName: string }
@@ -161,19 +162,13 @@ export const renderCliShim = (input: {
 };
 
 export const launcherPath = (environment: DesktopEnvironment.DesktopEnvironment["Service"]) =>
-  environment.path.join(
-    environment.baseDir,
-    "bin",
-    environment.platform === "win32" ? "agentvela.cmd" : "agentvela",
-  );
+  environment.path.join(environment.baseDir, "bin", cliLauncherName(environment.platform));
 
-export const install = Effect.gen(function* () {
+const installAt = Effect.fn("desktop.cliShim.install")(function* (shimPath: string) {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
-  if (!environment.isPackaged) return Option.none<string>();
   const fs = yield* FileSystem.FileSystem;
   const path = environment.path;
   const windows = environment.platform === "win32";
-  const shimPath = launcherPath(environment);
   const entry = path.join(environment.serverRoot, SERVER_ENTRY);
   const target: CliShimTarget = windows
     ? { kind: "windows", executable: process.execPath, entry }
@@ -208,6 +203,18 @@ export const install = Effect.gen(function* () {
         Effect.as(Option.none<string>()),
       ),
     ),
-    Effect.withSpan("desktop.cliShim.install"),
   );
+});
+
+export const install = Effect.gen(function* () {
+  const environment = yield* DesktopEnvironment.DesktopEnvironment;
+  if (!environment.isPackaged) return Option.none<string>();
+  const fs = yield* FileSystem.FileSystem;
+  const launcher = launcherPath(environment);
+  // Commands linked before the rename run these launchers, so they must follow the app too.
+  for (const name of cliLauncherNames(environment.platform).slice(1)) {
+    const former = environment.path.join(environment.path.dirname(launcher), name);
+    if (yield* fs.exists(former).pipe(Effect.orElseSucceed(() => false))) yield* installAt(former);
+  }
+  return yield* installAt(launcher);
 });

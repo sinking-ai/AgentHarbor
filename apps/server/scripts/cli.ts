@@ -185,7 +185,7 @@ const buildExeCmd = Command.make(
 );
 
 const cli = Command.make("cli").pipe(
-  Command.withDescription("AgentVela server build CLI."),
+  Command.withDescription("AgentHarbor server build CLI."),
   Command.withSubcommands([buildCmd, buildExeCmd]),
 );
 

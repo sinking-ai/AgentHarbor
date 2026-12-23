@@ -184,7 +184,7 @@ describe("McpAppFrame", () => {
     await expect
       .element(
         screen.getByText(
-          "The Demo app needs a newer AgentVela server on this environment. Update the server to use it.",
+          "The Demo app needs a newer AgentHarbor server on this environment. Update the server to use it.",
         ),
       )
       .toBeInTheDocument();

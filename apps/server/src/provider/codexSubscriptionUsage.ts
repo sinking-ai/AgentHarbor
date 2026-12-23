@@ -321,7 +321,7 @@ export const queryCodexSubscriptionUsage = Effect.fn("queryCodexSubscriptionUsag
       return unavailableUsage({
         checkedAt,
         reason: "unsupported",
-        message: "Codex is disabled in AgentVela settings.",
+        message: "Codex is disabled in AgentHarbor settings.",
       });
     }
 

@@ -7,6 +7,12 @@ import type { EnvironmentId } from "@t3tools/contracts";
 import { useConnectedEnvironmentIds, useEnvironment } from "../../state/environments";
 import { useLinkedEnvironments } from "../../state/peerLinks";
 
+/** An agent's thread, as a step names it: the linked environment it is in, or null for this one. */
+export interface WorkflowThreadTarget {
+  readonly threadId: string;
+  readonly environmentId: string | null;
+}
+
 /**
  * How this client opens an agent's thread on `environmentId` from a run on `viaEnvironmentId`:
  * its own connection, else through the run's server when that server links to it.

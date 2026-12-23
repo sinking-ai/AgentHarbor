@@ -87,7 +87,7 @@ function RelayAdminPanelContent({
           const cause = Cause.squash(failedResult.cause);
           return (
             (cause instanceof Error ? thrownErrorMessage(cause, resolve) : null) ??
-            gt("Could not load AgentVela Connect admin data.")
+            gt("Could not load AgentHarbor Connect admin data.")
           );
         })()
       : null;
@@ -95,7 +95,7 @@ function RelayAdminPanelContent({
   return (
     <SettingsSection
       id="relay-admin"
-      title={gt("Administration", { $context: "AgentVela Connect settings section title" })}
+      title={gt("Administration", { $context: "AgentHarbor Connect settings section title" })}
       headerAction={
         <Button size="sm" variant="outline" disabled={loading} onClick={refreshAdminAtoms}>
           <RefreshCwIcon className="size-3.5" />

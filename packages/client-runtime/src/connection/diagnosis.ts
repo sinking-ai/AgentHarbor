@@ -29,7 +29,7 @@ export interface ConnectionDiagnosis {
   readonly hops: ReadonlyArray<ConnectionDiagnosisHop>;
   readonly steps: ReadonlyArray<string>;
   readonly facts: ReadonlyArray<readonly [label: string, value: string]>;
-  /** The troubleshooting guide section for this failure. Null for direct routes, except a pending AgentVela Connect sign-in. */
+  /** The troubleshooting guide section for this failure. Null for direct routes, except a pending AgentHarbor Connect sign-in. */
   readonly moreInfoUrl: string | null;
 }
 
@@ -108,11 +108,11 @@ function headline(
     case "offline":
       return resolve(msg("This device is offline"));
     case "session_pending":
-      return resolve(msg("This device is still loading its AgentVela Connect sign-in"));
+      return resolve(msg("This device is still loading its AgentHarbor Connect sign-in"));
     case "approval_pending":
       return resolve(msg("{host} is waiting for someone to approve this device", { host }));
     case "outdated":
-      return resolve(msg("{host} runs an older AgentVela", { host }));
+      return resolve(msg("{host} runs an older AgentHarbor", { host }));
     case "clock_skew":
       return resolve(msg("This device's clock is off"));
     case "session_expired":
@@ -120,15 +120,15 @@ function headline(
     case "session_revoked":
       return resolve(msg("This device's access to {host} was revoked", { host }));
     case "missing_credential":
-      return resolve(msg("AgentVela on {host} did not receive this device's sign-in", { host }));
+      return resolve(msg("AgentHarbor on {host} did not receive this device's sign-in", { host }));
     case "dpop_proof_rejected":
       return located.hop === "relay"
-        ? resolve(msg("AgentVela Connect rejected this device's sign-in proof"))
-        : resolve(msg("AgentVela on {host} rejected this device's sign-in proof", { host }));
+        ? resolve(msg("AgentHarbor Connect rejected this device's sign-in proof"))
+        : resolve(msg("AgentHarbor on {host} rejected this device's sign-in proof", { host }));
     case "not_linked":
-      return resolve(msg("{host} is not linked to your AgentVela Connect account", { host }));
+      return resolve(msg("{host} is not linked to your AgentHarbor Connect account", { host }));
     case "relay_error":
-      return resolve(msg("The AgentVela Connect server returned an error"));
+      return resolve(msg("The AgentHarbor Connect server returned an error"));
     case "tunnel_pending":
       return resolve(msg("{host}'s tunnel is still being set up", { host }));
     case "tunnel_not_enabled":
@@ -137,9 +137,9 @@ function headline(
     case "tunnel_down":
       return resolve(msg("{host}'s tunnel is offline", { host }));
     case "origin_unreachable":
-      return resolve(msg("Tunnel works, but AgentVela on {host} did not answer", { host }));
+      return resolve(msg("Tunnel works, but AgentHarbor on {host} did not answer", { host }));
     case "invalid_response":
-      return resolve(msg("AgentVela on {host} sent an unexpected answer", { host }));
+      return resolve(msg("AgentHarbor on {host} sent an unexpected answer", { host }));
     case "dns":
       return resolve(msg("{host}'s tunnel address did not resolve", { host }));
     case "tls":
@@ -157,22 +157,22 @@ function headline(
       return resolve(msg("This device could not prepare the connection"));
     case "relay":
       return failure?.reason === "authentication"
-        ? resolve(msg("The AgentVela Connect server did not accept this device's sign-in"))
-        : resolve(msg("This device can't reach the AgentVela Connect server"));
+        ? resolve(msg("The AgentHarbor Connect server did not accept this device's sign-in"))
+        : resolve(msg("This device can't reach the AgentHarbor Connect server"));
     case "tunnel":
       // The relay already reached the host when this device fails on its own.
       return failure?.reason === "network" ||
         failure?.reason === "transport" ||
         failure?.reason === "timeout"
         ? resolve(msg("This device can't reach {host}'s tunnel", { host }))
-        : resolve(msg("The AgentVela Connect server could not reach {host}'s tunnel", { host }));
+        : resolve(msg("The AgentHarbor Connect server could not reach {host}'s tunnel", { host }));
     case "server":
       if (failure?.reason === "permission") {
         return resolve(msg("This device does not have permission to access {host}", { host }));
       }
       return failure?.reason === "authentication"
-        ? resolve(msg("AgentVela on {host} did not accept this device", { host }))
-        : resolve(msg("AgentVela on {host} did not answer", { host }));
+        ? resolve(msg("AgentHarbor on {host} did not accept this device", { host }))
+        : resolve(msg("AgentHarbor on {host} did not answer", { host }));
   }
 }
 
@@ -184,19 +184,19 @@ function steps(
   resolve: MFunctionType,
 ): string[] {
   const checkHost = resolve(
-    msg("On {host}, check Settings > Sharing & access or run `agentvela relay status`.", {
+    msg("On {host}, check Settings > Sharing & access or run `agentharbor relay status`.", {
       host,
     }),
   );
   switch (located.cause) {
     case "offline":
       return [
-        resolve(msg("Connect this device to the internet. AgentVela reconnects on its own.")),
+        resolve(msg("Connect this device to the internet. AgentHarbor reconnects on its own.")),
       ];
     case "session_pending":
       return [
-        resolve(msg("Wait a moment. AgentVela retries on its own.")),
-        resolve(msg("If it keeps waiting, reload or restart AgentVela on this device.")),
+        resolve(msg("Wait a moment. AgentHarbor retries on its own.")),
+        resolve(msg("If it keeps waiting, reload or restart AgentHarbor on this device.")),
       ];
     case "approval_pending": {
       const code =
@@ -216,7 +216,7 @@ function steps(
               ),
             ),
         resolve(
-          msg("Or run `agentvela auth connect-device approve {code}` on {host}.", {
+          msg("Or run `agentharbor auth connect-device approve {code}` on {host}.", {
             code: code ?? "<code>",
             host,
           }),
@@ -224,7 +224,7 @@ function steps(
       ];
     }
     case "outdated":
-      return [resolve(msg("Update AgentVela on {host}.", { host }))];
+      return [resolve(msg("Update AgentHarbor on {host}.", { host }))];
     case "clock_skew":
       return [
         resolve(
@@ -238,7 +238,7 @@ function steps(
         relayPath
           ? resolve(
               msg(
-                "This device's session on {host} expired. Retry, or sign out of AgentVela Connect and sign in again.",
+                "This device's session on {host} expired. Retry, or sign out of AgentHarbor Connect and sign in again.",
                 { host },
               ),
             )
@@ -269,7 +269,7 @@ function steps(
       return [
         relayPath
           ? resolve(
-              msg("Retry. If it keeps failing, sign out of AgentVela Connect and sign in again."),
+              msg("Retry. If it keeps failing, sign out of AgentHarbor Connect and sign in again."),
             )
           : resolve(
               msg(
@@ -282,7 +282,7 @@ function steps(
       return [
         relayPath
           ? resolve(
-              msg("Retry. If it keeps failing, sign out of AgentVela Connect and sign in again."),
+              msg("Retry. If it keeps failing, sign out of AgentHarbor Connect and sign in again."),
             )
           : resolve(
               msg(
@@ -295,26 +295,26 @@ function steps(
       return [
         resolve(
           msg(
-            "Check that this device is signed in to the same AgentVela Connect account as the host.",
+            "Check that this device is signed in to the same AgentHarbor Connect account as the host.",
           ),
         ),
         resolve(
-          msg("On {host}, open Settings > Sharing & access and turn on AgentVela Connect.", {
+          msg("On {host}, open Settings > Sharing & access and turn on AgentHarbor Connect.", {
             host,
           }),
         ),
       ];
     case "tunnel_pending":
-      return [resolve(msg("Wait a minute. AgentVela retries on its own.")), checkHost];
+      return [resolve(msg("Wait a minute. AgentHarbor retries on its own.")), checkHost];
     case "relay_error":
       return [
-        resolve(msg("Wait a few minutes. AgentVela retries on its own.")),
+        resolve(msg("Wait a few minutes. AgentHarbor retries on its own.")),
         resolve(msg("If it keeps failing, copy the diagnostics and report it.")),
       ];
     case "tunnel_not_enabled":
       return [
         resolve(
-          msg("On {host}, open Settings > Sharing & access and turn on AgentVela Connect.", {
+          msg("On {host}, open Settings > Sharing & access and turn on AgentHarbor Connect.", {
             host,
           }),
         ),
@@ -322,18 +322,18 @@ function steps(
     case "released":
     case "tunnel_down":
       return [
-        resolve(msg("Make sure {host} is awake and AgentVela is running on it.", { host })),
+        resolve(msg("Make sure {host} is awake and AgentHarbor is running on it.", { host })),
         checkHost,
         resolve(
           msg(
-            "A VPN, proxy, or firewall on {host} can block its outbound connection to the AgentVela Connect server.",
+            "A VPN, proxy, or firewall on {host} can block its outbound connection to the AgentHarbor Connect server.",
             { host },
           ),
         ),
       ];
     case "origin_unreachable":
     case "invalid_response":
-      return [resolve(msg("Open or restart AgentVela on {host}.", { host })), checkHost];
+      return [resolve(msg("Open or restart AgentHarbor on {host}.", { host })), checkHost];
     // The relay saw these on its way to the host, so the fix is on the host.
     case "dns":
     case "tls":
@@ -347,18 +347,18 @@ function steps(
   switch (located.hop) {
     case "device":
       return [
-        resolve(msg("Restart AgentVela on this device.")),
+        resolve(msg("Restart AgentHarbor on this device.")),
         resolve(
           msg("If it keeps failing, remove {host} from this device and add it again.", { host }),
         ),
       ];
     case "relay":
       return failure?.reason === "authentication"
-        ? [resolve(msg("Sign out of AgentVela Connect and sign in again."))]
+        ? [resolve(msg("Sign out of AgentHarbor Connect and sign in again."))]
         : [
             resolve(
               msg(
-                "Check that your AgentVela Connect server is running and its URL opens on this device.",
+                "Check that your AgentHarbor Connect server is running and its URL opens on this device.",
               ),
             ),
             resolve(msg("Check this device's internet connection.")),
@@ -379,7 +379,7 @@ function steps(
           relayPath
             ? resolve(
                 msg(
-                  "This device's sign-in to {host} does not grant the required access. Retry, or sign out of AgentVela Connect and sign in again.",
+                  "This device's sign-in to {host} does not grant the required access. Retry, or sign out of AgentHarbor Connect and sign in again.",
                   { host },
                 ),
               )
@@ -396,7 +396,7 @@ function steps(
             relayPath
               ? resolve(
                   msg(
-                    "AgentVela on {host} did not accept this device's sign-in. Retry, or sign out of AgentVela Connect and sign in again.",
+                    "AgentHarbor on {host} did not accept this device's sign-in. Retry, or sign out of AgentHarbor Connect and sign in again.",
                     { host },
                   ),
                 )
@@ -408,7 +408,7 @@ function steps(
                 ),
           ]
         : [
-            resolve(msg("Make sure AgentVela is running on {host}.", { host })),
+            resolve(msg("Make sure AgentHarbor is running on {host}.", { host })),
             resolve(msg("Retry. If it keeps failing, copy the diagnostics.")),
           ];
   }
@@ -433,7 +433,7 @@ function helpSection(
     case "tunnel_not_enabled":
       return "sign-in-account-or-link-problems";
     case "relay_error":
-      return "common-agentvela-connect-errors";
+      return "common-agentharbor-connect-errors";
     case "released":
     case "tunnel_down":
     case "tunnel_pending":
@@ -445,7 +445,7 @@ function helpSection(
       return "the-hosts-tunnel-is-offline";
     case "origin_unreachable":
     case "invalid_response":
-      return "the-tunnel-works-but-agentvela-does-not-answer";
+      return "the-tunnel-works-but-agentharbor-does-not-answer";
     case null:
       break;
   }
@@ -463,7 +463,7 @@ function helpSection(
     case "server":
       return failure?.reason === "authentication" || failure?.reason === "permission"
         ? "sign-in-account-or-link-problems"
-        : "the-tunnel-works-but-agentvela-does-not-answer";
+        : "the-tunnel-works-but-agentharbor-does-not-answer";
   }
 }
 
@@ -481,7 +481,7 @@ function hopLabel(hop: ConnectionHop, host: string, resolve: MFunctionType): str
     case "tunnel":
       return resolve(msg("{host} tunnel", { host }));
     case "server":
-      return resolve(msg("AgentVela on {host}", { host }));
+      return resolve(msg("AgentHarbor on {host}", { host }));
   }
 }
 
@@ -562,7 +562,7 @@ const HOP_MARK = { ok: "ok", failed: "FAILED", unchecked: "not checked" } as con
 /** One plain-text block for bug reports. */
 export function connectionDiagnosisText(hostLabel: string, diagnosis: ConnectionDiagnosis): string {
   return [
-    `AgentVela connection to ${hostLabel}: ${diagnosis.headline}`,
+    `AgentHarbor connection to ${hostLabel}: ${diagnosis.headline}`,
     "",
     ...diagnosis.hops.map((hop) => `${hop.label}: ${HOP_MARK[hop.result]}`),
     "",

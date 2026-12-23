@@ -17,7 +17,7 @@ describe("relayProtectedErrorMessage", () => {
     });
 
     expect(relayProtectedErrorMessage(error)).toBe(
-      `The AgentVela Connect server rejected the DPoP proof. ${DPOP_UNKNOWN_HINT}`,
+      `The AgentHarbor Connect server rejected the DPoP proof. ${DPOP_UNKNOWN_HINT}`,
     );
   });
 
@@ -41,7 +41,7 @@ describe("relayProtectedErrorMessage", () => {
     });
 
     expect(relayProtectedErrorMessage(error)).toBe(
-      `The AgentVela Connect server rejected the DPoP proof. ${DPOP_RETRY_HINT}`,
+      `The AgentHarbor Connect server rejected the DPoP proof. ${DPOP_RETRY_HINT}`,
     );
   });
 });

@@ -81,13 +81,7 @@ import {
 } from "@t3tools/client-runtime/workflows";
 import type { WorkflowPaneTab } from "./workflowPane.logic";
 import { WorkflowReferenceChip } from "./WorkflowReferences";
-import { useWorkflowThreadOpen } from "./useWorkflowThreadOpen";
-
-/** An agent's thread, as a step names it: the linked environment it is in, or null for this one. */
-export interface WorkflowThreadTarget {
-  readonly threadId: string;
-  readonly environmentId: string | null;
-}
+import { useWorkflowThreadOpen, type WorkflowThreadTarget } from "./useWorkflowThreadOpen";
 
 // An agent that wrote a page gets a few lines of it; the rest is a click away.
 const SAID_SHOWN = 320;
@@ -537,7 +531,12 @@ export function WorkflowRunFeed({
             ) : null}
           </p>
           {run.workflow === "team-review" && steps ? (
-            <TeamStages run={run} steps={steps} onOpenThread={onOpenThread} />
+            <TeamStages
+              environmentId={environmentId}
+              run={run}
+              steps={steps}
+              onOpenThread={onOpenThread}
+            />
           ) : null}
           {references.length === 0 ? null : (
             <ul aria-label={gt("What the run touched")} className="flex flex-wrap gap-1.5 pt-1.5">

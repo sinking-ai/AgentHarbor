@@ -279,7 +279,7 @@ export const provisionDesktopSshEnvironment = Effect.fn(
         reason: "configuration",
         detail: m(
           msg(
-            "{label} runs AgentVela {serverVersion}, but this desktop is {appVersion}, and that server could not accept its pairing. Restart the AgentVela server on {label} so it runs {appVersion}, then retry.",
+            "{label} runs AgentHarbor {serverVersion}, but this desktop is {appVersion}, and that server could not accept its pairing. Restart the AgentHarbor server on {label} so it runs {appVersion}, then retry.",
             {
               label: descriptor.label,
               serverVersion: descriptor.serverVersion,

@@ -36,7 +36,7 @@ it("keeps every instance when two configured paths resolve to the same directory
 });
 
 async function fixture() {
-  const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "agentvela-usage-"));
+  const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "agentharbor-usage-"));
   return { root, [Symbol.asyncDispose]: () => NodeFSP.rm(root, { recursive: true, force: true }) };
 }
 

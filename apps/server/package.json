@@ -1,6 +1,6 @@
 {
   "name": "t3",
-  "version": "0.1.39",
+  "version": "0.1.40",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -8,7 +8,7 @@
     "directory": "apps/server"
   },
   "bin": {
-    "agentvela": "./dist/bin.mjs"
+    "agentharbor": "./dist/bin.mjs"
   },
   "files": [
     "dist"

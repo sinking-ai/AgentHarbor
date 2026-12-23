@@ -563,7 +563,7 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: msg("Guest links"),
     to: "/settings/labs",
     scope: "environment-defaults",
-    searchTerms: [msg("beta share guest invite link teammate watch agentvela connect tunnel")],
+    searchTerms: [msg("beta share guest invite link teammate watch agentharbor connect tunnel")],
   },
   {
     id: "workflows-beta",
@@ -1001,7 +1001,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "cli-command",
-    title: msg("agentvela command"),
+    title: msg("agentharbor command"),
     to: "/settings/about",
     searchTerms: [msg("cli terminal shell path install command line")],
     desktopOnly: true,
@@ -1246,7 +1246,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "pull-request-links-open-in-app",
-    title: msg("Open pull requests in AgentVela"),
+    title: msg("Open pull requests in AgentHarbor"),
     to: "/settings/diffs",
     searchTerms: [
       `pr commit links ${SOURCE_CONTROL_HOST_LABELS} browser external click default pull request view panel`,
@@ -1444,15 +1444,15 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "relay-server",
-    title: msg("AgentVela Connect server"),
+    title: msg("AgentHarbor Connect server"),
     to: "/settings/relay",
     targetId: "relay-server",
-    searchTerms: [msg("agentvela connect self hosted relay url server endpoint address")],
+    searchTerms: [msg("agentharbor connect self hosted relay url server endpoint address")],
     cloudOnly: true,
   },
   {
     id: "relay-account",
-    title: msg("AgentVela Connect account"),
+    title: msg("AgentHarbor Connect account"),
     to: "/settings/relay",
     targetId: "relay-account",
     searchTerms: [msg("sign in register account username password invite")],
@@ -1463,12 +1463,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: msg("Headless host enrollment"),
     to: "/settings/relay",
     targetId: "relay-enrollment",
-    searchTerms: [msg("enrollment token cli agentvela relay link headless linux")],
+    searchTerms: [msg("enrollment token cli agentharbor relay link headless linux")],
     cloudOnly: true,
   },
   {
     id: "relay-admin",
-    title: msg("AgentVela Connect administration"),
+    title: msg("AgentHarbor Connect administration"),
     to: "/settings/relay",
     targetId: "relay-admin",
     searchTerms: [msg("admin users invites active tunnels kick telemetry")],
@@ -1480,7 +1480,7 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: AGENTVELA_CONNECT_NAME,
     to: "/settings/access",
     targetId: "connections-environment",
-    searchTerms: [msg("agentvela connect self hosted relay tunnel other devices remote link")],
+    searchTerms: [msg("agentharbor connect self hosted relay tunnel other devices remote link")],
     desktopOnly: true,
     cloudOnly: true,
   },
@@ -1499,7 +1499,7 @@ export const SETTINGS_SEARCH_ITEMS = [
     targetId: "connections-environment",
     searchTerms: [
       msg(
-        "agentvela connect relay devices approve deny trust revoke pairing code security account",
+        "agentharbor connect relay devices approve deny trust revoke pairing code security account",
       ),
     ],
     cloudOnly: true,
@@ -1537,7 +1537,7 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: msg("Environments"),
     to: "/settings/connections",
     searchTerms: [
-      msg("add pair backend host code ssh config agent tunnel saved agentvela connect"),
+      msg("add pair backend host code ssh config agent tunnel saved agentharbor connect"),
     ],
   },
   {

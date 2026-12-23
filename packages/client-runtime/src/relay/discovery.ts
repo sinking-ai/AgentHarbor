@@ -78,7 +78,7 @@ function validateStatus(
       new ConnectionBlockedError({
         reason: "configuration",
         ...translatableDetail(
-          msg("The AgentVela Connect server returned status for a different environment."),
+          msg("The AgentHarbor Connect server returned status for a different environment."),
         ),
       }),
     );
@@ -92,7 +92,9 @@ function validateStatus(
       new ConnectionBlockedError({
         reason: "configuration",
         ...translatableDetail(
-          msg("The AgentVela Connect server returned status for a different environment endpoint."),
+          msg(
+            "The AgentHarbor Connect server returned status for a different environment endpoint.",
+          ),
         ),
       }),
     );
@@ -105,7 +107,7 @@ function validateStatus(
       new ConnectionBlockedError({
         reason: "configuration",
         ...translatableDetail(
-          msg("The AgentVela Connect server returned a descriptor for a different environment."),
+          msg("The AgentHarbor Connect server returned a descriptor for a different environment."),
         ),
       }),
     );

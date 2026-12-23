@@ -1083,7 +1083,7 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
                 size={124}
                 level="M"
                 marginSize={2}
-                title={gt("AgentVela app for iPhone and Android")}
+                title={gt("AgentHarbor app for iPhone and Android")}
               />
             </div>
           </div>
@@ -1131,7 +1131,7 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
   if (isSignedIn && link === null && linkState.isPending) {
     return (
       <p className="text-sm text-muted-foreground">
-        <T>Checking AgentVela Connect…</T>
+        <T>Checking AgentHarbor Connect…</T>
       </p>
     );
   }
@@ -1139,9 +1139,9 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
     return (
       <>
         <p className="text-sm text-foreground">
-          <T>Could not check AgentVela Connect.</T>
+          <T>Could not check AgentHarbor Connect.</T>
         </p>
-        {settingsLink(gt("Check AgentVela Connect"))}
+        {settingsLink(gt("Check AgentHarbor Connect"))}
       </>
     );
   }
@@ -1156,7 +1156,9 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
   if (isSignedIn && shared && reachability === undefined) {
     return (
       <p className="text-sm text-foreground">
-        <T>AgentVela Connect is on for this computer. Sign in to the app with the same account.</T>
+        <T>
+          AgentHarbor Connect is on for this computer. Sign in to the app with the same account.
+        </T>
       </p>
     );
   }
@@ -1165,20 +1167,20 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
       <>
         <p className="text-sm text-foreground">
           {shared
-            ? gt("AgentVela Connect is on, but the app cannot reach this computer.")
+            ? gt("AgentHarbor Connect is on, but the app cannot reach this computer.")
             : gt("Signed in. Share this computer so the app can reach it.")}
         </p>
-        {settingsLink(shared ? gt("Check AgentVela Connect") : gt("Set up AgentVela Connect"))}
+        {settingsLink(shared ? gt("Check AgentHarbor Connect") : gt("Set up AgentHarbor Connect"))}
       </>
     );
   }
   return (
     <>
       <p className="text-sm text-foreground">
-        <T>Sign in to AgentVela Connect here, then in the app with the same account.</T>
+        <T>Sign in to AgentHarbor Connect here, then in the app with the same account.</T>
       </p>
       <Button variant="outline" size="xs" onClick={() => openRelayAuthDialog()}>
-        <T>Sign in to AgentVela Connect</T>
+        <T>Sign in to AgentHarbor Connect</T>
       </Button>
     </>
   );
@@ -2068,11 +2070,11 @@ function CliPathSetup() {
         {setup.added ? (
           <T>
             Added to <Var>{setup.file}</Var>. Open a new terminal to use{" "}
-            <code className="font-mono">agentvela</code>.
+            <code className="font-mono">agentharbor</code>.
           </T>
         ) : (
           <T>
-            Use <code className="font-mono">agentvela</code> from any terminal. Adds one line to{" "}
+            Use <code className="font-mono">agentharbor</code> from any terminal. Adds one line to{" "}
             <Var>{setup.file}</Var>.
           </T>
         )}

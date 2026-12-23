@@ -109,20 +109,22 @@ const resolveRelayUrlInput = Effect.fn("cli.relay.resolveUrl")(function* (
   }
   if (!candidate && process.stdin.isTTY && process.stdout.isTTY) {
     candidate = yield* Prompt.run(
-      Prompt.String({ message: "AgentVela Connect server URL (e.g. https://relay.example.com):" }),
+      Prompt.String({
+        message: "AgentHarbor Connect server URL (e.g. https://relay.example.com):",
+      }),
     ).pipe(Effect.catchTags({ QuitError: () => Effect.succeed("") }));
   }
   if (!candidate) {
     return yield* userError(
       "relay-url",
-      "AgentVela Connect server URL is required. Pass --url <relayUrl> or set T3CODE_RELAY_URL.",
+      "AgentHarbor Connect server URL is required. Pass --url <relayUrl> or set T3CODE_RELAY_URL.",
     );
   }
   const parsed = parseRelayUrl(candidate);
   if (parsed === null) {
     return yield* userError(
       "relay-url",
-      "Invalid AgentVela Connect server URL. Use https:// for public hosts, or http:// only for loopback, LAN (RFC1918), or Tailscale.",
+      "Invalid AgentHarbor Connect server URL. Use https:// for public hosts, or http:// only for loopback, LAN (RFC1918), or Tailscale.",
     );
   }
   if (parsed.insecure) {
@@ -180,7 +182,7 @@ const loginWithDeviceFlow = Effect.fn("cli.relay.deviceLogin")(function* (relayU
   const verifyUrl = `${started.normalizedUrl}${started.verificationPath}`;
   yield* Console.log(
     [
-      "Authorize this CLI in your AgentVela Connect web UI:",
+      "Authorize this CLI in your AgentHarbor Connect web UI:",
       `  ${verifyUrl}`,
       `User code: ${started.userCode}`,
       "Waiting for approval...",
@@ -198,7 +200,7 @@ const loginWithDeviceFlow = Effect.fn("cli.relay.deviceLogin")(function* (relayU
     if (poll.status === "expired" || (yield* Clock.currentTimeMillis) >= deadline) {
       return yield* userError(
         "device-auth",
-        "Device authorization code expired. Retry `agentvela relay login`.",
+        "Device authorization code expired. Retry `agentharbor relay login`.",
       );
     }
   }
@@ -224,12 +226,12 @@ export const runRelayLogin = Effect.fn("cli.relay.login")(function* (flags: {
       : yield* Effect.gen(function* () {
           const usernameRaw =
             Option.getOrUndefined(flags.username) ??
-            (yield* Prompt.run(Prompt.String({ message: "AgentVela Connect username:" })).pipe(
+            (yield* Prompt.run(Prompt.String({ message: "AgentHarbor Connect username:" })).pipe(
               Effect.catchTags({ QuitError: () => Effect.succeed("") }),
             ));
           const passwordRaw =
             Option.getOrUndefined(flags.password) ??
-            (yield* Prompt.run(Prompt.Password({ message: "AgentVela Connect password:" })).pipe(
+            (yield* Prompt.run(Prompt.Password({ message: "AgentHarbor Connect password:" })).pipe(
               Effect.map((secret) => Redacted.value(secret)),
               Effect.catchTags({ QuitError: () => Effect.succeed("") }),
             ));
@@ -260,7 +262,7 @@ export const runRelayLogout = Effect.fn("cli.relay.logout")(function* () {
     yield* RelayState.clearRelayCliSession();
     yield* Console.log(`Signed out from ${existing.value.relayUrl}.`);
   } else {
-    yield* Console.log("Not signed in to AgentVela Connect.");
+    yield* Console.log("Not signed in to AgentHarbor Connect.");
   }
 });
 
@@ -335,7 +337,7 @@ export const runRelayUnlink = Effect.fn("cli.relay.unlink")(function* (flags: {
     viaServer: (client) => client.relay.unlink({ headers: {} }),
     locally: RelayState.clearRelayLinkConfig().pipe(Effect.as({ ok: true as const })),
   });
-  yield* Console.log("Removed the AgentVela Connect link locally.");
+  yield* Console.log("Removed the AgentHarbor Connect link locally.");
 
   if (!flags.keepRemote && Option.isSome(existingLink)) {
     const session = yield* RelayState.readRelayCliSession();
@@ -347,12 +349,12 @@ export const runRelayUnlink = Effect.fn("cli.relay.unlink")(function* (flags: {
         Effect.as(true),
         Effect.catch((err) =>
           Console.warn(
-            `Warning: could not revoke the link on the AgentVela Connect server (${err.message}).`,
+            `Warning: could not revoke the link on the AgentHarbor Connect server (${err.message}).`,
           ).pipe(Effect.as(false)),
         ),
       );
       if (revoked) {
-        yield* Console.log("Revoked the environment record on the AgentVela Connect server.");
+        yield* Console.log("Revoked the environment record on the AgentHarbor Connect server.");
       }
     }
   }
@@ -410,7 +412,7 @@ export function formatRelayStatusReport(report: {
 }): string {
   const { status, cliSession, serverRunning } = report;
   return [
-    "AgentVela Connect",
+    "AgentHarbor Connect",
     `  Linked: ${status.linked ? "yes" : "no"}`,
     `  Server URL: ${status.relayUrl ?? "none"}`,
     `  CLI sign-in: ${cliSession ? `${cliSession.username} (${cliSession.role}) @ ${cliSession.relayUrl}` : "not signed in"}`,

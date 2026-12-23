@@ -5,6 +5,7 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
 import type { ServerInstallation } from "@t3tools/contracts";
+import { CLI_COMMAND } from "@t3tools/shared/cliCommand";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveCommandPath } from "@t3tools/shared/shell";
 
@@ -41,7 +42,7 @@ export function detectCliRunner(entryPath: string): CliRunner | null {
 const InstallManifest = Schema.Struct({
   name: Schema.String,
   version: Schema.String,
-  bin: Schema.optionalKey(Schema.Struct({ agentvela: Schema.String })),
+  bin: Schema.optionalKey(Schema.Struct({ [CLI_COMMAND]: Schema.String })),
 });
 const decodeInstallManifest = Schema.decodeUnknownEffect(Schema.fromJsonString(InstallManifest));
 
@@ -121,8 +122,8 @@ export const resolveServerInstallation = Effect.gen(function* () {
     .readFileString(path.join(packageRoot, "package.json"))
     .pipe(Effect.flatMap(decodeInstallManifest));
   if (manifest.name !== "t3" || !manifest.bin) return null;
-  const bin = yield* fs.realPath(path.join(packageRoot, manifest.bin.agentvela));
-  const globalBin = yield* fs.realPath(path.join(prefix, "bin/agentvela"));
+  const bin = yield* fs.realPath(path.join(packageRoot, manifest.bin[CLI_COMMAND]));
+  const globalBin = yield* fs.realPath(path.join(prefix, `bin/${CLI_COMMAND}`));
   if (globalBin !== bin || bin !== entry) return null;
   return { kind: "npm-global", prefix } satisfies ServerInstallation;
 }).pipe(Effect.orElseSucceed(() => null));
@@ -132,7 +133,7 @@ function formatCliCommand(input: {
   readonly entryPath: string;
 }): string {
   const runner = detectCliRunner(input.entryPath);
-  return runner === null ? `agentvela ${input.subcommand}` : `${runner} t3 ${input.subcommand}`;
+  return runner === null ? `agentharbor ${input.subcommand}` : `${runner} t3 ${input.subcommand}`;
 }
 
 export const resolveCliCommand = (subcommand: string) =>
@@ -176,8 +177,9 @@ export const resolveHostCliCommand = Effect.fn("invocation.resolveHostCliCommand
     // An empty subcommand names the root `t3` command.
     [prefix.trimEnd(), ...args.map((arg) => hostShellWord(platform, arg))].join(" ");
   const command = yield* resolveCliCommand(subcommand);
-  if (command !== `agentvela ${subcommand}`) return { command: withArgs(command), launcher: false };
-  const onPath = yield* resolveCommandPath("agentvela");
+  if (command !== `agentharbor ${subcommand}`)
+    return { command: withArgs(command), launcher: false };
+  const onPath = yield* resolveCommandPath(CLI_COMMAND);
   if (onPath !== null) {
     const shim = (yield* HostProcess.Environment).T3CODE_CLI_PATH?.trim();
     const fs = yield* FileSystem.FileSystem;

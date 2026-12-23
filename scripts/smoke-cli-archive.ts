@@ -122,7 +122,7 @@ const smokeCliArchive = Effect.fn("smokeCliArchive")(function* (input: {
       (yield* fs.realPath(loaded)) !== (yield* fs.realPath(bundledLibatomic))
     ) {
       return yield* new CliArchiveSmokeError({
-        step: "checking that agentvela loads the bundled libatomic",
+        step: "checking that agentharbor loads the bundled libatomic",
         detail: ldd,
       });
     }

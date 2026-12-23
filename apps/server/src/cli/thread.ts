@@ -64,7 +64,7 @@ export class ThreadServerNotRunningError extends Schema.TaggedError<ThreadServer
 ) {
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
-    return `No running AgentVela server uses ${this.baseDir}. Start AgentVela, then retry.`;
+    return `No running AgentHarbor server uses ${this.baseDir}. Start AgentHarbor, then retry.`;
   }
 }
 
@@ -75,7 +75,7 @@ export class ThreadServerUnreachableError extends Schema.TaggedError<ThreadServe
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
     const reason = this.cause instanceof Error ? ` ${this.cause.message}` : "";
-    return `Could not reach the AgentVela server at ${this.origin}.${reason}`;
+    return `Could not reach the AgentHarbor server at ${this.origin}.${reason}`;
   }
 }
 
@@ -96,7 +96,7 @@ class ThreadToolMissingError extends Schema.TaggedError<ThreadToolMissingError>(
 ) {
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
-    return `This AgentVela server has no ${this.tool} tool. Update AgentVela, then retry.`;
+    return `This AgentHarbor server has no ${this.tool} tool. Update AgentHarbor, then retry.`;
   }
 }
 
@@ -115,7 +115,7 @@ export class ThreadProjectNotFoundError extends Schema.TaggedError<ThreadProject
 ) {
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
-    return `No AgentVela project matches '${this.identifier}'. Pass a project id or a path inside a project.`;
+    return `No AgentHarbor project matches '${this.identifier}'. Pass a project id or a path inside a project.`;
   }
 }
 
@@ -128,7 +128,7 @@ export class ThreadNeedsInputError extends Schema.TaggedError<ThreadNeedsInputEr
   override readonly [Runtime.errorExitCode] = 2;
 
   override get message(): string {
-    return `Thread ${this.threadId} is waiting for an answer. Open it in AgentVela to respond.`;
+    return `Thread ${this.threadId} is waiting for an answer. Open it in AgentHarbor to respond.`;
   }
 }
 
@@ -214,7 +214,7 @@ const makeThreadTools = (session: McpToolSession, origin: string) => {
   const unexpected = (tool: string) =>
     new ThreadToolFailedError({
       tool,
-      detail: `The server sent an unexpected ${tool} result. Update the agentvela CLI to match the server.`,
+      detail: `The server sent an unexpected ${tool} result. Update the agentharbor CLI to match the server.`,
     });
   return {
     call: Effect.fn("cli.thread.callTool")(function* <S extends Schema.Decoder<unknown>>(
@@ -272,7 +272,7 @@ export const withThreadTools = Effect.fn("cli.thread.withThreadTools")(function*
     const environmentAuth = yield* EnvironmentAuth.EnvironmentAuth;
     const issued = yield* Effect.acquireRelease(
       environmentAuth.issueMcpClientSession({
-        label: flags.clientLabel ?? "agentvela thread cli",
+        label: flags.clientLabel ?? "agentharbor thread cli",
         // The CLI runs as the machine's owner. New threads still start at
         // the project's default mode, never at this ceiling by default.
         access: "full-access",
@@ -1101,7 +1101,7 @@ const answerPendingQuestion = Effect.fn("cli.thread.answerPendingQuestion")(func
   if (requestId === undefined) return null;
   if (others.length > 0) {
     return yield* new ThreadUsageError({
-      detail: `Thread ${threadId} is waiting on ${requestIds.length} questions. Answer them in AgentVela.`,
+      detail: `Thread ${threadId} is waiting on ${requestIds.length} questions. Answer them in AgentHarbor.`,
     });
   }
   const { questions } = yield* tools.call(
@@ -1111,7 +1111,7 @@ const answerPendingQuestion = Effect.fn("cli.thread.answerPendingQuestion")(func
   );
   if (questions.length > 1) {
     return yield* new ThreadUsageError({
-      detail: `Thread ${threadId} is waiting on ${questions.length} questions. Answer them in AgentVela.`,
+      detail: `Thread ${threadId} is waiting on ${questions.length} questions. Answer them in AgentHarbor.`,
     });
   }
   yield* tools.call(

@@ -36,7 +36,7 @@ const makeEnvironment = (path: Path.Path, overrides: Record<string, unknown> = {
     platform: "linux",
     isPackaged: true,
     isDevelopment: false,
-    displayName: "AgentVela",
+    displayName: "AgentHarbor",
     linuxDesktopEntryName: "io.github.redwolf2019.AgentVela.desktop",
     linuxApplicationsDir: "/home/alice/.local/share/applications",
     desktopLauncherPath: Option.none(),
@@ -186,14 +186,14 @@ const emptyRecording = (): RecordedRegistration => ({
 describe("DesktopLinuxUrlHandler", () => {
   it("renders a scheme-handler desktop entry with freedesktop Exec quoting", () => {
     const entry = DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-      displayName: "AgentVela",
+      displayName: "AgentHarbor",
       execTarget: '/home/al ice/Apps/T3 "100%" $HOME\\x.AppImage',
       scheme: "agentvela",
       iconPath: "/home/al ice/icons/T3\\x.png",
     });
 
     assert.include(entry, "[Desktop Entry]");
-    assert.include(entry, "Name=AgentVela");
+    assert.include(entry, "Name=AgentHarbor");
     assert.include(
       entry,
       'Exec="/home/al ice/Apps/T3 \\\\"100%%\\\\" \\\\$HOME\\\\\\\\x.AppImage" %U',
@@ -227,7 +227,7 @@ describe("DesktopLinuxUrlHandler", () => {
     for (const dir of ["/home/alice/Applications", '/home/al ice/My "100%" $Apps\\x']) {
       const previous = dir + "/" + from;
       const previousEntry = DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-        displayName: "AgentVela",
+        displayName: "AgentHarbor",
         execTarget: previous,
         scheme: "agentvela",
       });
@@ -287,7 +287,7 @@ describe("DesktopLinuxUrlHandler", () => {
       assert.include(
         recorded.files[0]?.content,
         DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-          displayName: "AgentVela",
+          displayName: "AgentHarbor",
           execTarget: process.execPath,
           scheme: "agentvela",
           iconPath: "/home/alice/.local/share/icons/io.github.redwolf2019.AgentVela.desktop.png",
@@ -314,7 +314,7 @@ describe("DesktopLinuxUrlHandler", () => {
     return Effect.gen(function* () {
       yield* runRegister(recorded, {
         existingEntry: DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-          displayName: "AgentVela",
+          displayName: "AgentHarbor",
           execTarget: "/home/alice/Applications/AgentVela.AppImage",
           scheme: "agentvela",
           iconPath: "/home/alice/.local/share/icons/io.github.redwolf2019.AgentVela.desktop.png",
@@ -347,7 +347,7 @@ describe("DesktopLinuxUrlHandler", () => {
       yield* runRegister(recorded, {
         iconSource: "/tmp/.mount_T3/resources/icon.png",
         existingEntry: DesktopLinuxUrlHandler.renderUrlHandlerDesktopEntry({
-          displayName: "AgentVela",
+          displayName: "AgentHarbor",
           execTarget: "/home/alice/Applications/AgentVela.AppImage",
           scheme: "agentvela",
           iconPath,

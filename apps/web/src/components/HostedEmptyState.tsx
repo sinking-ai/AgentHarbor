@@ -45,7 +45,7 @@ export function HostedEmptyState() {
               ) : cloudEnabled ? (
                 <T>Your agents run on your computer.</T>
               ) : (
-                <T>Your agents run on your computer. Start AgentVela there first.</T>
+                <T>Your agents run on your computer. Start AgentHarbor there first.</T>
               )}
             </EmptyDescription>
           </EmptyHeader>
@@ -84,12 +84,12 @@ function T3ConnectSteps() {
           </p>
         ) : (
           <Button size="sm" onClick={() => openRelayAuthDialog()}>
-            <T>Sign in to AgentVela Connect</T>
+            <T>Sign in to AgentHarbor Connect</T>
           </Button>
         )}
       </SetupStep>
       <SetupStep number={2}>
-        <RunOnComputer command="agentvela relay link" />
+        <RunOnComputer command="agentharbor relay link" />
         {isSignedIn ? (
           <div className="mt-4 space-y-1.5">
             <CloudEnvironmentConnectRows
@@ -124,7 +124,7 @@ function PairingSteps() {
   return (
     <>
       <SetupStep number={1}>
-        <RunOnComputer command="agentvela pair" />
+        <RunOnComputer command="agentharbor pair" />
       </SetupStep>
       <SetupStep number={2}>
         <Button render={<Link to="/settings/connections" />} size="sm">

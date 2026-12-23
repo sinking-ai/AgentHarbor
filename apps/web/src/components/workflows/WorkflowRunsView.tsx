@@ -13,13 +13,8 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "..
 import { ScrollArea } from "../ui/scroll-area";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
-import {
-  RelativeLabel,
-  WorkflowChip,
-  WorkflowRunFeed,
-  WorkflowStateWord,
-  type WorkflowThreadTarget,
-} from "./WorkflowRunFeed";
+import { RelativeLabel, WorkflowChip, WorkflowRunFeed, WorkflowStateWord } from "./WorkflowRunFeed";
+import type { WorkflowThreadTarget } from "./useWorkflowThreadOpen";
 import type { WorkflowPaneTab } from "./workflowPane.logic";
 import { WorkflowReferenceChip } from "./WorkflowReferences";
 import {

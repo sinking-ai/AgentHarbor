@@ -174,7 +174,7 @@ it.layer(NodeServices.layer)("t3 update under a managed policy", (it) => {
   it.effect("refuses to update when updates are off", () =>
     Effect.gen(function* () {
       const error = yield* runWithPolicy({ mode: "off" });
-      assert.equal(error.message, "Example Corp manages AgentVela updates.");
+      assert.equal(error.message, "Example Corp manages AgentHarbor updates.");
     }),
   );
 
@@ -184,7 +184,7 @@ it.layer(NodeServices.layer)("t3 update under a managed policy", (it) => {
         { mode: "auto" },
         { requestedVersion: "1.2.0-nightly.20261028.1" },
       );
-      assert.include(error.message, "Only stable X.Y.Z agentvela releases are supported");
+      assert.include(error.message, "Only stable X.Y.Z agentharbor releases are supported");
     }),
   );
 
@@ -413,7 +413,7 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
     { name: "Windows launcher records", recorded: "C:\\agentvela.cmd\r\n" },
     // An interrupted append cut this record short.
     { name: "an unterminated launcher record", recorded: "/opt/agent" },
-    // Another process's append is cut short after agentvela update reads the records.
+    // Another process's append is cut short after agentharbor update reads the records.
     { name: "a record cut short after the read", recorded: "/opt/agentvela\n", cut: "/opt/agent" },
   ])("keeps the runtime a repointed launcher off PATH points at with $name", ({ recorded, cut }) =>
     Effect.gen(function* () {
@@ -431,7 +431,7 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
       if (recorded !== undefined) {
         yield* fs.writeFileString(path.join(root, "runtime/launchers"), recorded);
       }
-      // A launcher in the AgentVela home itself, which neither PATH nor the default bin dir reaches.
+      // A launcher in the AgentHarbor home itself, which neither PATH nor the default bin dir reaches.
       const launcher = path.join(root, "agentvela");
       yield* fs.symlink(path.join(root, "runtime/versions/1.0.0/agentvela"), launcher);
 
@@ -714,7 +714,7 @@ it.layer(NodeServices.layer)("t3 update with a background service", (it) => {
 
       assert.include(
         output,
-        `Background service still running the version before ${version}. Run \`agentvela service restart\` when you are ready to switch it to ${version}.`,
+        `Background service still running the version before ${version}. Run \`agentharbor service restart\` when you are ready to switch it to ${version}.`,
       );
     }).pipe(
       Effect.provideService(HostProcess.Platform, "linux"),
@@ -736,7 +736,7 @@ it.layer(NodeServices.layer)("t3 update with a service whose home it cannot read
       yield* fs.writeFileString(runtime.entryPath, "");
       yield* fs.writeFileString(runtime.sentinelPath, `${targetVersion}\n`);
       const unitPath = path.join(baseDir, "agentvela.service");
-      // A unit that names no home AgentVela can read, such as a quoted Environment= line.
+      // A unit that names no home AgentHarbor can read, such as a quoted Environment= line.
       const service = Layer.mock(BootService.BootService, {
         status: Effect.succeed<BootService.BootServiceStatus>({
           supported: true,
@@ -788,10 +788,10 @@ it.layer(NodeServices.layer)("t3 update with a service whose home it cannot read
         ),
       );
 
-      assert.notInclude(output, "another AgentVela home");
+      assert.notInclude(output, "another AgentHarbor home");
       assert.include(
         output,
-        `A background service definition was found, but its AgentVela home could not be determined, so it was left unchanged. Check ${unitPath}.`,
+        `A background service definition was found, but its AgentHarbor home could not be determined, so it was left unchanged. Check ${unitPath}.`,
       );
     }).pipe(
       Effect.provideService(HostProcess.Platform, "linux"),
@@ -812,7 +812,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
     stderrInvalidUtf8: false,
   });
   const blockedReason =
-    "This database has migrations that agentvela@0.1.8 does not know: 79_example.";
+    "This database has migrations that agentharbor@0.1.8 does not know: 79_example.";
 
   it.effect.each([
     {
@@ -839,7 +839,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
       launcherProtocol: 3,
       preflight: preflightOutput("", 1),
       failure:
-        "agentvela@0.1.8 could not confirm it supports this database (its check exited with code 1), so agentvela did not switch to it.",
+        "agentharbor@0.1.8 could not confirm it supports this database (its check exited with code 1), so agentharbor did not switch to it.",
     },
     {
       // Newer builds keep accepting the current launcher protocol, which may drop 3.
@@ -883,7 +883,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
           }
           // A target's --version always answers, whatever its database support.
           return input.args?.includes("--version") === true
-            ? Effect.succeed(preflightOutput(`agentvela v${targetVersion}\n`))
+            ? Effect.succeed(preflightOutput(`agentharbor v${targetVersion}\n`))
             : unrelatedLsof.run(input);
         },
       });

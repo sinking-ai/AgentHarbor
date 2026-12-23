@@ -33,6 +33,6 @@ export function hostFreezeNotice(
               cpuCount,
             }),
           )
-        : resolve(msg("AgentVela on {host} was too busy to answer.", { host: hostLabel })),
+        : resolve(msg("AgentHarbor on {host} was too busy to answer.", { host: hostLabel })),
   };
 }

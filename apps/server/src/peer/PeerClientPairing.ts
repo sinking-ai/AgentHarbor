@@ -164,7 +164,7 @@ const make = Effect.gen(function* () {
           sessions.find((session) => session.sessionId === sessionId)?.client,
         ),
       ),
-      Effect.orElseSucceed(() => "AgentVela client"),
+      Effect.orElseSucceed(() => "AgentHarbor client"),
     );
 
   /** Asks the linked environment for a pairing; `payload` says for whom. */

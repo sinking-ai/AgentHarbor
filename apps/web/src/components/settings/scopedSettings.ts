@@ -761,7 +761,7 @@ async function persistScopedSettingsPlan(
         {
           ...environment,
           message: m(
-            msg("This environment does not support this setting. Update AgentVela on it."),
+            msg("This environment does not support this setting. Update AgentHarbor on it."),
           ),
         },
       ];

@@ -147,7 +147,7 @@ export const buildInitialFxProviderSnapshot = (
       auth: { status: "unknown" },
       message: settings.enabled
         ? "Checking fx CLI availability..."
-        : "fx is disabled in AgentVela settings.",
+        : "fx is disabled in AgentHarbor settings.",
     }),
   );
 
@@ -322,7 +322,7 @@ export const checkFxProviderStatus = Effect.fn("checkFxProviderStatus")(function
       version: null,
       status: "warning",
       auth: { status: "unknown" },
-      message: "fx is disabled in AgentVela settings.",
+      message: "fx is disabled in AgentHarbor settings.",
     });
   }
 

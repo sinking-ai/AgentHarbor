@@ -35,7 +35,7 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const bin = yield* fs.makeTempDirectoryScoped();
-    yield* fs.writeFileString(path.join(bin, "agentvela"), "#!/bin/sh\n", { mode: 0o755 });
+    yield* fs.writeFileString(path.join(bin, "agentharbor"), "#!/bin/sh\n", { mode: 0o755 });
     return bin;
   });
 
@@ -54,11 +54,11 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
           entry: "/home/theo/.local/lib/node_modules/t3/dist/bin.mjs",
           path: yield* pathWithT3,
         }),
-      ).toBe('sudo env "PATH=$PATH" agentvela browser setup');
+      ).toBe('sudo env "PATH=$PATH" agentharbor browser setup');
     }),
   );
 
-  it.effect("keeps the arguments, so root runs setup on the same AgentVela home", () =>
+  it.effect("keeps the arguments, so root runs setup on the same AgentHarbor home", () =>
     Effect.gen(function* () {
       const args = ["--base-dir", "/srv/agentvela home"];
       expect(
@@ -68,7 +68,7 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
           path: yield* pathWithT3,
           args,
         }),
-      ).toBe(`sudo env "PATH=$PATH" agentvela browser setup --base-dir '/srv/agentvela home'`);
+      ).toBe(`sudo env "PATH=$PATH" agentharbor browser setup --base-dir '/srv/agentvela home'`);
       expect(
         yield* rootCommand({
           node: "/opt/agentvela/agentvela",
@@ -80,12 +80,12 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
     }),
   );
 
-  it.effect("names this install's launcher when agentvela is not on PATH", () =>
+  it.effect("names this install's launcher when agentharbor is not on PATH", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fs.makeTempDirectoryScoped();
-      const shim = path.join(home, ".local bin", "agentvela");
+      const shim = path.join(home, ".local bin", "agentharbor");
       yield* fs.makeDirectory(path.dirname(shim), { recursive: true });
       yield* fs.writeFileString(shim, "#!/bin/sh\n", { mode: 0o755 });
       const desktop = {
@@ -101,11 +101,11 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
         `sudo '${shim}' browser setup`,
       );
 
-      // The link the app installs onto PATH leads to its own launcher, so plain `agentvela` is right.
+      // The link the app installs onto PATH leads to its own launcher, so plain `agentharbor` is right.
       const linked = yield* fs.makeTempDirectoryScoped();
-      yield* fs.symlink(shim, path.join(linked, "agentvela"));
+      yield* fs.symlink(shim, path.join(linked, "agentharbor"));
       expect(yield* rootCommand({ ...desktop, path: linked })).toBe(
-        'sudo env "PATH=$PATH" agentvela browser setup',
+        'sudo env "PATH=$PATH" agentharbor browser setup',
       );
 
       expect(
@@ -126,7 +126,7 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
         }),
       ).toBe("sudo /opt/agentvela/agentvela browser setup");
 
-      // A global npm launcher runs the downloaded executable; PATH's `agentvela` is that launcher.
+      // A global npm launcher runs the downloaded executable; PATH's `agentharbor` is that launcher.
       const prefix = path.join(home, "npm");
       const npmLauncher = path.join(prefix, "lib/node_modules/t3/bin/t3.mjs");
       yield* fs.makeDirectory(path.dirname(npmLauncher), { recursive: true });
@@ -136,7 +136,7 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
         path.join(prefix, "lib/node_modules/t3/package.json"),
         `{"name":"t3","version":"${packageJson.version}"}`,
       );
-      yield* fs.symlink(npmLauncher, path.join(prefix, "bin/agentvela"));
+      yield* fs.symlink(npmLauncher, path.join(prefix, "bin/agentharbor"));
       expect(
         yield* rootCommand({
           node: "/home/theo/.agentvela/runtime/versions/1.0.0/agentvela",
@@ -145,11 +145,11 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
           path: path.join(prefix, "bin"),
           env: { T3CODE_NPM_LAUNCHER_PATH: npmLauncher },
         }),
-      ).toBe('sudo env "PATH=$PATH" agentvela browser setup');
+      ).toBe('sudo env "PATH=$PATH" agentharbor browser setup');
 
       expect(
         yield* rootCommand({ ...desktop, env: { T3CODE_CLI_PATH: path.join(home, "gone") } }),
-      ).toBe('sudo env "PATH=$PATH" agentvela browser setup');
+      ).toBe('sudo env "PATH=$PATH" agentharbor browser setup');
     }),
   );
 });
@@ -160,7 +160,7 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fs.makeTempDirectoryScoped();
-      const shim = path.join(home, "agentvela.cmd");
+      const shim = path.join(home, "agentharbor.cmd");
       yield* fs.writeFileString(shim, "@echo off\r\n");
       const hostCommand = (platform: NodeJS.Platform, env: Record<string, string>) =>
         resolveHostCliCommand("doctor", ["--base-dir", "C:\\Users\\Jane Doe\\.agentvela"]).pipe(
@@ -180,7 +180,7 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
         `& "${shim}" doctor "--base-dir" "C:\\Users\\Jane Doe\\.agentvela"`,
       );
       expect((yield* hostCommand("win32", {})).command).toBe(
-        'agentvela doctor "--base-dir" "C:\\Users\\Jane Doe\\.agentvela"',
+        'agentharbor doctor "--base-dir" "C:\\Users\\Jane Doe\\.agentvela"',
       );
       expect(
         (yield* resolveHostCliCommand("doctor", ["--base-dir", "C:\\T3\\\u201CArchive\u201D"]).pipe(
@@ -190,7 +190,7 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
           Effect.provideService(HostProcess.Arguments, ["C:\\agentvela.exe", "C:\\bin.mjs"]),
           Effect.provideService(HostProcess.IsExecutable, false),
         )).command,
-      ).toBe('agentvela doctor "--base-dir" "C:\\T3\\\u201C\u201CArchive\u201D\u201D"');
+      ).toBe('agentharbor doctor "--base-dir" "C:\\T3\\\u201C\u201CArchive\u201D\u201D"');
       expect((yield* hostCommand("linux", { T3CODE_CLI_PATH: shim })).command).toMatch(
         / doctor --base-dir 'C:\\Users\\Jane Doe\\\.agentvela'$/,
       );
@@ -198,13 +198,13 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
   );
 
   it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
-    "names the absolute path of an agentvela found through a relative PATH entry",
+    "names the absolute path of an agentharbor found through a relative PATH entry",
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const bin = yield* fs.makeTempDirectoryScoped();
-        yield* fs.writeFileString(path.join(bin, "agentvela"), "#!/bin/sh\n", { mode: 0o755 });
+        yield* fs.writeFileString(path.join(bin, "agentharbor"), "#!/bin/sh\n", { mode: 0o755 });
         const hostCommand = (searchPath: string) =>
           resolveHostCliCommand("doctor").pipe(
             Effect.provideService(HostProcess.ExecutablePath, "/usr/bin/node"),
@@ -219,15 +219,15 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
 
         // A relative entry was searched from this process's directory, unlike the user's shell.
         expect(yield* hostCommand(path.relative(process.cwd(), bin))).toEqual({
-          command: `${hostShellWord("linux", path.join(bin, "agentvela"))} doctor`,
+          command: `${hostShellWord("linux", path.join(bin, "agentharbor"))} doctor`,
           launcher: false,
         });
         // An empty entry makes the shell search its own directory first, wherever that is.
         expect(yield* hostCommand(`:${bin}`)).toEqual({
-          command: `${hostShellWord("linux", path.join(bin, "agentvela"))} doctor`,
+          command: `${hostShellWord("linux", path.join(bin, "agentharbor"))} doctor`,
           launcher: false,
         });
-        expect(yield* hostCommand(bin)).toEqual({ command: "agentvela doctor", launcher: false });
+        expect(yield* hostCommand(bin)).toEqual({ command: "agentharbor doctor", launcher: false });
       }),
   );
 });
@@ -252,7 +252,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
         yield* fs.writeFileString(entry, "");
         yield* fs.writeFileString(
           path.join(path.dirname(entry), "../package.json"),
-          `{"name":"t3","version":"${packageJson.version}","bin":{"agentvela":"./bin/t3.mjs"}}`,
+          `{"name":"t3","version":"${packageJson.version}","bin":{"agentharbor":"./bin/t3.mjs"}}`,
         );
         const launchedBy = entry.endsWith("t3.mjs");
         const installation = yield* resolveServerInstallation.pipe(
@@ -277,13 +277,13 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const prefix = path.join(root, "bunx-tools");
       const packageRoot = path.join(prefix, "lib/node_modules/t3");
       const entry = path.join(packageRoot, "dist/bin.mjs");
-      const globalBin = path.join(prefix, "bin/agentvela");
+      const globalBin = path.join(prefix, "bin/agentharbor");
       yield* fs.makeDirectory(path.dirname(entry), { recursive: true });
       yield* fs.makeDirectory(path.dirname(globalBin), { recursive: true });
       yield* fs.writeFileString(entry, "");
       yield* fs.writeFileString(
         path.join(packageRoot, "package.json"),
-        '{"name":"t3","version":"0.0.45","bin":{"agentvela":"./dist/bin.mjs"}}',
+        '{"name":"t3","version":"0.0.45","bin":{"agentharbor":"./dist/bin.mjs"}}',
       );
       const resolve = resolveServerInstallation.pipe(
         Effect.provideService(HostProcess.Arguments, ["node", entry]),
@@ -314,7 +314,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.makeDirectory(path.join(prefix, "bin"));
       yield* fs.writeFileString(launcher, "");
       yield* fs.writeFileString(executable, "");
-      yield* fs.symlink(launcher, path.join(prefix, "bin/agentvela"));
+      yield* fs.symlink(launcher, path.join(prefix, "bin/agentharbor"));
       const resolve = resolveServerInstallation.pipe(
         Effect.provideService(HostProcess.ExecutablePath, executable),
         Effect.provideService(HostProcess.Arguments, [executable, executable]),
@@ -328,7 +328,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       ] as const) {
         yield* fs.writeFileString(
           path.join(packageRoot, "package.json"),
-          `{"name":"t3","version":"${version}","bin":{"agentvela":"./bin/t3.mjs"}}`,
+          `{"name":"t3","version":"${version}","bin":{"agentharbor":"./bin/t3.mjs"}}`,
         );
         expect(yield* resolve).toEqual(expected);
       }
@@ -342,18 +342,18 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const root = yield* fs.realPath(yield* fs.makeTempDirectoryScoped());
       // The install script's launcher names ~/.agentvela, which here links to a home elsewhere.
       const executable = path.join(root, "data/agentvela/runtime/versions/1.0.0/agentvela");
-      const launcher = path.join(root, "bin/agentvela");
-      const copy = path.join(root, "bin/agentvela-copy");
+      const launcher = path.join(root, "bin/agentharbor");
+      const copy = path.join(root, "bin/agentharbor-copy");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.writeFileString(executable, "", { mode: 0o755 });
       yield* fs.writeFileString(copy, "", { mode: 0o755 });
       yield* fs.symlink(path.join(root, "data/agentvela"), path.join(root, ".agentvela"));
       yield* fs.symlink(path.join(root, ".agentvela/runtime/versions/1.0.0/agentvela"), launcher);
-      // Earlier PATH entries hold a directory and a non-executable file named agentvela.
-      yield* fs.makeDirectory(path.join(root, "shadow-dir/agentvela"), { recursive: true });
+      // Earlier PATH entries hold a directory and a non-executable file named agentharbor.
+      yield* fs.makeDirectory(path.join(root, "shadow-dir/agentharbor"), { recursive: true });
       yield* fs.makeDirectory(path.join(root, "shadow-file"));
-      yield* fs.writeFileString(path.join(root, "shadow-file/agentvela"), "");
+      yield* fs.writeFileString(path.join(root, "shadow-file/agentharbor"), "");
       const resolve = (invokedAs: string, PATH = "shadow-dir:shadow-file:bin") =>
         resolveServerInstallation.pipe(
           Effect.provideService(HostProcess.ExecutablePath, executable),
@@ -366,7 +366,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
         );
       const baseDir = path.join(root, ".agentvela");
 
-      expect(yield* resolve("agentvela")).toEqual({ kind: "t3-launcher", launcher, baseDir });
+      expect(yield* resolve("agentharbor")).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(launcher)).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(executable)).toBeNull();
       expect(yield* resolve(copy)).toBeNull();

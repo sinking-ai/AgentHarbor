@@ -1,4 +1,4 @@
-// The production icon, as GitHub shows the AgentVela app, whatever this build's channel.
+// The production icon, as GitHub shows the AgentHarbor app, whatever this build's channel.
 import appIconUrl from "../../../../assets/prod/agentvela-black-web-apple-touch-180.png";
 
 export function T3AppIcon(props: { readonly className?: string }) {

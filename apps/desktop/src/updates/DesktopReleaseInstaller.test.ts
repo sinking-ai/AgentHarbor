@@ -86,7 +86,7 @@ describe("DesktopReleaseInstaller", () => {
       const err = yield* installer
         .installAndRelaunch({
           mode: "dmg",
-          filePath: "/tmp/AgentVela.dmg",
+          filePath: "/tmp/AgentHarbor.dmg",
           expectedSha256: "a".repeat(64),
           expectedSize: 100,
         })

@@ -44,7 +44,7 @@ export class DesktopAppActivationBroker {
   request(request: DesktopAppActivationRequest): Promise<DesktopAppActivationResponse> {
     if (this.#closed) {
       return Promise.resolve(
-        failure(request.requestId, "renderer-unavailable", "AgentVela is shutting down."),
+        failure(request.requestId, "renderer-unavailable", "AgentHarbor is shutting down."),
       );
     }
     if (this.#pending.has(request.requestId)) {
@@ -89,7 +89,7 @@ export class DesktopAppActivationBroker {
           failure(
             pending.request.requestId,
             "renderer-unavailable",
-            "The AgentVela window closed before it opened the project.",
+            "The AgentHarbor window closed before it opened the project.",
           ),
         );
       }
@@ -102,7 +102,11 @@ export class DesktopAppActivationBroker {
 
   cancel(requestId: string): void {
     this.#settle(
-      failure(requestId, "renderer-unavailable", "The command closed before AgentVela was ready."),
+      failure(
+        requestId,
+        "renderer-unavailable",
+        "The command closed before AgentHarbor was ready.",
+      ),
     );
   }
 
@@ -111,7 +115,7 @@ export class DesktopAppActivationBroker {
     this.#renderer = null;
     for (const pending of this.#pending.values()) {
       this.#settle(
-        failure(pending.request.requestId, "renderer-unavailable", "AgentVela is shutting down."),
+        failure(pending.request.requestId, "renderer-unavailable", "AgentHarbor is shutting down."),
       );
     }
   }

@@ -15,9 +15,9 @@ import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
 const FAILURE_TITLES = {
-  install: msg("Could not install agentvela"),
-  uninstall: msg("Could not remove agentvela"),
-  addToPath: msg("Could not add agentvela to PATH"),
+  install: msg("Could not install agentharbor"),
+  uninstall: msg("Could not remove agentharbor"),
+  addToPath: msg("Could not add agentharbor to PATH"),
 } as const;
 
 /** The desktop `t3` command's state, and its actions with a toast on failure. */
@@ -63,14 +63,14 @@ export function CliCommandSettingsRow() {
   const description = state.shadowedBy
     ? resolve(
         msg(
-          "Another agentvela at {path} runs first in a new terminal. Remove it to use AgentVela's.",
+          "Another agentharbor at {path} runs first in a new terminal. Remove it to use AgentHarbor's.",
           {
             path: state.shadowedBy,
           },
         ),
       )
     : !installed
-      ? resolve(msg("Run AgentVela's CLI as `agentvela` from any terminal."))
+      ? resolve(msg("Run AgentHarbor's CLI as `agentharbor` from any terminal."))
       : state.onPath
         ? resolve(
             msg("Installed at {path}. Open a new terminal to use it.", {
@@ -92,7 +92,7 @@ export function CliCommandSettingsRow() {
               )
             : resolve(
                 msg(
-                  "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `agentvela`.",
+                  "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `agentharbor`.",
                   { path: state.installedPath },
                 ),
               );

@@ -68,7 +68,7 @@ export function OutdatedServerUpdateSection({
       gt("Update {environment}?", { environment: label }),
       gt(
         "Install {product} {version}. {product} restarts on that machine and reconnects. Running threads may be interrupted.",
-        { product: "AgentVela", version: targetVersion },
+        { product: "AgentHarbor", version: targetVersion },
       ),
       [
         { text: gt("Cancel"), style: "cancel" },
@@ -88,7 +88,7 @@ export function OutdatedServerUpdateSection({
   }
 
   return (
-    <SettingsSection title="AgentVela">
+    <SettingsSection title="AgentHarbor">
       <View className="gap-1 p-4">
         <Text className="text-base text-foreground">
           {release
@@ -107,7 +107,7 @@ export function OutdatedServerUpdateSection({
                 ? gt("Version {version} is available.", { version: release.targetVersion })
                 : gt("No newer version is available yet.")
               : gt("This app needs a newer version of {product} on this machine.", {
-                  product: "AgentVela",
+                  product: "AgentHarbor",
                 })}
         </Text>
         {error || state.status === "failed" ? (

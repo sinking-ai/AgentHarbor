@@ -623,7 +623,7 @@ export const captureViewport = async (
           new ServerBrowserOperationError({
             tag: "PreviewAutomationExecutionError",
             message:
-              "The browser is not producing screenshot frames. For a desktop tab, show or restore the AgentVela window and try again.",
+              "The browser is not producing screenshot frames. For a desktop tab, show or restore the AgentHarbor window and try again.",
           }),
         ),
       timeoutMs,

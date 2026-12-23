@@ -1,6 +1,6 @@
 # Triage an issue
 
-Let your own coding agent investigate an AgentVela problem—reading local logs/state, inspecting the source for your installed version, checking known issues, and helping draft a GitHub issue. The agent always asks before applying fixes or posting anything.
+Let your own coding agent investigate an AgentHarbor problem—reading local logs/state, inspecting the source for your installed version, checking known issues, and helping draft a GitHub issue. The agent always asks before applying fixes or posting anything.
 
 ## In the app
 
@@ -8,13 +8,13 @@ Open the command palette (`Cmd/Ctrl+K`) and run **Triage an issue**. A no-projec
 
 ## In a terminal
 
-If the app won't start or in-app triage fails, run this with the `agentvela` command ([install](./install.md)):
+If the app won't start or in-app triage fails, run this with the `agentharbor` command ([install](./install.md)):
 
 ```sh
-agentvela triage
+agentharbor triage
 # Or choose a specific CLI agent and model:
-agentvela triage --agent codex --model <model-id>
-agentvela triage --agent antigravity
+agentharbor triage --agent codex --model <model-id>
+agentharbor triage --agent antigravity
 ```
 
-Supports Claude Code, Codex, and standalone Antigravity (`agy` on `PATH` with its own sign-in; the ACP runtime installed through AgentVela does not include the standalone terminal CLI).
+Supports Claude Code, Codex, and standalone Antigravity (`agy` on `PATH` with its own sign-in; the ACP runtime installed through AgentHarbor does not include the standalone terminal CLI).

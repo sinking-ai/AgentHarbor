@@ -89,7 +89,7 @@ export function ConnectOnboardingRouteScreen() {
         ) : (
           <View collapsable={false} className="rounded-[24px] bg-grouped-card p-5">
             <Text className="text-sm leading-normal text-foreground-muted">
-              {gt("Sign in to your AgentVela Connect account to connect your environments.")}
+              {gt("Sign in to your AgentHarbor Connect account to connect your environments.")}
             </Text>
           </View>
         )}

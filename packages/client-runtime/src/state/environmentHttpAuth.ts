@@ -192,7 +192,7 @@ const executeEnvironmentRequest = Effect.fnUntraced(function* <
           return yield* new RemoteEnvironmentAuthFetchError({
             ...translatableMessage(
               msg(
-                "No AgentVela Connect authorization service is available for the environment request.",
+                "No AgentHarbor Connect authorization service is available for the environment request.",
               ),
             ),
             cause: input.prepared.target._tag,

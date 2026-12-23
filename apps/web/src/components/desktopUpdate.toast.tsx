@@ -58,7 +58,7 @@ export function showDesktopUpdateDownloadedToast(
     description: (
       <>
         {isDesktopManualInstaller(state) ? (
-          <T>Open the installer from the update button and drag AgentVela to Applications.</T>
+          <T>Open the installer from the update button and drag AgentHarbor to Applications.</T>
         ) : (
           <T>Restart the app from the update button to install it.</T>
         )}

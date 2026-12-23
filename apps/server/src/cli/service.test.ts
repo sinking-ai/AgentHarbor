@@ -185,7 +185,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("service commands
           ),
         ),
       );
-      expect(output).toContain("AgentVela home could not be determined, so it was not restarted");
+      expect(output).toContain("AgentHarbor home could not be determined, so it was not restarted");
       expect(output).toContain(status.unitPath);
     }),
   );
@@ -253,7 +253,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("service commands
             ),
           ),
         );
-        expect(output).toContain(`agentvela@${packageJson.version}`);
+        expect(output).toContain(`agentharbor@${packageJson.version}`);
         expect(output).toContain(script);
         expect(installOptions).toEqual([]);
       }),

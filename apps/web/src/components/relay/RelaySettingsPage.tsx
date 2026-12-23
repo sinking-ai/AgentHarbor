@@ -70,7 +70,7 @@ function RelayServerUrlSection() {
     if (saved._tag !== "Success") {
       setBusy(false);
       setErrorMessage(
-        formatAtomFailure(saved, gt("Invalid AgentVela Connect server URL."), resolve),
+        formatAtomFailure(saved, gt("Invalid AgentHarbor Connect server URL."), resolve),
       );
       return;
     }
@@ -84,7 +84,7 @@ function RelayServerUrlSection() {
       }
     } else {
       setBusy(false);
-      setStatusMessage(gt("AgentVela Connect server URL cleared."));
+      setStatusMessage(gt("AgentHarbor Connect server URL cleared."));
     }
   };
 
@@ -121,7 +121,7 @@ function RelayServerUrlSection() {
       <div className="space-y-3 p-4">
         <p className="text-xs text-muted-foreground">
           <T>
-            Enter the base URL of your self-hosted AgentVela Connect server (agent-vela-relay).
+            Enter the base URL of your self-hosted AgentHarbor Connect server (agent-vela-relay).
             Public addresses require https://; loopback, LAN, and Tailscale support http://.
           </T>
         </p>
@@ -197,7 +197,7 @@ function RelayAccountSection() {
           description={
             urlState.relayUrl
               ? gt("Sign in or create an account on {relayUrl}.", { relayUrl: urlState.relayUrl })
-              : gt("Enter your AgentVela Connect server URL above, then sign in.")
+              : gt("Enter your AgentHarbor Connect server URL above, then sign in.")
           }
           control={
             <Button size="sm" onClick={() => openRelayAuthDialog()}>
@@ -252,7 +252,7 @@ function RelayDiscoveredEnvironmentsSection() {
 
   const handleUnlink = async (environmentId: EnvironmentId, label: string) => {
     const confirmed = await requestConfirmDialog(
-      gt("Unlink {label} from your AgentVela Connect account?", { label }),
+      gt("Unlink {label} from your AgentHarbor Connect account?", { label }),
       { variant: "destructive" },
     );
     if (confirmed !== true) return;
@@ -284,7 +284,7 @@ function RelayDiscoveredEnvironmentsSection() {
       {discovered.length === 0 ? (
         <div className="p-4 text-xs text-muted-foreground">
           <T>
-            No environments are linked to your AgentVela Connect account yet. Link a running host
+            No environments are linked to your AgentHarbor Connect account yet. Link a running host
             from Sharing & access, or enroll a headless server below.
           </T>
         </div>

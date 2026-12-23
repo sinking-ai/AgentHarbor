@@ -81,7 +81,7 @@ function RelayAuthDialog({
       setError(
         formatAtomFailure(
           healthResult,
-          gt("Could not reach the AgentVela Connect server."),
+          gt("Could not reach the AgentHarbor Connect server."),
           resolve,
         ),
       );
@@ -114,7 +114,7 @@ function RelayAuthDialog({
     const saved = await setRelayUrlCmd(urlInput.trim() || null);
     if (saved._tag !== "Success") {
       setBusy(false);
-      setError(formatAtomFailure(saved, gt("Invalid AgentVela Connect server URL."), resolve));
+      setError(formatAtomFailure(saved, gt("Invalid AgentHarbor Connect server URL."), resolve));
       return;
     }
     if (saved.value.relayUrl !== null) {
@@ -156,7 +156,7 @@ function RelayAuthDialog({
       const saved = await setRelayUrlCmd(urlInput.trim());
       if (saved._tag !== "Success") {
         setBusy(false);
-        setError(formatAtomFailure(saved, gt("Invalid AgentVela Connect server URL."), resolve));
+        setError(formatAtomFailure(saved, gt("Invalid AgentHarbor Connect server URL."), resolve));
         return;
       }
     }
@@ -191,8 +191,8 @@ function RelayAuthDialog({
       type: "success",
       title:
         mode === "signin"
-          ? gt("Signed in to AgentVela Connect")
-          : gt("AgentVela Connect account created"),
+          ? gt("Signed in to AgentHarbor Connect")
+          : gt("AgentHarbor Connect account created"),
       description: gt("Signed in as {username}.", { username: result.value.username }),
     });
     closeRelayAuthDialog();
@@ -212,7 +212,7 @@ function RelayAuthDialog({
           <DialogTitle>{AGENTVELA_CONNECT_NAME}</DialogTitle>
           <DialogDescription>
             <T>
-              Sign in to your self-hosted AgentVela Connect server to reach your environments
+              Sign in to your self-hosted AgentHarbor Connect server to reach your environments
               remotely.
             </T>
           </DialogDescription>
@@ -272,7 +272,7 @@ function RelayAuthDialog({
                       void navigate({ to: "/settings/relay" });
                     }}
                   >
-                    <T>Open AgentVela Connect settings</T>
+                    <T>Open AgentHarbor Connect settings</T>
                   </Button>
                   <Button
                     size="sm"
@@ -364,7 +364,7 @@ function RelayAuthDialog({
             ) : (
               <p className="text-xs text-muted-foreground">
                 <T>
-                  Save your AgentVela Connect server URL first (https:// for public servers, or
+                  Save your AgentHarbor Connect server URL first (https:// for public servers, or
                   http:// on LAN/Tailscale).
                 </T>
               </p>
@@ -373,7 +373,7 @@ function RelayAuthDialog({
             {error ? (
               <Alert variant="error">
                 <AlertTitle>
-                  <T>AgentVela Connect error</T>
+                  <T>AgentHarbor Connect error</T>
                 </AlertTitle>
                 <AlertDescription>
                   <Var>{error}</Var>

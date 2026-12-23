@@ -115,7 +115,7 @@ const linkEnvironmentWithPreference = Effect.fn("linkEnvironmentWithPreference")
   if (Exit.isSuccess(exit)) return;
   return yield* toCloudEnvironmentLinkError(
     Cause.squash(exit.cause),
-    resolveMessage(msg("Could not configure the environment's AgentVela Connect access.")),
+    resolveMessage(msg("Could not configure the environment's AgentHarbor Connect access.")),
   );
 });
 
@@ -448,7 +448,9 @@ export function SettingsNotificationsRouteScreen() {
 
     Dialog.alert(
       gt("Disable notifications"),
-      gt("Open system Settings to disable notifications for {product}.", { product: "AgentVela" }),
+      gt("Open system Settings to disable notifications for {product}.", {
+        product: "AgentHarbor",
+      }),
       [
         { text: gt("Cancel"), style: "cancel" },
         { text: gt("Open Settings"), onPress: () => void Linking.openSettings() },
@@ -619,7 +621,7 @@ export function SettingsNotificationsRouteScreen() {
                     gt("Couldn't open Settings"),
                     gt(
                       "Open Android Settings, select {product}, then enable Live Updates in Notifications.",
-                      { product: "AgentVela" },
+                      { product: "AgentHarbor" },
                     ),
                   );
                 });

@@ -74,7 +74,7 @@ export function useOpenLocalWorkspace() {
           const error = squashAtomCommandFailure(result);
           throw error instanceof Error
             ? error
-            : new Error(m(msg("AgentVela could not add the project.")));
+            : new Error(m(msg("AgentHarbor could not add the project.")));
         }
         return projectId;
       },

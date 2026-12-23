@@ -137,7 +137,7 @@ const unauthorized = (input: {
   return HttpServerResponse.jsonUnsafe(
     {
       error: "invalid_mcp_credential",
-      message: "A valid AgentVela MCP credential is required.",
+      message: "A valid AgentHarbor MCP credential is required.",
     },
     {
       status: 401,

@@ -344,7 +344,7 @@ function SidebarUpdateControl() {
               stackedThreadToast({
                 type: "success",
                 title: gt("Installer opened"),
-                description: gt("Drag AgentVela into Applications to complete the update."),
+                description: gt("Drag AgentHarbor into Applications to complete the update."),
               }),
             );
           }

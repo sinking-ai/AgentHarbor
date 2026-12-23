@@ -42,7 +42,7 @@
     <path d="M64 13V16.6M62.2 14.8H65.8" stroke="#EEF2FF" stroke-width="0.5" stroke-linecap="round" opacity="0.72"/>
     <path d="M114 19V21.4M112.8 20.2H115.2" stroke="#CBD8FF" stroke-width="0.45" stroke-linecap="round" opacity="0.64"/>
 
-    <!-- Broad horizon remains below the AgentVela mark baseline (y=104). -->
+    <!-- Broad horizon remains below the AgentHarbor mark baseline (y=104). -->
     <path d="M-12 119C14 99 39 99 63 110C87 121 110 116 140 96V140H-12V119Z" fill="#20184E" fill-opacity="0.44"/>
     <path d="M-12 129C15 111 42 112 66 122C91 132 114 124 140 107V140H-12V129Z" fill="#6946B8" fill-opacity="0.24"/>
   </g>

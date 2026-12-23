@@ -17,7 +17,7 @@ import {
 } from "./versionSkew";
 
 const MISMATCH_HINT =
-  "Version mismatch. Try syncing the client and server to the same AgentVela version.";
+  "Version mismatch. Try syncing the client and server to the same AgentHarbor version.";
 
 describe("versionSkew", () => {
   it("never installs from npm, and safely quotes the proven launcher's paths", () => {
@@ -26,7 +26,7 @@ describe("versionSkew", () => {
       { kind: "npx" },
       { kind: "npm-global", prefix: "/opt/node" },
     ] as const) {
-      expect(manualServerUpdateCommand("0.0.45", installation)).toBe("agentvela update 0.0.45");
+      expect(manualServerUpdateCommand("0.0.45", installation)).toBe("agentharbor update 0.0.45");
     }
     expect(
       manualServerUpdateCommand("0.0.45", {

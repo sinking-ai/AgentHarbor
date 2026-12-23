@@ -349,7 +349,7 @@ describe("ssh tunnel scripts", () => {
           );
         } else {
           assert.notInclude(result.stderr, "download attempt");
-          assert.include(result.stderr, "has no agentvela release archive.");
+          assert.include(result.stderr, "has no agentharbor release archive.");
         }
       } finally {
         NodeFS.rmSync(root, { recursive: true, force: true });
@@ -388,7 +388,7 @@ describe("ssh tunnel scripts", () => {
 
       NodeFS.writeFileSync(
         NodePath.join(bin, "agentvela"),
-        `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "agentvela v${ARCHIVE.archiveVersion}"; exit 0; fi\necho "ran-preinstalled"\n`,
+        `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "agentharbor v${ARCHIVE.archiveVersion}"; exit 0; fi\necho "ran-preinstalled"\n`,
         { mode: 0o755 },
       );
       const preinstalled = NodeChildProcess.spawnSync("sh", [runner, "serve"], {
@@ -439,7 +439,7 @@ describe("ssh tunnel scripts", () => {
     { installed: ARCHIVE.archiveVersion, status: 1, reuses: false },
     { installed: "9.9.9", status: 0, reuses: false },
   ])(
-    "reuses a host agentvela only at exactly the requested version: installed $installed, status $status",
+    "reuses a host agentharbor only at exactly the requested version: installed $installed, status $status",
     ({ installed, status, reuses }) => {
       const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-ssh-runner-"));
       try {
@@ -454,7 +454,7 @@ describe("ssh tunnel scripts", () => {
         );
         NodeFS.writeFileSync(
           NodePath.join(bin, "agentvela"),
-          `#!/bin/sh\ncase "$1" in --version) echo "agentvela v${installed}"; exit ${status} ;; *) echo "host agentvela $*" ;; esac\n`,
+          `#!/bin/sh\ncase "$1" in --version) echo "agentharbor v${installed}"; exit ${status} ;; *) echo "host agentharbor $*" ;; esac\n`,
           { mode: 0o755 },
         );
         const runner = NodePath.join(root, "run-agentvela.sh");
@@ -465,10 +465,10 @@ describe("ssh tunnel scripts", () => {
         });
         if (reuses) {
           assert.equal(result.status, 0);
-          assert.equal(result.stdout, "host agentvela serve\n");
+          assert.equal(result.stdout, "host agentharbor serve\n");
         } else {
           assert.notEqual(result.status, 0);
-          assert.include(result.stderr, "has no agentvela release archive.");
+          assert.include(result.stderr, "has no agentharbor release archive.");
         }
       } finally {
         NodeFS.rmSync(root, { recursive: true, force: true });

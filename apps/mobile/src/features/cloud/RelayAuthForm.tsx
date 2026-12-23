@@ -52,7 +52,7 @@ export function RelayAuthForm() {
       setError(
         failureText(
           squashAtomCommandFailure(health),
-          gt("Could not reach the AgentVela Connect server."),
+          gt("Could not reach the AgentHarbor Connect server."),
         ),
       );
       return false;
@@ -84,7 +84,7 @@ export function RelayAuthForm() {
     if (saved._tag !== "Success") {
       setBusy(false);
       setError(
-        failureText(squashAtomCommandFailure(saved), gt("Invalid AgentVela Connect server URL.")),
+        failureText(squashAtomCommandFailure(saved), gt("Invalid AgentHarbor Connect server URL.")),
       );
       return;
     }
@@ -126,7 +126,10 @@ export function RelayAuthForm() {
       if (saved._tag !== "Success") {
         setBusy(false);
         setError(
-          failureText(squashAtomCommandFailure(saved), gt("Invalid AgentVela Connect server URL.")),
+          failureText(
+            squashAtomCommandFailure(saved),
+            gt("Invalid AgentHarbor Connect server URL."),
+          ),
         );
         return;
       }
@@ -173,7 +176,7 @@ export function RelayAuthForm() {
         footer={
           serverNote ??
           gt(
-            "Enter the HTTP or HTTPS URL of your self-hosted AgentVela Connect server (agent-vela-relay).",
+            "Enter the HTTP or HTTPS URL of your self-hosted AgentHarbor Connect server (agent-vela-relay).",
           )
         }
       >

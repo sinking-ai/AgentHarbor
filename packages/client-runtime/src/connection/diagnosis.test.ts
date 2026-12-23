@@ -58,9 +58,9 @@ const results = (state: SupervisorConnectionState, via?: "relay" | "direct") =>
   diagnose(state, via)?.hops.map((hop) => `${hop.hop}:${hop.result}`);
 
 describe("presentConnectionDiagnosis", () => {
-  it("tells a working tunnel apart from AgentVela not answering", () => {
+  it("tells a working tunnel apart from AgentHarbor not answering", () => {
     expect(diagnose(backoff(unavailable("origin_unreachable")))?.headline).toBe(
-      "Tunnel works, but AgentVela on Mac mini did not answer",
+      "Tunnel works, but AgentHarbor on Mac mini did not answer",
     );
     expect(results(backoff(unavailable("origin_unreachable")), "direct")).toEqual([
       "device:ok",
@@ -91,7 +91,7 @@ describe("presentConnectionDiagnosis", () => {
       }),
     );
     expect(diagnose(backoff(failure))?.headline).toBe(
-      "This device can't reach the AgentVela Connect server",
+      "This device can't reach the AgentHarbor Connect server",
     );
     expect(results(backoff(failure))).toEqual([
       "device:ok",
@@ -110,7 +110,7 @@ describe("presentConnectionDiagnosis", () => {
       }),
     );
     const diagnosis = diagnose(backoff(failure));
-    expect(diagnosis?.headline).toBe("The AgentVela Connect server returned an error");
+    expect(diagnosis?.headline).toBe("The AgentHarbor Connect server returned an error");
     expect(diagnosis?.steps.join(" ")).not.toContain("this device");
   });
 
@@ -167,10 +167,12 @@ describe("presentConnectionDiagnosis", () => {
       ),
     );
     expect(diagnosis?.headline).toBe("Mac mini is waiting for someone to approve this device");
-    expect(diagnosis?.steps.join(" ")).toContain("agentvela auth connect-device approve K7QM-2XFD");
+    expect(diagnosis?.steps.join(" ")).toContain(
+      "agentharbor auth connect-device approve K7QM-2XFD",
+    );
   });
 
-  it("tells a host that refused this device's login to sign in again, not to start AgentVela", () => {
+  it("tells a host that refused this device's login to sign in again, not to start AgentHarbor", () => {
     const failure = mapRemoteEnvironmentError(
       new EnvironmentAuthInvalidError({
         code: "auth_invalid",
@@ -179,7 +181,7 @@ describe("presentConnectionDiagnosis", () => {
       }),
     );
     const steps = diagnose(backoff(failure), "direct")?.steps.join(" ");
-    expect(steps).not.toContain("Make sure AgentVela is running");
+    expect(steps).not.toContain("Make sure AgentHarbor is running");
     expect(steps).toMatch(/pair|sign in/i);
   });
 
@@ -254,7 +256,7 @@ describe("presentConnectionDiagnosis", () => {
       ),
       "direct",
     );
-    expect(missing?.headline).toBe("AgentVela on Mac mini did not receive this device's sign-in");
+    expect(missing?.headline).toBe("AgentHarbor on Mac mini did not receive this device's sign-in");
     expect(missing?.steps.join(" ")).toContain("Authorization header");
     expect(missing?.steps.join(" ")).toContain("pair this device again");
 
@@ -272,10 +274,10 @@ describe("presentConnectionDiagnosis", () => {
       "relay",
     );
     expect(missingViaRelay?.headline).toBe(
-      "AgentVela on Mac mini did not receive this device's sign-in",
+      "AgentHarbor on Mac mini did not receive this device's sign-in",
     );
     expect(missingViaRelay?.steps.join(" ")).toContain(
-      "sign out of AgentVela Connect and sign in again",
+      "sign out of AgentHarbor Connect and sign in again",
     );
     expect(missingViaRelay?.steps.join(" ")).not.toContain("pair");
 
@@ -294,7 +296,7 @@ describe("presentConnectionDiagnosis", () => {
       "direct",
     );
     expect(proofRejected?.headline).toBe(
-      "AgentVela on Mac mini rejected this device's sign-in proof",
+      "AgentHarbor on Mac mini rejected this device's sign-in proof",
     );
     expect(proofRejected?.steps.join(" ")).not.toContain("expired or was revoked");
     expect(proofRejected?.steps.join(" ")).toContain("pair this device again");
@@ -314,10 +316,10 @@ describe("presentConnectionDiagnosis", () => {
       "relay",
     );
     expect(proofRejectedViaRelay?.headline).toBe(
-      "AgentVela on Mac mini rejected this device's sign-in proof",
+      "AgentHarbor on Mac mini rejected this device's sign-in proof",
     );
     expect(proofRejectedViaRelay?.steps.join(" ")).toContain(
-      "sign out of AgentVela Connect and sign in again",
+      "sign out of AgentHarbor Connect and sign in again",
     );
     expect(proofRejectedViaRelay?.steps.join(" ")).not.toContain("pair");
 
@@ -335,7 +337,7 @@ describe("presentConnectionDiagnosis", () => {
       "direct",
     );
     expect(forbidden?.headline).toBe("This device does not have permission to access Mac mini");
-    expect(forbidden?.steps.join(" ")).not.toContain("Make sure AgentVela is running");
+    expect(forbidden?.steps.join(" ")).not.toContain("Make sure AgentHarbor is running");
     expect(forbidden?.steps.join(" ")).toContain("permissions");
 
     const legacy = diagnose(
@@ -351,7 +353,7 @@ describe("presentConnectionDiagnosis", () => {
       ),
       "direct",
     );
-    expect(legacy?.headline).toBe("AgentVela on Mac mini did not accept this device");
+    expect(legacy?.headline).toBe("AgentHarbor on Mac mini did not accept this device");
     expect(legacy?.steps.join(" ")).toContain("expired or was revoked");
   });
 });

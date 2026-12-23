@@ -1,3 +1,3 @@
 # Server
 
-Node.js WebSocket server for AgentVela.
+Node.js WebSocket server for AgentHarbor.

@@ -60,7 +60,7 @@ function confirmDeregister(environment: RelayClientEnvironmentRecord, onConfirm:
     title: m(msg("Deregister server?")),
     message: m(
       msg(
-        "“{environment}” will be removed from this account. AgentVela Connect access will be revoked while local connections on your devices remain unchanged.",
+        "“{environment}” will be removed from this account. AgentHarbor Connect access will be revoked while local connections on your devices remain unchanged.",
         { environment: environment.label },
       ),
     ),
@@ -96,7 +96,7 @@ export function T3ConnectProfilePage() {
 
   const handleSignOut = () => {
     Dialog.confirm({
-      title: gt("Sign out of AgentVela Connect?"),
+      title: gt("Sign out of AgentHarbor Connect?"),
       message: gt("You can sign back in at any time."),
       confirmText: gt("Sign out"),
       destructive: true,
@@ -281,7 +281,7 @@ export function T3ConnectProfilePage() {
           <ProfileRow
             title={gt("No servers registered")}
             subtitle={gt(
-              "Link a server from its local Settings to reach it through AgentVela Connect.",
+              "Link a server from its local Settings to reach it through AgentHarbor Connect.",
             )}
           />
         )}

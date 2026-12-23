@@ -379,9 +379,9 @@ describe("headlessServeOutput", () => {
       expect(text).not.toContain("oken");
       expect(text).toBe(
         [
-          "AgentVela server is ready.",
+          "AgentHarbor server is ready.",
           "Connection string: http://127.0.0.1:3773",
-          "Run `agentvela pair` on this machine to connect a device.",
+          "Run `agentharbor pair` on this machine to connect a device.",
           "",
         ].join("\n"),
       );

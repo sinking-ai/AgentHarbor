@@ -207,9 +207,9 @@ function ConfiguredConnectOnboardingDialog() {
     if (!ok) return;
     toastManager.add({
       type: "success",
-      title: gt("Linked to AgentVela Connect"),
+      title: gt("Linked to AgentHarbor Connect"),
       description: gt(
-        "This environment is available through your self-hosted AgentVela Connect server.",
+        "This environment is available through your self-hosted AgentHarbor Connect server.",
       ),
     });
     setStep("devices");
@@ -227,7 +227,7 @@ function ConfiguredConnectOnboardingDialog() {
           title={gt("Set up {product}", { product: AGENTVELA_CONNECT_NAME })}
           description={
             <T>
-              Connect this environment to your self-hosted AgentVela Connect server and access all
+              Connect this environment to your self-hosted AgentHarbor Connect server and access all
               your linked hosts in one place.
             </T>
           }
@@ -333,7 +333,7 @@ function PublishStep({
         <OnboardingToggleRow
           title={gt("Publish this environment")}
           description={gt(
-            "Make this environment available to your other devices through your self-hosted AgentVela Connect server.",
+            "Make this environment available to your other devices through your self-hosted AgentHarbor Connect server.",
           )}
           checked={exposeEnvironment}
           disabled={disabled}
@@ -343,7 +343,7 @@ function PublishStep({
           <OnboardingToggleRow
             title={gt("Require approval for new devices")}
             description={gt(
-              "Devices that sign in to your AgentVela Connect account wait until someone already connected here approves them.",
+              "Devices that sign in to your AgentHarbor Connect account wait until someone already connected here approves them.",
             )}
             checked={requireDeviceApproval}
             disabled={disabled || requireDeviceApprovalLocked}
@@ -353,7 +353,7 @@ function PublishStep({
       </div>
       {operationError ? <p className="text-xs text-destructive">{operationError}</p> : null}
       <Button size="xs" variant="ghost" onClick={onOpenRelaySettings}>
-        <T>Open AgentVela Connect settings</T>
+        <T>Open AgentHarbor Connect settings</T>
       </Button>
     </div>
   );
@@ -404,8 +404,8 @@ function DevicesStep() {
         empty={
           <p className="px-4 py-6 text-center text-sm text-muted-foreground">
             <T>
-              No other environments are linked to your AgentVela Connect account yet. Link one from
-              another machine and it will show up here.
+              No other environments are linked to your AgentHarbor Connect account yet. Link one
+              from another machine and it will show up here.
             </T>
           </p>
         }

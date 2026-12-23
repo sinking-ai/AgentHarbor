@@ -801,8 +801,8 @@ it("says the phone is set up only once this computer is shared with the signed-i
   await using _screen = await mountWelcome();
   await click("Set up");
   // A failed read says so instead of asking to share the computer again.
-  await vi.waitFor(() => expect(pageText()).toContain("Could not check AgentVela Connect."));
-  expect(pageText()).not.toContain("Set up AgentVela Connect");
+  await vi.waitFor(() => expect(pageText()).toContain("Could not check AgentHarbor Connect."));
+  expect(pageText()).not.toContain("Set up AgentHarbor Connect");
 
   state.linkError = null;
   await act(async () =>
@@ -815,7 +815,7 @@ it("says the phone is set up only once this computer is shared with the signed-i
     }),
   );
   // Signed in, but "Not now" on the share step left this computer unreachable.
-  await vi.waitFor(() => expect(pageText()).toContain("Set up AgentVela Connect"));
+  await vi.waitFor(() => expect(pageText()).toContain("Set up AgentHarbor Connect"));
 
   const share = (reachability: EnvironmentCloudLinkStateResult["reachability"]) =>
     act(async () =>
@@ -841,12 +841,12 @@ it("says the phone is set up only once this computer is shared with the signed-i
     hint: null,
     fix: "Turn Relay off and on.",
   });
-  await vi.waitFor(() => expect(pageText()).toContain("Check AgentVela Connect"));
+  await vi.waitFor(() => expect(pageText()).toContain("Check AgentHarbor Connect"));
   expect(pageText()).not.toContain("Your phone can reach this computer.");
 
   await share({ status: "reachable", checkedAt, readyConnections: 4, protocol: "quic" });
   await vi.waitFor(() => expect(pageText()).toContain("Your phone can reach this computer."));
-  expect(pageText()).not.toContain("Check AgentVela Connect");
+  expect(pageText()).not.toContain("Check AgentHarbor Connect");
 });
 
 it("starts with language, resumes setup, keeps choices on Back, and skips import without writes", async () => {

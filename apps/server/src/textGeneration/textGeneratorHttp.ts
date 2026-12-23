@@ -99,7 +99,7 @@ export const decodeReply = <S extends Schema.Top>(label: string, schema: S, valu
     Effect.mapError(
       (cause) =>
         new TextGeneratorRequestError({
-          detail: `${label} returned a reply AgentVela couldn't read.`,
+          detail: `${label} returned a reply AgentHarbor couldn't read.`,
           cause,
         }),
     ),
@@ -164,7 +164,7 @@ export const parseEventJson = (label: string, data: string) =>
     Effect.mapError(
       (cause) =>
         new TextGeneratorRequestError({
-          detail: `${label} returned a reply AgentVela couldn't read.`,
+          detail: `${label} returned a reply AgentHarbor couldn't read.`,
           cause,
         }),
     ),
@@ -221,7 +221,7 @@ const createSseChunkProcessor = (label: string, reader: SseStreamReader) => {
     const error = parser.feed(chunk);
     if (error !== undefined) {
       return yield* new TextGeneratorRequestError({
-        detail: `${label} returned a reply AgentVela couldn't read.`,
+        detail: `${label} returned a reply AgentHarbor couldn't read.`,
         cause: error,
       });
     }

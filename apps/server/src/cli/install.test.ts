@@ -49,175 +49,187 @@ const setup = Effect.gen(function* () {
     npmPackage,
     runtimeDir,
     executable,
-    link: path.join(binDir, "agentvela"),
+    link: path.join(binDir, "agentharbor"),
     provide,
   };
 });
 
-it.layer(NodeServices.layer)("agentvela install", (it) => {
-  it.effect("installs the running runtime, records it, and never replaces another agentvela", () =>
-    Effect.gen(function* () {
-      const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const { root, runtimeDir, executable, link, provide } = yield* setup;
+it.layer(NodeServices.layer)("agentharbor install", (it) => {
+  it.effect(
+    "installs the running runtime, records it, and never replaces another agentharbor",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const { root, runtimeDir, executable, link, provide } = yield* setup;
 
-      const older = path.join(runtimeDir, "versions/0.0.1/agentvela");
-      yield* fs.makeDirectory(path.dirname(link), { recursive: true });
-      yield* fs.symlink(older, link);
-      const installed = yield* provide(installCli());
-      assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
-      assert.isFalse(installed.onPath);
-      assert.include(installed.pathCommand, "$HOME/bin");
+        const older = path.join(runtimeDir, "versions/0.0.1/agentvela");
+        yield* fs.makeDirectory(path.dirname(link), { recursive: true });
+        yield* fs.symlink(older, link);
+        const installed = yield* provide(installCli());
+        assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
+        assert.isFalse(installed.onPath);
+        assert.include(installed.pathCommand, "$HOME/bin");
 
-      // A link written through a symlinked AgentVela home is still ours.
-      const alias = path.join(root, "alias");
-      yield* fs.symlink(path.join(root, ".agentvela"), alias);
-      yield* fs.remove(link);
-      yield* fs.symlink(path.join(alias, "runtime/versions", VERSION, "agentvela"), link);
-      const onPath = yield* provide(installCli(), {
-        PATH: `/usr/bin:${path.join(root, "bin")}/`,
-      });
-      assert.isTrue(onPath.onPath);
-      // Another agentvela earlier on PATH still runs first, so `agentvela` would not run this one.
-      const binDir = path.join(root, "bin");
-      const otherBin = path.join(root, "other-bin");
-      yield* fs.makeDirectory(otherBin);
-      yield* fs.writeFileString(path.join(otherBin, "agentvela"), "", { mode: 0o755 });
-      const installIn = (cwd: string, PATH: string) =>
-        provide(installCli().pipe(Effect.provideService(HostProcess.WorkingDirectory, cwd)), {
-          PATH,
+        // A link written through a symlinked AgentHarbor home is still ours.
+        const alias = path.join(root, "alias");
+        yield* fs.symlink(path.join(root, ".agentvela"), alias);
+        yield* fs.remove(link);
+        yield* fs.symlink(path.join(alias, "runtime/versions", VERSION, "agentvela"), link);
+        const onPath = yield* provide(installCli(), {
+          PATH: `/usr/bin:${path.join(root, "bin")}/`,
         });
-      const assertShadowed = (result: Effect.Success<ReturnType<typeof installCli>>) => {
-        assert.isFalse(result.onPath);
-        assert.equal(result.shadowedBy, path.join(otherBin, "agentvela"));
-        assert.isUndefined(result.pathCommand);
-      };
-      assertShadowed(yield* provide(installCli(), { PATH: `${otherBin}:${binDir}` }));
-      // Relative and empty entries resolve against the working directory.
-      assertShadowed(yield* installIn(root, `other-bin:${binDir}`));
-      assertShadowed(yield* installIn(otherBin, `:${binDir}`));
-      // An empty PATH is not the working directory.
-      const offPath = yield* installIn(otherBin, "");
-      assert.isUndefined(offPath.shadowedBy);
-      assert.isDefined(offPath.pathCommand);
-      // A symlink to binDir, or a relative entry to it that wins first, is this install.
-      yield* fs.remove(alias);
-      yield* fs.symlink(binDir, alias);
-      for (const pathEnv of [`${alias}:${otherBin}`, `bin:other-bin:${binDir}`]) {
-        const installedOnPath = yield* installIn(root, pathEnv);
-        assert.isTrue(installedOnPath.onPath);
-        assert.isUndefined(installedOnPath.shadowedBy);
-      }
-      yield* fs.remove(alias);
-      yield* fs.remove(path.join(otherBin, "agentvela"));
-      yield* fs.makeDirectory(path.join(otherBin, "agentvela"));
-      const directory = yield* provide(installCli(), {
-        PATH: `${otherBin}:${path.join(root, "bin")}`,
-      });
-      assert.isTrue(directory.onPath);
-      assert.isUndefined(directory.shadowedBy);
-      const recorded = yield* fs.readFileString(path.join(runtimeDir, "launchers"));
-      assert.equal(recorded, `\n${yield* fs.realPath(path.join(root, "bin"))}/agentvela\n`);
+        assert.isTrue(onPath.onPath);
+        // Another agentharbor earlier on PATH still runs first, so `agentharbor` would not run this one.
+        const binDir = path.join(root, "bin");
+        const otherBin = path.join(root, "other-bin");
+        yield* fs.makeDirectory(otherBin);
+        yield* fs.writeFileString(path.join(otherBin, "agentharbor"), "", { mode: 0o755 });
+        const installIn = (cwd: string, PATH: string) =>
+          provide(installCli().pipe(Effect.provideService(HostProcess.WorkingDirectory, cwd)), {
+            PATH,
+          });
+        const assertShadowed = (result: Effect.Success<ReturnType<typeof installCli>>) => {
+          assert.isFalse(result.onPath);
+          assert.equal(result.shadowedBy, path.join(otherBin, "agentharbor"));
+          assert.isUndefined(result.pathCommand);
+        };
+        assertShadowed(yield* provide(installCli(), { PATH: `${otherBin}:${binDir}` }));
+        // Relative and empty entries resolve against the working directory.
+        assertShadowed(yield* installIn(root, `other-bin:${binDir}`));
+        assertShadowed(yield* installIn(otherBin, `:${binDir}`));
+        // An empty PATH is not the working directory.
+        const offPath = yield* installIn(otherBin, "");
+        assert.isUndefined(offPath.shadowedBy);
+        assert.isDefined(offPath.pathCommand);
+        // A symlink to binDir, or a relative entry to it that wins first, is this install.
+        yield* fs.remove(alias);
+        yield* fs.symlink(binDir, alias);
+        for (const pathEnv of [`${alias}:${otherBin}`, `bin:other-bin:${binDir}`]) {
+          const installedOnPath = yield* installIn(root, pathEnv);
+          assert.isTrue(installedOnPath.onPath);
+          assert.isUndefined(installedOnPath.shadowedBy);
+        }
+        yield* fs.remove(alias);
+        yield* fs.remove(path.join(otherBin, "agentharbor"));
+        yield* fs.makeDirectory(path.join(otherBin, "agentharbor"));
+        const directory = yield* provide(installCli(), {
+          PATH: `${otherBin}:${path.join(root, "bin")}`,
+        });
+        assert.isTrue(directory.onPath);
+        assert.isUndefined(directory.shadowedBy);
+        const recorded = yield* fs.readFileString(path.join(runtimeDir, "launchers"));
+        assert.equal(recorded, `\n${yield* fs.realPath(path.join(root, "bin"))}/agentharbor\n`);
 
-      yield* fs.remove(link);
-      yield* fs.writeFileString(link, "#!/bin/sh\n");
-      const error = yield* provide(installCli()).pipe(Effect.flip);
-      assert.include(error.message, "Another agentvela is already at");
-      assert.equal(yield* fs.readFileString(link), "#!/bin/sh\n");
+        yield* fs.remove(link);
+        yield* fs.writeFileString(link, "#!/bin/sh\n");
+        const error = yield* provide(installCli()).pipe(Effect.flip);
+        assert.include(error.message, "Another agentharbor is already at");
+        assert.equal(yield* fs.readFileString(link), "#!/bin/sh\n");
 
-      // Only `<version>/agentvela` is ours, not another program inside a version.
-      yield* fs.remove(link);
-      yield* fs.symlink(path.join(runtimeDir, "versions/0.0.1/node"), link);
-      const sibling = yield* provide(installCli()).pipe(Effect.flip);
-      assert.include(sibling.message, "Another agentvela is already at");
-      // This home's desktop launcher is replaced, as install.sh does.
-      yield* fs.remove(link);
-      yield* fs.symlink(path.join(root, ".agentvela/bin/agentvela"), link);
-      yield* provide(installCli());
-      assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
+        // Only `<version>/agentvela` is ours, not another program inside a version.
+        yield* fs.remove(link);
+        yield* fs.symlink(path.join(runtimeDir, "versions/0.0.1/node"), link);
+        const sibling = yield* provide(installCli()).pipe(Effect.flip);
+        assert.include(sibling.message, "Another agentharbor is already at");
+        // This home's desktop launcher is replaced, as install.sh does.
+        yield* fs.remove(link);
+        yield* fs.symlink(path.join(root, ".agentvela/bin/agentharbor"), link);
+        yield* provide(installCli());
+        assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
 
-      // A script an earlier install wrote is ours too.
-      yield* fs.writeFileString(link, posixLauncherScript(older));
-      yield* provide(installCli());
-      assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
+        // A script an earlier install wrote is ours too.
+        yield* fs.writeFileString(link, posixLauncherScript(older));
+        yield* provide(installCli());
+        assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
 
-      // install.sh can have written the script through a symlinked T3CODE_HOME.
-      yield* fs.makeDirectory(path.dirname(older));
-      yield* fs.writeFileString(older, "", { mode: 0o755 });
-      yield* fs.symlink(path.join(root, ".agentvela"), alias);
-      yield* fs.writeFileString(
-        link,
-        posixLauncherScript(path.join(alias, "runtime/versions/0.0.1/agentvela")),
-      );
-      yield* provide(installCli());
-      assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
+        // install.sh can have written the script through a symlinked T3CODE_HOME.
+        yield* fs.makeDirectory(path.dirname(older));
+        yield* fs.writeFileString(older, "", { mode: 0o755 });
+        yield* fs.symlink(path.join(root, ".agentvela"), alias);
+        yield* fs.writeFileString(
+          link,
+          posixLauncherScript(path.join(alias, "runtime/versions/0.0.1/agentvela")),
+        );
+        yield* provide(installCli());
+        assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
 
-      // An empty spot is created exclusively: a file that appears first is kept.
-      yield* fs.remove(link);
-      const racing = installCli().pipe(
-        Effect.provideService(FileSystem.FileSystem, {
-          ...fs,
-          link: (from, to) =>
-            fs
-              .writeFileString(to, "#!/bin/sh\necho raced\n")
-              .pipe(Effect.andThen(fs.link(from, to))),
-        }),
-      );
-      assert.include((yield* provide(racing).pipe(Effect.flip)).message, "Could not write");
-      assert.equal(yield* fs.readFileString(link), "#!/bin/sh\necho raced\n");
-      yield* fs.remove(link);
+        // The command under its former name follows, but never someone else's script.
+        const former = path.join(path.dirname(link), "agentvela");
+        yield* fs.writeFileString(former, posixLauncherScript(older));
+        yield* provide(installCli());
+        assert.equal(yield* fs.readFileString(former), posixLauncherScript(executable));
+        yield* fs.writeFileString(former, "#!/bin/sh\necho mine\n");
+        yield* provide(installCli());
+        assert.equal(yield* fs.readFileString(former), "#!/bin/sh\necho mine\n");
+        yield* fs.remove(former);
 
-      // Windows writes an agentvela.cmd: only over its own, and only for paths cmd can run.
-      const shim = path.join(root, "bin", "agentvela.cmd");
-      const windows = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
-        provide(effect.pipe(Effect.provideService(HostProcess.Platform, "win32")));
-      const desktopShim =
-        '@echo off\r\nrem Written by AgentVela\r\n"C:\\AgentVela\\AgentVela.exe" "x" %*\r\n';
-      yield* fs.writeFileString(shim, desktopShim);
-      const foreignShim = yield* windows(installCli()).pipe(Effect.flip);
-      assert.include(foreignShim.message, "Another agentvela is already at");
-      assert.equal(yield* fs.readFileString(shim), desktopShim);
-      // A user's wrapper that also runs a managed agentvela.exe is still theirs.
-      const wrapper = `@echo off\r\nset FOO=1\r\n"${path.join(runtimeDir, "versions/0.0.1/agentvela.exe")}" %*`;
-      yield* fs.writeFileString(shim, wrapper);
-      yield* windows(installCli()).pipe(Effect.flip);
-      assert.equal(yield* fs.readFileString(shim), wrapper);
-      // A dangling symlink is not free; writing through it would land outside the bin folder.
-      const elsewhere = path.join(root, "elsewhere.cmd");
-      yield* fs.remove(shim);
-      yield* fs.symlink(elsewhere, shim);
-      yield* windows(installCli()).pipe(Effect.flip);
-      assert.isFalse(yield* fs.exists(elsewhere));
-      yield* fs.remove(shim);
-      yield* fs.writeFileString(
-        shim,
-        `@echo off\r\n"${path.join(runtimeDir, "versions/0.0.1/agentvela.exe")}" %*`,
-      );
-      const windowsInstalled = yield* windows(installCli());
-      assert.equal(yield* fs.readFileString(shim), `@echo off\r\n"${executable}" %*`);
-      // A PowerShell command for this window; the saved PATH is left to the user.
-      assert.equal(windowsInstalled.pathCommand, `$env:Path += ';${path.join(root, "bin")}'`);
-      // A shim written through a junctioned T3 home is still ours.
-      const olderExe = path.join(runtimeDir, "versions/0.0.1/agentvela.exe");
-      yield* fs.writeFileString(olderExe, "");
-      const junction = path.join(root, "junction");
-      yield* fs.symlink(path.join(root, ".agentvela"), junction);
-      yield* fs.writeFileString(
-        shim,
-        `@echo off\r\n"${path.join(junction, "runtime/versions/0.0.1/agentvela.exe")}" %*`,
-      );
-      yield* windows(installCli());
-      assert.equal(yield* fs.readFileString(shim), `@echo off\r\n"${executable}" %*`);
-      const unrunnable = yield* windows(
-        installCli().pipe(
-          Effect.provideService(
-            HostProcess.ExecutablePath,
-            path.join(runtimeDir, "versions/100%/agentvela"),
+        // An empty spot is created exclusively: a file that appears first is kept.
+        yield* fs.remove(link);
+        const racing = installCli().pipe(
+          Effect.provideService(FileSystem.FileSystem, {
+            ...fs,
+            link: (from, to) =>
+              fs
+                .writeFileString(to, "#!/bin/sh\necho raced\n")
+                .pipe(Effect.andThen(fs.link(from, to))),
+          }),
+        );
+        assert.include((yield* provide(racing).pipe(Effect.flip)).message, "Could not write");
+        assert.equal(yield* fs.readFileString(link), "#!/bin/sh\necho raced\n");
+        yield* fs.remove(link);
+
+        // Windows writes an agentharbor.cmd: only over its own, and only for paths cmd can run.
+        const shim = path.join(root, "bin", "agentharbor.cmd");
+        const windows = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+          provide(effect.pipe(Effect.provideService(HostProcess.Platform, "win32")));
+        const desktopShim =
+          '@echo off\r\nrem Written by AgentHarbor\r\n"C:\\AgentVela\\AgentVela.exe" "x" %*\r\n';
+        yield* fs.writeFileString(shim, desktopShim);
+        const foreignShim = yield* windows(installCli()).pipe(Effect.flip);
+        assert.include(foreignShim.message, "Another agentharbor is already at");
+        assert.equal(yield* fs.readFileString(shim), desktopShim);
+        // A user's wrapper that also runs a managed agentvela.exe is still theirs.
+        const wrapper = `@echo off\r\nset FOO=1\r\n"${path.join(runtimeDir, "versions/0.0.1/agentvela.exe")}" %*`;
+        yield* fs.writeFileString(shim, wrapper);
+        yield* windows(installCli()).pipe(Effect.flip);
+        assert.equal(yield* fs.readFileString(shim), wrapper);
+        // A dangling symlink is not free; writing through it would land outside the bin folder.
+        const elsewhere = path.join(root, "elsewhere.cmd");
+        yield* fs.remove(shim);
+        yield* fs.symlink(elsewhere, shim);
+        yield* windows(installCli()).pipe(Effect.flip);
+        assert.isFalse(yield* fs.exists(elsewhere));
+        yield* fs.remove(shim);
+        yield* fs.writeFileString(
+          shim,
+          `@echo off\r\n"${path.join(runtimeDir, "versions/0.0.1/agentvela.exe")}" %*`,
+        );
+        const windowsInstalled = yield* windows(installCli());
+        assert.equal(yield* fs.readFileString(shim), `@echo off\r\n"${executable}" %*`);
+        // A PowerShell command for this window; the saved PATH is left to the user.
+        assert.equal(windowsInstalled.pathCommand, `$env:Path += ';${path.join(root, "bin")}'`);
+        // A shim written through a junctioned T3 home is still ours.
+        const olderExe = path.join(runtimeDir, "versions/0.0.1/agentvela.exe");
+        yield* fs.writeFileString(olderExe, "");
+        const junction = path.join(root, "junction");
+        yield* fs.symlink(path.join(root, ".agentvela"), junction);
+        yield* fs.writeFileString(
+          shim,
+          `@echo off\r\n"${path.join(junction, "runtime/versions/0.0.1/agentvela.exe")}" %*`,
+        );
+        yield* windows(installCli());
+        assert.equal(yield* fs.readFileString(shim), `@echo off\r\n"${executable}" %*`);
+        const unrunnable = yield* windows(
+          installCli().pipe(
+            Effect.provideService(
+              HostProcess.ExecutablePath,
+              path.join(runtimeDir, "versions/100%/agentvela"),
+            ),
           ),
-        ),
-      ).pipe(Effect.flip);
-      assert.include(unrunnable.message, "has % or non-ASCII characters");
-    }),
+        ).pipe(Effect.flip);
+        assert.include(unrunnable.message, "has % or non-ASCII characters");
+      }),
   );
 
   it.effect("asks npx users without a t3 command once per minor release and installs on yes", () =>
@@ -263,33 +275,33 @@ it.layer(NodeServices.layer)("agentvela install", (it) => {
       yield* offer(false, { args: ["status", "--json=true"] });
       const globalBin = path.join(root, "global-bin");
       yield* fs.makeDirectory(globalBin);
-      yield* fs.writeFileString(path.join(globalBin, "agentvela"), "");
-      yield* fs.chmod(path.join(globalBin, "agentvela"), 0o755);
+      yield* fs.writeFileString(path.join(globalBin, "agentharbor"), "");
+      yield* fs.chmod(path.join(globalBin, "agentharbor"), 0o755);
       yield* offer(false, { env: { PATH: globalBin } });
       assert.equal(asked, 0);
       assert.isFalse(yield* fs.exists(link));
 
-      // A directory or non-executable file named `agentvela` on PATH is not an installed agentvela.
+      // A directory or non-executable file named `agentharbor` on PATH is not an installed agentharbor.
       const dirBin = path.join(root, "dir-bin");
-      yield* fs.makeDirectory(path.join(dirBin, "agentvela"), { recursive: true });
+      yield* fs.makeDirectory(path.join(dirBin, "agentharbor"), { recursive: true });
       const nonExecBin = path.join(root, "non-exec-bin");
       yield* fs.makeDirectory(nonExecBin);
-      yield* fs.writeFileString(path.join(nonExecBin, "agentvela"), "");
+      yield* fs.writeFileString(path.join(nonExecBin, "agentharbor"), "");
       assert.isFalse(yield* offer(undefined, { env: { PATH: dirBin } }));
       assert.equal(asked, 1);
       assert.isFalse(yield* offer(undefined, { env: { PATH: nonExecBin } }));
       assert.equal(asked, 2);
       asked = 0;
 
-      // A runner's own .bin on PATH, even found through a bare launcher record, is not an installed agentvela.
+      // A runner's own .bin on PATH, even found through a bare launcher record, is not an installed agentharbor.
       const npxBin = path.join(npmPackage, "../.bin");
       const pnpmBin = path.join(root, ".cache/pnpm/dlx/abc/node_modules/.bin");
       for (const bin of [npxBin, pnpmBin]) {
         yield* fs.makeDirectory(bin, { recursive: true });
-        yield* fs.writeFileString(path.join(bin, "agentvela"), "");
-        yield* fs.chmod(path.join(bin, "agentvela"), 0o755);
+        yield* fs.writeFileString(path.join(bin, "agentharbor"), "");
+        yield* fs.chmod(path.join(bin, "agentharbor"), 0o755);
       }
-      yield* fs.writeFileString(path.join(runtimeDir, "launchers"), "agentvela\n");
+      yield* fs.writeFileString(path.join(runtimeDir, "launchers"), "agentharbor\n");
       assert.isFalse(yield* offer(undefined, { env: { PATH: `${npxBin}:${pnpmBin}` } }));
       assert.equal(asked, 1);
       assert.isFalse(yield* fs.exists(path.join(runtimeDir, "install-prompt-declined")));

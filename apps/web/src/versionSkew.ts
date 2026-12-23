@@ -77,7 +77,7 @@ export function resolveVersionMismatch(
     clientVersion: normalizedClientVersion,
     serverVersion: normalizedServerVersion,
     hint: resolve(
-      msg("Version mismatch. Try syncing the client and server to the same AgentVela version."),
+      msg("Version mismatch. Try syncing the client and server to the same AgentHarbor version."),
     ),
   };
 }
@@ -106,7 +106,7 @@ export function manualServerUpdateCommand(
   installation?: ServerInstallation,
 ): string {
   // AgentVela is not published to npm: the `t3` package there is the upstream project.
-  if (installation?.kind !== "t3-launcher") return `agentvela update ${targetVersion}`;
+  if (installation?.kind !== "t3-launcher") return `agentharbor update ${targetVersion}`;
   const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
   // An inherited T3CODE_HOME would otherwise send the update to a home the launcher is not in.
   return `${quote(installation.launcher)} update --base-dir ${quote(installation.baseDir)} ${targetVersion}`;

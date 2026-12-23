@@ -335,7 +335,7 @@ export function makeCursorAgentOptions(input: {
   const policy = cursorRuntimeAgentPolicy(input.runtimePolicy, input.platform);
   return {
     model: cursorSdkModelSelection(input.modelSelection, input.models, input.sdkModels),
-    name: `AgentVela ${input.threadId}`,
+    name: `AgentHarbor ${input.threadId}`,
     mode: input.runtimePolicy.interactionMode === "plan" ? "plan" : "agent",
     ...(input.apiKey === undefined ? {} : { apiKey: input.apiKey }),
     local: {
@@ -372,7 +372,7 @@ function cursorBlockedMcpServersNotice(servers: ReadonlyArray<string>): string {
   return [
     ...(servers.includes(T3_MCP_SERVER)
       ? [
-          "Your Cursor team's MCP policy blocks AgentVela's MCP server, so Cursor runs in this thread without AgentVela tools such as delegation, thread tools, and device control. A Cursor team admin can allow the t3-code server.",
+          "Your Cursor team's MCP policy blocks AgentHarbor's MCP server, so Cursor runs in this thread without AgentHarbor tools such as delegation, thread tools, and device control. A Cursor team admin can allow the t3-code server.",
         ]
       : []),
     ...(others.length === 0

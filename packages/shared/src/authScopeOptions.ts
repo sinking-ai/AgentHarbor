@@ -98,19 +98,19 @@ export const AUTH_SCOPE_OPTIONS: ReadonlyArray<{
   },
   {
     scope: AuthRelayReadScope,
-    title: msg("View AgentVela Connect"),
-    description: msg("Check this environment's AgentVela Connect status."),
+    title: msg("View AgentHarbor Connect"),
+    description: msg("Check this environment's AgentHarbor Connect status."),
   },
   {
     scope: AuthRelayWriteScope,
-    title: msg("Manage AgentVela Connect"),
-    description: msg("Change AgentVela Connect settings or unlink this environment."),
+    title: msg("Manage AgentHarbor Connect"),
+    description: msg("Change AgentHarbor Connect settings or unlink this environment."),
   },
   {
     scope: AuthRelayConfigureScope,
-    title: msg("Configure AgentVela Connect (admin)"),
+    title: msg("Configure AgentHarbor Connect (admin)"),
     description: msg(
-      "Set up or replace the AgentVela Connect server, including its trusted pairing credential issuer.",
+      "Set up or replace the AgentHarbor Connect server, including its trusted pairing credential issuer.",
     ),
   },
 ];

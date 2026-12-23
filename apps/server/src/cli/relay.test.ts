@@ -297,10 +297,10 @@ describe("t3 relay and t3 up --relay CLI", () => {
       ]);
       expect(installs).toBe(1);
       assert.include(upOut.join("\n"), `${relay.url}/e/fedcba9876543210`);
-      assert.match(upOut.join("\n"), /AgentVela Connect +on · /);
+      assert.match(upOut.join("\n"), /AgentHarbor Connect +on · /);
       assert.include(
         upOut.join("\n"),
-        "Open your AgentVela Connect server's web UI on another device",
+        "Open your AgentHarbor Connect server's web UI on another device",
       );
     }).pipe(Effect.scoped, Effect.provide(layerBase)),
   );

@@ -13,7 +13,7 @@ export function printCliVersion(): void {
   const { version } = packageJson;
   process.stdout.write(
     color
-      ? `\x1b[1magentvela\x1b[0m \x1b[2mv\x1b[0m\x1b[1m${version}\x1b[0m\n`
-      : `agentvela v${version}\n`,
+      ? `\x1b[1magentharbor\x1b[0m \x1b[2mv\x1b[0m\x1b[1m${version}\x1b[0m\n`
+      : `agentharbor v${version}\n`,
   );
 }

@@ -34,7 +34,7 @@ import {
   signEd25519Jwt,
 } from "./testHelpers.ts";
 
-describe("AgentVela Relay control plane & lifecycle", () => {
+describe("AgentHarbor Relay control plane & lifecycle", () => {
   it.live(
     "runs control-plane, enrollment, SSE, DPoP broker, static UI, fencing, and admin kick",
     () =>

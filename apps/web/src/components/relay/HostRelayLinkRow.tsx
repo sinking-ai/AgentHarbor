@@ -58,7 +58,7 @@ export function HostRelayLinkRow({
       <SettingsRow
         title={AGENTVELA_CONNECT_NAME}
         description={gt(
-          "To edit these settings, pair this connection with both View AgentVela Connect and Manage AgentVela Connect permissions.",
+          "To edit these settings, pair this connection with both View AgentHarbor Connect and Manage AgentHarbor Connect permissions.",
         )}
       />
     );
@@ -79,14 +79,14 @@ export function HostRelayLinkRow({
       toastManager.add({
         type: "success",
         title: enabled
-          ? gt("Host linked to AgentVela Connect")
-          : gt("Host unlinked from AgentVela Connect"),
+          ? gt("Host linked to AgentHarbor Connect")
+          : gt("Host unlinked from AgentHarbor Connect"),
       });
     } else {
       toastManager.add({
         type: "error",
         title: enabled ? gt("Could not link host") : gt("Could not unlink host"),
-        description: formatAtomFailure(res, gt("AgentVela Connect update failed."), resolve),
+        description: formatAtomFailure(res, gt("AgentHarbor Connect update failed."), resolve),
       });
     }
   };
@@ -151,11 +151,11 @@ export function HostRelayLinkRow({
         title={AGENTVELA_CONNECT_NAME}
         description={
           !urlState.relayUrl
-            ? gt("Set your AgentVela Connect server URL and sign in to expose this environment.")
+            ? gt("Set your AgentHarbor Connect server URL and sign in to expose this environment.")
             : !isSignedIn && !linked
-              ? gt("Sign in to your AgentVela Connect server to link this environment.")
+              ? gt("Sign in to your AgentHarbor Connect server to link this environment.")
               : linked
-                ? gt("Outbound tunnel from this host to your AgentVela Connect server.")
+                ? gt("Outbound tunnel from this host to your AgentHarbor Connect server.")
                 : gt("Link this host to accept remote Web, Desktop, and Mobile connections.")
         }
         status={tunnelStatusLine}
@@ -178,7 +178,7 @@ export function HostRelayLinkRow({
                 </Button>
               ) : null}
               <Switch
-                aria-label={gt("Turn on AgentVela Connect")}
+                aria-label={gt("Turn on AgentHarbor Connect")}
                 checked={linked}
                 disabled={busy || !canToggleLink || hostStatus.isPending}
                 onCheckedChange={(checked) => void handleToggleLink(Boolean(checked))}
@@ -192,7 +192,7 @@ export function HostRelayLinkRow({
           id="connect-device-approval"
           title={gt("Require approval for new devices")}
           description={gt(
-            "Devices that sign in to your AgentVela Connect account wait until someone already connected here approves them.",
+            "Devices that sign in to your AgentHarbor Connect account wait until someone already connected here approves them.",
           )}
           control={
             <Switch

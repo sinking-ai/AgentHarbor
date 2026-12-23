@@ -5,6 +5,7 @@ import {
   type ModelSelection,
   ProjectId,
   ProviderInstanceId,
+  isRuntimeModeAbove,
   type RunId,
   ThreadId,
 } from "@t3tools/contracts";
@@ -206,6 +207,8 @@ const make = Effect.gen(function* () {
           reason: `Project ${input.project} has no default model. Give the agent step a \`model\`.`,
         });
       }
+      const asked = input.launch?.runtimeMode ?? defaults.defaultRuntimeMode;
+      const ceiling = settings.managedPolicy?.limits?.maxRuntimeMode;
       const launched = yield* launches
         .launch({
           commandId,
@@ -214,7 +217,7 @@ const make = Effect.gen(function* () {
           title: input.title,
           titleRenamed: true,
           modelSelection,
-          runtimeMode: input.launch?.runtimeMode ?? defaults.defaultRuntimeMode,
+          runtimeMode: ceiling && isRuntimeModeAbove(asked, ceiling) ? ceiling : asked,
           interactionMode: input.launch?.interactionMode ?? "default",
           workspaceStrategy: input.launch?.workspace ?? { type: "root" },
           initialMessage: { messageId, text: input.prompt, attachments: [], ...outputSchema },

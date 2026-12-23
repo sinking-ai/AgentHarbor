@@ -87,7 +87,7 @@ it.effect.each([
       yield* fs.makeDirectory(path.dirname(installed), { recursive: true });
       yield* fs.symlink(exe("1.0.0"), installed);
       yield* fs.makeDirectory(path.dirname(recordedLauncher), { recursive: true });
-      const alias = path.join(root, "agentvela-home");
+      const alias = path.join(root, "agentharbor-home");
       yield* fs.symlink(baseDir, alias);
       const launcherTarget =
         launcherHome === "service spelling"
@@ -287,6 +287,12 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
         yield* fs.writeFileString(installed, posixLauncherScript(exe("1.5.0")), { mode: 0o755 });
         yield* fs.makeDirectory(path.dirname(onPath), { recursive: true });
         yield* fs.symlink(exe("1.0.0"), onPath);
+        const renamed = [installed, onPath].map((file) =>
+          path.join(path.dirname(file), "agentharbor"),
+        );
+        for (const file of renamed) {
+          yield* fs.writeFileString(file, posixLauncherScript(exe("1.0.0")), { mode: 0o755 });
+        }
 
         yield* ServiceLauncherClient.repointLaunchers({ baseDir, targetVersion: "2.0.0" }).pipe(
           Effect.provideService(HostProcess.Environment, {
@@ -299,6 +305,9 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
         // The script is rewritten and the legacy symlink becomes one.
         assert.equal(yield* fs.readFileString(installed), posixLauncherScript(exe("2.0.0")));
         assert.equal(yield* fs.readFileString(onPath), posixLauncherScript(exe("2.0.0")));
+        for (const file of renamed) {
+          assert.equal(yield* fs.readFileString(file), posixLauncherScript(exe("2.0.0")));
+        }
       }).pipe(Effect.provideService(HostProcess.Platform, "linux")),
   );
 
@@ -427,7 +436,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
     }).pipe(Effect.provideService(HostProcess.Platform, "linux")),
   );
 
-  it.effect("passes over a working-directory agentvela the shell cannot run", () =>
+  it.effect("passes over a working-directory agentharbor the shell cannot run", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -440,7 +449,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
         yield* fs.makeDirectory(path.dirname(file), { recursive: true });
         yield* fs.writeFileString(file, "", { mode: 0o755 });
       }
-      // A directory named agentvela in the working directory, which the shell skips.
+      // A directory named agentharbor in the working directory, which the shell skips.
       yield* fs.makeDirectory(path.join(cwd, "agentvela"), { recursive: true });
       yield* fs.makeDirectory(path.dirname(onPath), { recursive: true });
       yield* fs.symlink(exe("1.0.0"), onPath);

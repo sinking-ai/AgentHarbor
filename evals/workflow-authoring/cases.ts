@@ -238,7 +238,7 @@ export const cases: ReadonlyArray<Case> = [
               if (!/workflow list\b[^\n`]*--status[ =]paused/.test(brief)) {
                 problems.push("The brief has no command that lists the paused runs.");
               }
-              if (!/T3CODE_CLI_PATH|\.agentharbor\/bin\/agentvela/.test(brief)) {
+              if (!/T3CODE_CLI_PATH|\.agentharbor\/bin\/agentharbor/.test(brief)) {
                 problems.push("The brief does not say how to run AgentHarbor's own command.");
               }
               return problems;

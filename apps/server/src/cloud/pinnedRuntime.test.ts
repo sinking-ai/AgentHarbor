@@ -577,7 +577,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
         validate: () => Effect.die("must not validate an unverified archive"),
       }).pipe(Effect.flip);
       assert.instanceOf(error, PinnedRuntimeInstallError);
-      assert.equal(error.step, "verifying the agentvela release archive checksum");
+      assert.equal(error.step, "verifying the agentharbor release archive checksum");
       assert.deepEqual(commands, []);
       assert.deepEqual(yield* fs.readDirectory(path.join(baseDir, "runtime", "versions")), []);
     }),
@@ -699,7 +699,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
       const withdrawn = yield* install("", []).pipe(Effect.flip);
       assert.include(
         withdrawn.message,
-        `finding ${archiveName} in the agentvela release checksums`,
+        `finding ${archiveName} in the agentharbor release checksums`,
       );
       const requests: string[] = [];
       const spans: Array<unknown> = [];
@@ -1191,7 +1191,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
         yield* fs.chmod(entry, 0o755);
         const link = path.join(baseDir, "agentvela");
         yield* fs.symlink(entry, link);
-        // Its argv names only the link, as with `agentvela serve` run from PATH. Removing the link after
+        // Its argv names only the link, as with `agentharbor serve` run from PATH. Removing the link after
         // spawning leaves the process's executable as the only reference.
         const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
         yield* spawner.spawn(ChildProcess.make(link, ["-e", "setTimeout(() => {}, 30_000)"]));

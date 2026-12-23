@@ -22,7 +22,7 @@ import {
   signEd25519Jwt,
 } from "./testHelpers.ts";
 
-describe("AgentVela Relay HTTP, WebSocket, and Webhook proxy", () => {
+describe("AgentHarbor Relay HTTP, WebSocket, and Webhook proxy", () => {
   it.live(
     "proxies streaming compressed HTTP, credit windows, WebSocket frames, live webhooks, and offline statuses",
     () =>

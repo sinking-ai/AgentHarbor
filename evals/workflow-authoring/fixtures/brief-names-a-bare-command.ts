@@ -11,7 +11,7 @@ export default [
         project: "proj-1",
         brief: [
           "Report what needs attention in this server's workflows. Change nothing.",
-          "List the paused runs with `agentvela workflow list --status paused`.",
+          "List the paused runs with `agentharbor workflow list --status paused`.",
           "The workflow files are in `~/.agentharbor/workflows/`.",
         ].join("\n"),
       });

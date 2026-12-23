@@ -82,7 +82,7 @@ function mapRelayClientError(error: unknown): RelayApiClientError {
           val.message ??
           val.reason ??
           val.code ??
-          "AgentVela Connect request failed.");
+          "AgentHarbor Connect request failed.");
     return new RelayApiClientError({
       status: statusFromRelayErrorTag(val._tag),
       code: val.code ?? null,
@@ -108,7 +108,7 @@ function mapRelayClientError(error: unknown): RelayApiClientError {
     reason: null,
     detail: null,
     traceId: null,
-    message: "AgentVela Connect request failed.",
+    message: "AgentHarbor Connect request failed.",
   });
 }
 
@@ -123,7 +123,7 @@ function makeClient(relayUrl: string) {
         detail: null,
         traceId: null,
         message:
-          "AgentVela Connect server URL must use https://, or http:// on loopback, RFC1918 LAN, or Tailscale.",
+          "AgentHarbor Connect server URL must use https://, or http:// on loopback, RFC1918 LAN, or Tailscale.",
       }),
     );
   }

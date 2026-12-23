@@ -146,7 +146,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
     }).catch(() => null);
     if (opened === null) {
       openedLinkKeys.delete(locationKey);
-      setState({ status: "failed", message: gt("AgentVela could not open a new thread.") });
+      setState({ status: "failed", message: gt("AgentHarbor could not open a new thread.") });
       return;
     }
     setState({ status: "opened" });
@@ -232,7 +232,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
       setState({
         status: "failed",
         message: gt(
-          "This machine cannot clone from a link. Update AgentVela on it, or clone the repository from the command palette.",
+          "This machine cannot clone from a link. Update AgentHarbor on it, or clone the repository from the command palette.",
         ),
       });
       return;

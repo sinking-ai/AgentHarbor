@@ -1,3 +1,4 @@
+import { CLI_COMMAND, cliLauncherName, cliLauncherNames } from "@t3tools/shared/cliCommand";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { pathSetupCommand, resolveCommandPath } from "@t3tools/shared/shell";
 import * as Console from "effect/Console";
@@ -20,6 +21,7 @@ import {
   writePosixLauncher,
 } from "../cloud/pinnedRuntime.ts";
 import { detectCliRunner, resolveCliCommand, resolveEntryPath } from "./invocation.ts";
+import { ownsLauncher } from "./uninstall.ts";
 
 export class CliInstallError extends Schema.TaggedError<CliInstallError>()("CliInstallError", {
   reason: Schema.String,
@@ -43,7 +45,7 @@ const standaloneRuntime = Effect.gen(function* () {
   return Option.some({ executable, versionsDir, runtimeDir });
 });
 
-/** Installs this runtime as the `agentvela` command the way the install scripts do, replacing only our own launcher. */
+/** Installs this runtime as the `agentharbor` command the way the install scripts do, replacing only our own launcher. */
 export const installCli = Effect.fn("cli.install.install")(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -57,21 +59,21 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
       ? "irm https://raw.githubusercontent.com/sinking-ai/AgentHarbor/main/scripts/install.ps1 | iex"
       : "curl -fsSL https://raw.githubusercontent.com/sinking-ai/AgentHarbor/main/scripts/install.sh | sh";
     return yield* new CliInstallError({
-      reason: `Only the standalone agentvela can install itself. Use \`${script}\`, or Settings in the desktop app.`,
+      reason: `Only the standalone agentharbor can install itself. Use \`${script}\`, or Settings in the desktop app.`,
     });
   }
   const { executable, versionsDir, runtimeDir } = runtime.value;
   // cmd.exe expands `%` and reads the shim in the OEM code page, so such a path would not run.
   if (windows && /[%\u0080-\uffff]/.test(executable)) {
     return yield* new CliInstallError({
-      reason: `An agentvela.cmd cannot run ${executable}, because the path has % or non-ASCII characters. Run it by that full path, or install again with T3CODE_HOME set to a folder without those characters.`,
+      reason: `An agentharbor.cmd cannot run ${executable}, because the path has % or non-ASCII characters. Run it by that full path, or install again with T3CODE_HOME set to a folder without those characters.`,
     });
   }
   // Absolute, so the PATH hint never adds a folder that changes with the working directory.
   const binDir = path.resolve(
     environment.T3CODE_INSTALL_BIN_DIR?.trim() || path.join(home, ".local", "bin"),
   );
-  const name = windows ? "agentvela.cmd" : "agentvela";
+  const name = cliLauncherName(platform);
   const link = path.join(binDir, name);
   const failed = (reason: string) => (cause: unknown) => new CliInstallError({ reason, cause });
 
@@ -124,22 +126,28 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
     )
   ) {
     return yield* new CliInstallError({
-      reason: `Another agentvela is already at ${link}. Remove it, then run this again.`,
+      reason: `Another agentharbor is already at ${link}. Remove it, then run this again.`,
     });
   }
 
   yield* fs
     .makeDirectory(binDir, { recursive: true })
     .pipe(Effect.mapError(failed(`Could not create ${binDir}.`)));
+  const writeLauncher = (launcher: string, exclusive: boolean) =>
+    (windows
+      ? fs.writeFileString(
+          launcher,
+          `@echo off\r\n"${executable}" %*`,
+          exclusive ? { flag: "wx" } : {},
+        )
+      : writePosixLauncher({ launcher, executable, exclusive })
+    ).pipe(Effect.mapError(failed(`Could not write ${launcher}.`)));
   // An empty spot is created exclusively, so a file that appears after the check above is kept.
-  if (windows) {
-    yield* fs
-      .writeFileString(link, `@echo off\r\n"${executable}" %*`, occupied ? {} : { flag: "wx" })
-      .pipe(Effect.mapError(failed(`Could not write ${link}.`)));
-  } else {
-    yield* writePosixLauncher({ launcher: link, executable, exclusive: !occupied }).pipe(
-      Effect.mapError(failed(`Could not write ${link}.`)),
-    );
+  yield* writeLauncher(link, !occupied);
+  // Left alone, a launcher under the former name would keep running an older version.
+  for (const former of cliLauncherNames(platform).slice(1)) {
+    const launcher = path.join(binDir, former);
+    if (yield* ownsLauncher(launcher, versionsDir)) yield* writeLauncher(launcher, false);
   }
 
   // Pruning keeps what recorded launchers point at; a background service cannot see binDir otherwise.
@@ -173,7 +181,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
       if ((windows || absolute) && same(entry)) return null;
       const dir = absolute ? entry : windows || !cwd ? undefined : path.resolve(cwd, entry);
       if (dir === undefined || detectCliRunner(`${dir}/`) !== null) continue;
-      for (const name of windows ? ["agentvela.cmd", "agentvela.exe"] : ["agentvela"]) {
+      for (const name of windows ? [`${CLI_COMMAND}.cmd`, `${CLI_COMMAND}.exe`] : [CLI_COMMAND]) {
         const candidate = path.join(dir, name);
         if (!(yield* resolveCommandPath(candidate, { env: environment }))) continue;
         if (windows) return candidate;
@@ -185,7 +193,7 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
     }
     return undefined;
   });
-  // null: this launcher runs first; a path: another agentvela does; undefined: no agentvela on PATH.
+  // null: this launcher runs first; a path: another agentharbor does; undefined: no agentharbor on PATH.
   const found = yield* firstOther;
   return {
     link,
@@ -215,15 +223,15 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
 const reportInstalled = Effect.fn("cli.install.report")(function* (
   installed: Effect.Success<ReturnType<typeof installCli>>,
 ) {
-  yield* Console.log(`Installed agentvela ${packageJson.version} at ${installed.link}.`);
+  yield* Console.log(`Installed agentharbor ${packageJson.version} at ${installed.link}.`);
   if (installed.shadowedBy !== undefined) {
     return yield* Console.log(
-      `Another agentvela at ${installed.shadowedBy} runs first, so run ${installed.link} to use this one.`,
+      `Another agentharbor at ${installed.shadowedBy} runs first, so run ${installed.link} to use this one.`,
     );
   }
-  if (installed.onPath) return yield* Console.log("Run `agentvela` to get started.");
+  if (installed.onPath) return yield* Console.log("Run `agentharbor` to get started.");
   if (installed.pathCommand === undefined) {
-    return yield* Console.log(`Add ${installed.binDir} to your PATH, then run \`agentvela\`.`);
+    return yield* Console.log(`Add ${installed.binDir} to your PATH, then run \`agentharbor\`.`);
   }
   if ((yield* HostProcess.Platform) === "win32") {
     yield* Console.log(
@@ -231,16 +239,16 @@ const reportInstalled = Effect.fn("cli.install.report")(function* (
     );
     yield* Console.log(`  ${installed.pathCommand}`);
     return yield* Console.log(
-      "Then run `agentvela`. For new windows, add the folder to your PATH.",
+      "Then run `agentharbor`. For new windows, add the folder to your PATH.",
     );
   }
   yield* Console.log(`${installed.binDir} is not on your PATH yet. Add it with:`);
   yield* Console.log(`  ${installed.pathCommand}`);
-  yield* Console.log("Then open a new terminal and run `agentvela`.");
+  yield* Console.log("Then open a new terminal and run `agentharbor`.");
 });
 
 export const installCommand = Command.make("install").pipe(
-  Command.withDescription("Install this version as the `agentvela` command."),
+  Command.withDescription("Install this version as the `agentharbor` command."),
   Command.withHandler(() => installCli().pipe(Effect.flatMap(reportInstalled))),
 );
 
@@ -286,7 +294,7 @@ export const isForegroundPs = (output: string) => {
 };
 
 /**
- * A background job (`agentvela serve &`) that reads the terminal is stopped by the shell, so only
+ * A background job (`agentharbor serve &`) that reads the terminal is stopped by the shell, so only
  * the terminal's foreground process group may prompt. Unknown counts as background.
  */
 export const inTerminalForeground = Effect.gen(function* () {
@@ -344,13 +352,13 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
   // Any t3 already installed means no prompt: ours (even when off PATH) or another on PATH.
   // Runners put their own cache's node_modules/.bin on PATH, so skip those.
   const windows = platform === "win32";
-  const names = windows ? ["agentvela.cmd", "agentvela.exe"] : ["agentvela"];
+  const names = windows ? [`${CLI_COMMAND}.cmd`, `${CLI_COMMAND}.exe`] : [CLI_COMMAND];
   const launchers = yield* fs
     .readFileString(path.join(runtimeDir, "launchers"))
     .pipe(Effect.orElseSucceed(() => ""));
   const candidates = [
     ...launchers.split(/\r?\n/).filter((launcher) => path.isAbsolute(launcher)),
-    path.join(path.dirname(runtimeDir), "bin", windows ? "agentvela.cmd" : "agentvela"),
+    ...cliLauncherNames(platform).map((name) => path.join(path.dirname(runtimeDir), "bin", name)),
     ...(environment.PATH ?? environment.Path ?? "")
       .split(windows ? ";" : ":")
       .filter(
@@ -373,7 +381,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
   const answer = yield* input.confirm.pipe(Effect.timeoutOption(PROMPT_TIMEOUT));
   if (Option.isNone(answer)) {
     yield* saveDecline;
-    yield* Console.log(`\nNo answer, so agentvela was not installed. ${installHint}\n`);
+    yield* Console.log(`\nNo answer, so agentharbor was not installed. ${installHint}\n`);
     return true;
   }
   if (answer.value === undefined) return false;
@@ -385,7 +393,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
   yield* installCli().pipe(
     Effect.flatMap(reportInstalled),
     Effect.catch((error) =>
-      Effect.andThen(saveDecline, Console.error(`Could not install agentvela: ${error.message}`)),
+      Effect.andThen(saveDecline, Console.error(`Could not install agentharbor: ${error.message}`)),
     ),
   );
   yield* Console.log("");
@@ -394,7 +402,7 @@ export const offerCliInstall = Effect.fn("cli.install.offer")(function* <E, R, E
 
 export const confirmCliInstall = Prompt.run(
   Prompt.Confirm({
-    message: "Install the agentvela command? Then you can run `agentvela` directly.",
+    message: "Install the agentharbor command? Then you can run `agentharbor` directly.",
     initial: true,
   }),
 ).pipe(Effect.catchTags({ QuitError: () => Effect.void }));

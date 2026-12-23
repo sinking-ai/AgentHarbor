@@ -148,7 +148,7 @@ export const buildInitialDshProviderSnapshot = Effect.fn("DshStatus.buildInitial
         auth: { status: "unknown" },
         message: settings.enabled
           ? "Checking DeepSeek Harness CLI availability..."
-          : "DeepSeek Harness is disabled in AgentVela settings.",
+          : "DeepSeek Harness is disabled in AgentHarbor settings.",
       },
     });
   },
@@ -249,7 +249,7 @@ export const checkDshProviderStatus = Effect.fn("DshStatus.checkProviderStatus")
         version: null,
         status: "warning",
         auth: { status: "unknown" },
-        message: "DeepSeek Harness is disabled in AgentVela settings.",
+        message: "DeepSeek Harness is disabled in AgentHarbor settings.",
       },
     });
   }

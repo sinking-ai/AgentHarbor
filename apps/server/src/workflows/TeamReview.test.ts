@@ -96,6 +96,7 @@ it.effect("pins the project revision and refuses disabled hosts and missing proj
 
 const fixture = Effect.fn("TeamReviewTest.fixture")(function* (
   unfinished: ReadonlyArray<{ readonly workflow: string; readonly version: number }> = [],
+  earlierVersion = 2,
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -104,7 +105,7 @@ const fixture = Effect.fn("TeamReviewTest.fixture")(function* (
     path.resolve(import.meta.dirname, "../../../../examples/workflows/team-review.ts"),
   );
   const earlier = yield* fs.readFileString(
-    path.join(import.meta.dirname, "fixtures/team-review.v1.txt"),
+    path.join(import.meta.dirname, `fixtures/team-review.v${earlierVersion}.txt`),
   );
   const starts: Array<Parameters<Workflows.Workflows["Service"]["start"]>> = [];
   const engine = Workflows.Workflows.of({
@@ -144,15 +145,15 @@ it.effect(
         Array(2).fill([
           "team-review",
           { project, baseRef, task, tester },
-          { idempotencyKey: "team-review:" + requestId, version: 2 },
+          { idempotencyKey: "team-review:" + requestId, version: 3 },
         ]),
       );
     }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
 );
 
-it.effect("replaces an untouched template from an earlier release, never an edited one", () =>
+it.effect.each([1, 2])("replaces an untouched v%s template, never an edited one", (version) =>
   Effect.gen(function* () {
-    const { fs, file, template, earlier, starts, open } = yield* fixture();
+    const { fs, file, template, earlier, starts, open } = yield* fixture([], version);
     yield* fs.writeFileString(file, earlier + "\n// local changes");
     const definitions = yield* open;
     const review = definitions.review({ ...input, template });
@@ -168,7 +169,7 @@ it.effect("replaces an untouched template from an earlier release, never an edit
 it.effect("keeps an earlier template its unfinished runs need, and says what to do", () =>
   Effect.gen(function* () {
     const { fs, file, template, earlier, starts, open } = yield* fixture([
-      { workflow: "team-review", version: 1 },
+      { workflow: "team-review", version: 2 },
     ]);
     yield* fs.writeFileString(file, earlier);
     const definitions = yield* open;

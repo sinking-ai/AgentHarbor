@@ -135,7 +135,7 @@ export function LinkedEnvironmentsSettings({
         <SettingsRow
           title={gt("No linked environments")}
           description={gt(
-            "Link another machine running AgentVela, such as a VPS, so agents here can launch and drive threads there.",
+            "Link another machine running AgentHarbor, such as a VPS, so agents here can launch and drive threads there.",
           )}
         />
       ) : (
@@ -623,7 +623,7 @@ export function LinkEnvironmentDialog({
                   onChange={(event) => setPasted({ key: targetKey, code: event.target.value })}
                   placeholder={
                     machine === null
-                      ? gt("From Sharing & access there, or agentvela pair")
+                      ? gt("From Sharing & access there, or agentharbor pair")
                       : gt("Paste the code")
                   }
                   disabled={busy}
@@ -734,7 +734,7 @@ export function useForgetPeerLink(environmentId: EnvironmentId, link: PeerLinkSu
           type: "warning",
           title: gt("{label} did not answer", { label: link.label }),
           description: gt(
-            "Revoke \"AgentVela · …\" in {label}''s Sharing & access to end the session there too.",
+            "Revoke \"AgentHarbor · …\" in {label}''s Sharing & access to end the session there too.",
             { label: link.label },
           ),
         });

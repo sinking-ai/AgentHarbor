@@ -68,7 +68,7 @@ export class ManagedRelayDpopKeyLoadError extends Schema.TaggedError<ManagedRela
   }
 
   get i18nMessage(): MarkedText {
-    return [msg("Could not load the AgentVela Connect DPoP proof key.")];
+    return [msg("Could not load the AgentHarbor Connect DPoP proof key.")];
   }
 }
 
@@ -131,15 +131,15 @@ export type ManagedRelayRequestActivity = typeof ManagedRelayRequestActivity.Typ
 
 const REQUEST_TIMED_OUT_TEXT: Record<ManagedRelayRequestActivity, string> = {
   "Relay DPoP access token exchange": msg("Relay DPoP access token exchange timed out."),
-  "Relay environment listing": msg("AgentVela Connect environment listing timed out."),
+  "Relay environment listing": msg("AgentHarbor Connect environment listing timed out."),
   "Relay client device listing": msg("Relay client device listing timed out."),
   "Relay environment link challenge": msg("Relay environment link challenge timed out."),
   "Relay environment linking": msg("Relay environment linking timed out."),
-  "Relay environment unlinking": msg("AgentVela Connect environment unlinking timed out."),
+  "Relay environment unlinking": msg("AgentHarbor Connect environment unlinking timed out."),
   "Relay environment status request": msg(
-    "AgentVela Connect environment status request timed out.",
+    "AgentHarbor Connect environment status request timed out.",
   ),
-  "Relay environment connection": msg("AgentVela Connect environment connection timed out."),
+  "Relay environment connection": msg("AgentHarbor Connect environment connection timed out."),
   "Relay mobile device registration": msg("Relay mobile device registration timed out."),
   "Relay mobile device unregistration": msg("Relay mobile device unregistration timed out."),
   "Relay Live Activity registration": msg("Relay Live Activity registration timed out."),
@@ -177,7 +177,7 @@ export class ManagedRelayUrlInvalidError extends Schema.TaggedError<ManagedRelay
   }
 
   get i18nMessage(): MarkedText {
-    return [msg("Invalid AgentVela Connect server URL.")];
+    return [msg("Invalid AgentHarbor Connect server URL.")];
   }
 }
 
@@ -190,8 +190,8 @@ const REQUEST_FAILED_TEXT: Record<
     failedWithDetail: msg("Could not exchange relay DPoP access token:"),
   },
   "list relay-managed environments": {
-    failed: msg("Could not list AgentVela Connect environments."),
-    failedWithDetail: msg("Could not list AgentVela Connect environments:"),
+    failed: msg("Could not list AgentHarbor Connect environments."),
+    failedWithDetail: msg("Could not list AgentHarbor Connect environments:"),
   },
   "list relay client devices": {
     failed: msg("Could not list relay client devices."),
@@ -206,16 +206,16 @@ const REQUEST_FAILED_TEXT: Record<
     failedWithDetail: msg("Could not link relay environment:"),
   },
   "unlink relay environment": {
-    failed: msg("Could not unlink the environment from AgentVela Connect."),
-    failedWithDetail: msg("Could not unlink the environment from AgentVela Connect:"),
+    failed: msg("Could not unlink the environment from AgentHarbor Connect."),
+    failedWithDetail: msg("Could not unlink the environment from AgentHarbor Connect:"),
   },
   "get relay environment status": {
-    failed: msg("Could not get environment status from AgentVela Connect."),
-    failedWithDetail: msg("Could not get environment status from AgentVela Connect:"),
+    failed: msg("Could not get environment status from AgentHarbor Connect."),
+    failedWithDetail: msg("Could not get environment status from AgentHarbor Connect:"),
   },
   "connect relay environment": {
-    failed: msg("Could not connect to the environment through AgentVela Connect."),
-    failedWithDetail: msg("Could not connect to the environment through AgentVela Connect:"),
+    failed: msg("Could not connect to the environment through AgentHarbor Connect."),
+    failedWithDetail: msg("Could not connect to the environment through AgentHarbor Connect:"),
   },
   "register relay mobile device": {
     failed: msg("Could not register relay mobile device."),
@@ -316,7 +316,7 @@ export class ManagedRelayRequestProofCreationError extends Schema.TaggedError<Ma
   }
 
   get i18nMessage(): MarkedText {
-    return [msg("Could not create the AgentVela Connect request DPoP proof.")];
+    return [msg("Could not create the AgentHarbor Connect request DPoP proof.")];
   }
 }
 

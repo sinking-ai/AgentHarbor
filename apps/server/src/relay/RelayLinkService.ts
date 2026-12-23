@@ -136,7 +136,7 @@ export const layer = Layer.effect(
       if (normalizedUrl === null) {
         return yield* new RelayLinkBadRequestError({
           message:
-            "AgentVela Connect server URL must use https://, or http:// on loopback, RFC1918 LAN, or Tailscale.",
+            "AgentHarbor Connect server URL must use https://, or http:// on loopback, RFC1918 LAN, or Tailscale.",
         });
       }
       const [environmentId, descriptor, now, jti] = yield* Effect.all([
@@ -200,7 +200,7 @@ export const layer = Layer.effect(
       );
       if (Option.isNone(link)) {
         return yield* new RelayLinkBadRequestError({
-          message: "This environment is not linked to an AgentVela Connect server.",
+          message: "This environment is not linked to an AgentHarbor Connect server.",
         });
       }
       yield* tunnelClient.configure(link.value);

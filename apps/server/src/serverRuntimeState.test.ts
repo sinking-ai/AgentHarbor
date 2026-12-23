@@ -423,8 +423,8 @@ describe("server ownership", () => {
           assert.equal(result.failure._tag, "OlderBootServiceError");
           assert.equal(Runtime.getErrorExitCode(result.failure), 78);
           assert.include(result.failure.message, t3Home);
-          assert.include(result.failure.message, "agentvela update");
-          assert.include(result.failure.message, "agentvela service restart");
+          assert.include(result.failure.message, "agentharbor update");
+          assert.include(result.failure.message, "agentharbor service restart");
           assert.include(result.failure.message, "No server was stopped");
         }
       }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),

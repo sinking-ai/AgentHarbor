@@ -49,7 +49,8 @@ it("the shipped team review waits for both reports and approval before making an
               world.turns.every(
                 (turn) =>
                   turn.launch?.workspace?.type === "worktree" &&
-                  turn.launch.runtimeMode === "approval-required",
+                  turn.launch.runtimeMode ===
+                    (turn.origin.step === "implement" ? "approval-required" : "auto"),
               ),
             ).toBe(true);
             if (choice === "Implement") {

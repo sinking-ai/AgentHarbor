@@ -47,14 +47,14 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))((it) => {
           return yield* describeRunningServer(statePath, current);
         });
 
-      assert.include(yield* describeRunningServer(statePath, installed), "No AgentVela server");
+      assert.include(yield* describeRunningServer(statePath, installed), "No AgentHarbor server");
       assert.include(yield* running(installed), "loaded this policy.");
       assert.include(
         yield* running(yield* loaded("Other Corp")),
         "loaded Other Corp's policy from /etc/agentvela/policy.json",
       );
-      assert.include(yield* running(null), "loaded no policy. Restart AgentVela");
-      assert.include(yield* running(installed, null), "Restart AgentVela to apply");
+      assert.include(yield* running(null), "loaded no policy. Restart AgentHarbor");
+      assert.include(yield* running(installed, null), "Restart AgentHarbor to apply");
       assert.include(yield* running(null, null), "runs without a policy, as installed");
       assert.include(yield* running(undefined), "does not report which policy it loaded");
     }),

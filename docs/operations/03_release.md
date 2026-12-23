@@ -21,7 +21,7 @@
 
 5. Tag the reviewed public commit as `vX.Y.Z`. Verify that the tag, the tested commit and the commit in the app agree. Upload the disk image, the archive, `release-manifest.json` and `SHA256SUMS` to a draft release, and publish it once they are all there. Use the matching changelog section as release notes. Include the platforms tested, how to open an app that is not notarized, and any known limitations. Leave past tags intact.
 
-SSH environments, `agentvela update` and the install scripts look for `AgentVela-X.Y.Z-<platform>` archives and `SHA256SUMS` on the release. They stop with an error on a platform the release does not attach.
+SSH environments, `agentharbor update` and the install scripts look for `AgentVela-X.Y.Z-<platform>` archives and `SHA256SUMS` on the release. They stop with an error on a platform the release does not attach.
 
 Attach only files that were installed and started on their own platform. Without a Developer ID certificate the Mac files are signed ad hoc: macOS blocks the first launch, and may ask again for Keychain access after an update.
 

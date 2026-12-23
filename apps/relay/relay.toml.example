@@ -1,4 +1,4 @@
-# AgentVela Self-Hosted Relay configuration
+# AgentHarbor Self-Hosted Relay configuration
 # Override any field via AGENT_VELA_RELAY_* environment variables.
 
 [server]

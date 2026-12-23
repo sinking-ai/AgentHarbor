@@ -165,7 +165,7 @@ it.effect("does not trust a folder without its own .git, even inside a repo at t
   }).pipe(Effect.provide(TestLayer)),
 );
 
-it.effect("defaults triage repository to AgentVela and honors T3CODE_TRIAGE_REPOSITORY_URL", () =>
+it.effect("defaults triage repository to AgentHarbor and honors T3CODE_TRIAGE_REPOSITORY_URL", () =>
   Effect.gen(function* () {
     const { triage, argsList } = yield* makeTriage();
     yield* triage.prepare({ client: {} });

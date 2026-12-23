@@ -47,13 +47,13 @@ export function runServicePreflight(input: {
     return {
       status: "blocked",
       version,
-      // A stale `agentvela` earlier on PATH (an old npm/nvm global) makes `agentvela service install`
+      // A stale `agentharbor` earlier on PATH (an old npm/nvm global) makes `agentharbor service install`
       // reinstall itself and report success, so name the exact install and the path check.
       reason: [
-        `The installed service launcher speaks protocol ${launcherProtocol}, but agentvela@${version} requires protocol ${SERVICE_LAUNCHER_PROTOCOL}.`,
+        `The installed service launcher speaks protocol ${launcherProtocol}, but agentharbor@${version} requires protocol ${SERVICE_LAUNCHER_PROTOCOL}.`,
         `On the server machine, install this exact CLI: \`curl -fsSL https://raw.githubusercontent.com/sinking-ai/AgentHarbor/main/scripts/install.sh | T3CODE_VERSION=${version} sh\`.`,
-        `Check that \`agentvela --version\` prints ${version} and that \`which -a agentvela\` lists no older agentvela (such as an npm or nvm install) first, then run \`~/.local/bin/agentvela service install\` (the installer's default path).`,
-        "Updating the desktop app does not update this CLI, and `agentvela service update` only repairs the service with whichever CLI runs it.",
+        `Check that \`agentharbor --version\` prints ${version} and that \`which -a agentharbor\` lists no older agentharbor (such as an npm or nvm install) first, then run \`~/.local/bin/agentharbor service install\` (the installer's default path).`,
+        "Updating the desktop app does not update this CLI, and `agentharbor service update` only repairs the service with whichever CLI runs it.",
       ].join(" "),
     };
   }
@@ -63,7 +63,7 @@ export function runServicePreflight(input: {
     return {
       status: "blocked",
       version,
-      reason: `Could not read this database to confirm agentvela@${version} supports it.`,
+      reason: `Could not read this database to confirm agentharbor@${version} supports it.`,
     };
   }
   const newer = recorded
@@ -73,7 +73,7 @@ export function runServicePreflight(input: {
     return {
       status: "blocked",
       version,
-      reason: `This database has migrations that agentvela@${version} does not know: ${newer.join(", ")}. A newer build wrote them, and running agentvela@${version} on this database is not safe. Stay on the newer release, or wait for a release that includes these migrations.`,
+      reason: `This database has migrations that agentharbor@${version} does not know: ${newer.join(", ")}. A newer build wrote them, and running agentharbor@${version} on this database is not safe. Stay on the newer release, or wait for a release that includes these migrations.`,
     };
   }
 

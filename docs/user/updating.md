@@ -1,4 +1,4 @@
-# Updating AgentVela
+# Updating AgentHarbor
 
 AgentHarbor's desktop app does not check for updates. On an Apple silicon Mac, quit it and [install the new version](./install.md#mac-app) over the old one. macOS blocks the first launch of each version, and may ask again for access to your Keychain. On other systems, pull the new version and build it again.
 
@@ -10,7 +10,7 @@ Desktop and mobile release builds start checking 15 seconds after startup, then 
 
 Available versions produce dismissible tips: one for the client and one combining servers. Tips open the existing client update page or environment list; iOS opens the release notes. As long as an update remains available, the same object can remind you again after 6 hours. Reminder times survive client restarts. Closing a tip does not disable later reminders. Read-only users can see server update information, while installing still requires maintenance permission.
 
-Automatic checks never download, install, or restart anything. Failures stay quiet and retry next cycle, preserving versions already confirmed from the same feed. Manual checks show errors. Checks remain disabled in source/dev builds and honor existing opt-out and managed-policy settings. AgentVela Connect server updates are outside this mechanism.
+Automatic checks never download, install, or restart anything. Failures stay quiet and retry next cycle, preserving versions already confirmed from the same feed. Manual checks show errors. Checks remain disabled in source/dev builds and honor existing opt-out and managed-policy settings. AgentHarbor Connect server updates are outside this mechanism.
 
 Desktop and Server pick the release feed base URL in strict fail-closed precedence:
 
@@ -25,20 +25,20 @@ Mobile uses the update mirror configured in Settings → About, or the default G
 
 Server restarts disconnect active clients temporarily and can interrupt active agents and terminal commands. Saved threads, settings, and project files remain.
 
-**Settings → Maintenance → Continue threads after restarts** is on by default. It resumes supported active threads after an update, crash, or machine restart. Changes are saved to connected environments that support this setting; update older servers first. If a supported environment was offline or has a different value, use **Apply to all** in Settings after it connects. AgentVela must start again on that machine; the setting does not enable automatic startup.
+**Settings → Maintenance → Continue threads after restarts** is on by default. It resumes supported active threads after an update, crash, or machine restart. Changes are saved to connected environments that support this setting; update older servers first. If a supported environment was offline or has a different value, use **Apply to all** in Settings after it connects. AgentHarbor must start again on that machine; the setting does not enable automatic startup.
 
 ## Desktop & connected servers
 
 - **Desktop (Linux AppImage / `.deb`, Windows NSIS `.exe`):** Click **Download** then **Install** in the sidebar update pill or **Settings → About**. The updater verifies SHA-256 before launching the platform update installer.
-- **Desktop (macOS `darwin-arm64` DMG):** Because macOS builds may be unsigned, AgentVela downloads and SHA-256-verifies `AgentVela-<version>-arm64.dmg` into Downloads and opens it in Finder (**Open Installer**) without quitting active desktop backends. Drag `AgentVela.app` into `/Applications` when ready.
-- **CLI & background service (`agentvela`):** Run `agentvela update` (or `agentvela update --version X.Y.Z`) to download, verify `SHA256SUMS`, and install the matching platform archive from the configured release feed.
+- **Desktop (macOS `darwin-arm64` DMG):** Because macOS builds may be unsigned, AgentHarbor downloads and SHA-256-verifies `AgentVela-<version>-arm64.dmg` into Downloads and opens it in Finder (**Open Installer**) without quitting active desktop backends. Drag `AgentVela.app` into `/Applications` when ready.
+- **CLI & background service (`agentharbor`):** Run `agentharbor update` (or `agentharbor update --version X.Y.Z`) to download, verify `SHA256SUMS`, and install the matching platform archive from the configured release feed.
 - **Remote / connected server:** Use **Update server** in the sidebar update pill, **Settings → About**, or Mobile **Settings → Environments**.
 
 ## When versions don't match
 
 A client and server must speak the same orchestration protocol. If they do not, the connection is refused rather than running half-upgraded:
 
-- An app newer than the server is blocked before connecting, with a notice telling you to update AgentVela on the machine named in the notice.
+- An app newer than the server is blocked before connecting, with a notice telling you to update AgentHarbor on the machine named in the notice.
 - A server newer than your app refuses the connection with an update message.
 
 | Action                     | What to do                                                                                                                                                                                      |
@@ -47,11 +47,11 @@ A client and server must speak the same orchestration protocol. If they do not, 
 | **Update the desktop app** | Update the desktop app on the machine running the server, then reopen it if needed.                                                                                                             |
 | **Copy update command**    | Run the command on the named host, then restart the server with your usual options.                                                                                                             |
 
-For a server you started by hand, stop it and start it again afterwards with your usual options such as `--host` or `--tailscale-serve`. Only one server can use an AgentVela home directory (`~/.agentharbor` by default) at a time.
+For a server you started by hand, stop it and start it again afterwards with your usual options such as `--host` or `--tailscale-serve`. Only one server can use an AgentHarbor home directory (`~/.agentharbor` by default) at a time.
 
 ## Providers
 
-**Settings → Providers** shows provider updates for the selected environment. **Update all** updates every outdated provider on every connected environment at once. After a provider CLI update succeeds, AgentVela refreshes model discovery for enabled instances of that provider. Provider updates do not restart active threads.
+**Settings → Providers** shows provider updates for the selected environment. **Update all** updates every outdated provider on every connected environment at once. After a provider CLI update succeeds, AgentHarbor refreshes model discovery for enabled instances of that provider. Provider updates do not restart active threads.
 
 ## Mobile updates
 

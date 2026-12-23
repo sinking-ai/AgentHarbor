@@ -18,9 +18,9 @@ export const checkReachability = createRuntimeCommand(connectionAtomRuntime, {
             status: "unreachable" as const,
             checkedAt: new Date().toISOString(),
             cause: "not_linked" as const,
-            reason: m(msg("Host is not linked to an AgentVela Connect server.")),
+            reason: m(msg("Host is not linked to an AgentHarbor Connect server.")),
             hint: null,
-            fix: m(msg("Turn on AgentVela Connect in Settings or link the host first.")),
+            fix: m(msg("Turn on AgentHarbor Connect in Settings or link the host first.")),
           }
         );
       }),

@@ -69,7 +69,7 @@ describe("isEntrypoint", () => {
   });
 
   it.skipIf(!isLinux)(
-    "sets /proc/<pid>/comm to agentvela without overwriting /proc/<pid>/cmdline",
+    "sets /proc/<pid>/comm to agentharbor without overwriting /proc/<pid>/cmdline",
     () => {
       const dir = makeTempDir();
       try {

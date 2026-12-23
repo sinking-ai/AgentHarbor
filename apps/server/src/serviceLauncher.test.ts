@@ -480,7 +480,7 @@ setInterval(() => {}, 1_000);
         conhostPath: "conhost.exe",
       });
       yield* fs.writeFileString(unitPath, unit);
-      // Task Scheduler's copy: `agentvela doctor` disabled it to keep the service stopped.
+      // Task Scheduler's copy: `agentharbor doctor` disabled it to keep the service stopped.
       let task = disabledServiceTask(unit.replace("1.1.0", "1.0.0"));
       const schtasks = async (...args: ReadonlyArray<string>) => {
         if (args[0] === "/Create") task = decodeServiceUnit(await NodeFSP.readFile(args[2] ?? ""));
@@ -787,7 +787,7 @@ process.exit(0);
 
       yield* Effect.promise(() =>
         expect(runLauncher(root)).rejects.toThrow(
-          "Selected agentvela@1.0.0 runtime is missing or incomplete.",
+          "Selected agentharbor@1.0.0 runtime is missing or incomplete.",
         ),
       );
       assert.equal(yield* fs.readFileString(statePath), contents);
@@ -1012,7 +1012,7 @@ process.exit(0);
       yield* Effect.acquireRelease(
         Effect.sync(() =>
           vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
-            if (String(chunk).includes("owns this AgentVela home")) refused.resolve();
+            if (String(chunk).includes("owns this AgentHarbor home")) refused.resolve();
             return true;
           }),
         ),
@@ -1103,7 +1103,7 @@ process.exit(0);
         yield* Effect.acquireRelease(
           Effect.sync(() =>
             vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
-              if (String(chunk).includes("owns this AgentVela home")) refused.resolve();
+              if (String(chunk).includes("owns this AgentHarbor home")) refused.resolve();
               return true;
             }),
           ),
@@ -1270,7 +1270,7 @@ setInterval(() => {}, 1_000);
       yield* Effect.acquireRelease(
         Effect.sync(() =>
           vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
-            if (String(chunk).includes("owns this AgentVela home")) refused.resolve();
+            if (String(chunk).includes("owns this AgentHarbor home")) refused.resolve();
             return true;
           }),
         ),

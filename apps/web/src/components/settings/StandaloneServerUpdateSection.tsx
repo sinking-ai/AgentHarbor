@@ -112,7 +112,7 @@ export function StandaloneServerUpdateSection() {
       return updateState.errorMessage;
     }
     if (isAvailable) {
-      return gt("AgentVela {version} is available.", { version: latestVersion });
+      return gt("AgentHarbor {version} is available.", { version: latestVersion });
     }
     if (updateState?.status === "up-to-date") {
       return gt("Up to date with the latest release.");

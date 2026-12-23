@@ -2,7 +2,24 @@
 
 [GitHub Releases](https://github.com/sinking-ai/AgentHarbor/releases) · [发布流程 / Release process](docs/operations/03_release.md)
 
-## Unreleased · 待发布
+## [0.1.40](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.40) · 2026-12-23
+
+- **审查报告**。团队审查页直接列出代码审查和测试覆盖的全部发现，做决定前不用再翻会话记录。以前这里只显示每个智能体的开场白。
+- **等待提示**。智能体在等你批准命令或回答问题时，对应阶段会直接标明，不再显示「运行中」。窄窗口里阶段卡片的文字不再溢出。
+- **审查少打扰**。审查代码和测试的两个智能体改用 Auto 模式，常规命令大多不用你批准。修复代码的智能体仍会逐项询问。Claude 和不支持 Auto 的服务商仍可能询问。没有改过的审查模板会自动换新；如果有旧版本留下的未完成审查，先完成或取消它，再启动新的。
+- **权限上限**。单位策略限制了权限模式时，工作流里的智能体会自动降到允许的上限，不再启动失败。
+- **一键开启**。团队模式可以在自己的窗口里开启，不用先去「设置 → 实验功能」。
+- **名称统一**。网页版、桌面版、移动端、服务端提示和使用文档统一叫 AgentHarbor。
+- **命令改名**。命令现在叫 `agentharbor`。以前装好的 `agentvela` 照常使用，也会跟着更新和卸载。更新后想用新名字，运行一次 `agentvela install`。桌面版用户在「设置 → 关于」里点一次安装。
+- **界面语言**。团队模式的文字补上德语、西班牙语、法语、日语、韩语、巴西葡萄牙语、俄语和瑞典语。
+
+### English
+
+The team review page now lists every finding from both reports above the decision. It used to show only each agent's opening sentence. A stage says when its agent waits for your approval or answer instead of **Running**, and stage cards no longer overflow in a narrow window. Turn on team mode from its own dialog instead of **Settings → Labs**. The web app, desktop app, mobile app, server messages and user guides now say AgentHarbor throughout.
+
+The two review agents now run in **Auto**, so most routine commands no longer wait for you. The agent that makes fixes still asks, and so may Claude and providers without Auto. An unedited review template updates itself, but finish or cancel any review left open by an older version before you start a new one. When a managed policy caps the permission mode, workflow agents now start at the cap instead of failing.
+
+The command is now `agentharbor`. An `agentvela` you installed earlier keeps working, updating and uninstalling. To get the new name after updating, run `agentvela install` once, or choose **Install** in **Settings → About** in the desktop app. Team mode is now translated into German, Spanish, French, Japanese, Korean, Brazilian Portuguese, Russian and Swedish.
 
 ## [0.1.39](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.39) · 2026-12-22
 

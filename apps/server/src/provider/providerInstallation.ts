@@ -111,7 +111,7 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
       return yield* new ProviderSetupError({
         instanceId,
         operation,
-        detail: "Choose managed setup to install Codex in AgentVela.",
+        detail: "Choose managed setup to install Codex in AgentHarbor.",
       });
     }
     if (managedOnly && config.binaryPath && (!isCodex || config.binaryPath !== "codex")) {
@@ -119,7 +119,7 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
         instanceId,
         operation,
         detail:
-          "This instance uses a custom executable. Clear its binary path to manage installation in AgentVela.",
+          "This instance uses a custom executable. Clear its binary path to manage installation in AgentHarbor.",
       });
     }
     return { installation, driver: instance.driverKind };

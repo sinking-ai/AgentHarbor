@@ -180,16 +180,16 @@ export function CloudEnvironmentConnectRows({
       toastManager.add({
         type: "success",
         title: savedWithoutRelay.has(environment.environmentId)
-          ? gt("AgentVela Connect route added")
+          ? gt("AgentHarbor Connect route added")
           : gt("Environment added"),
         description: savedWithoutRelay.has(environment.environmentId)
           ? gt(
-              "{environment} falls back to AgentVela Connect when its other routes are unreachable.",
+              "{environment} falls back to AgentHarbor Connect when its other routes are unreachable.",
               {
                 environment: environment.label,
               },
             )
-          : gt("Connecting to {environment} through AgentVela Connect.", {
+          : gt("Connecting to {environment} through AgentHarbor Connect.", {
               environment: environment.label,
             }),
       });
@@ -200,7 +200,7 @@ export function CloudEnvironmentConnectRows({
     }
     const cause = squashAtomCommandFailure(result);
     const message =
-      thrownErrorMessage(cause, m) ?? gt("Could not connect the AgentVela Connect environment.");
+      thrownErrorMessage(cause, m) ?? gt("Could not connect the AgentHarbor Connect environment.");
     const traceId = findErrorTraceId(cause);
     console.error("[t3-connect] Could not connect environment", { message, traceId, cause });
     toastManager.add({
@@ -324,7 +324,7 @@ export function CloudEnvironmentConnectRows({
       return (
         <div className={ITEM_ROW_CLASSNAME}>
           <p className="text-sm font-medium text-destructive">
-            <T>Could not load AgentVela Connect environments</T>
+            <T>Could not load AgentHarbor Connect environments</T>
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{discoveryProblem}</p>
           <Button
@@ -387,7 +387,7 @@ export function CloudEnvironmentConnectRows({
             ? "bg-warning"
             : "bg-muted-foreground/35";
     const notAdded = savedWithoutRelay.has(environment.environmentId)
-      ? gt("Saved without AgentVela Connect")
+      ? gt("Saved without AgentHarbor Connect")
       : gt("Not added");
     const statusText =
       unsupported && !savedEnvironment

@@ -972,7 +972,7 @@ export function useThreadComposerState(input: {
     if (serverConfig.environment.capabilities.sideChats !== true) {
       return resolve(
         msg("Update this environment's {product} server to use side chats.", {
-          product: "AgentVela",
+          product: "AgentHarbor",
         }),
       );
     }

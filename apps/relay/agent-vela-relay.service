@@ -1,5 +1,5 @@
 [Unit]
-Description=AgentVela Self-Hosted Relay Server
+Description=AgentHarbor Self-Hosted Relay Server
 After=network-online.target
 Wants=network-online.target
 

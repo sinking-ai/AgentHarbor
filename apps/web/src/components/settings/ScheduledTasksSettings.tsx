@@ -1701,7 +1701,7 @@ function ScheduledTaskEditorForm({
       reportFailure(
         gt("Once is not available here"),
         gt(
-          "This environment runs an older AgentVela. Update it to schedule a one-time task, or pick another schedule.",
+          "This environment runs an older AgentHarbor. Update it to schedule a one-time task, or pick another schedule.",
         ),
       );
       return;

@@ -14247,7 +14247,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       status: "completed",
     },
     {
-      // Written before AgentVela launched Claude with the thread as its task list.
+      // Written before AgentHarbor launched Claude with the thread as its task list.
       tool: updateTask({ taskId: "2", status: "completed" }),
       listId: undefined,
       store: "session",

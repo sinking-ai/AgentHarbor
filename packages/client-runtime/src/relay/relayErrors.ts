@@ -48,12 +48,12 @@ export class RelayUrlInvalidError extends Schema.TaggedError<RelayUrlInvalidErro
     return this.reason === "public_http_disallowed"
       ? [
           msg(
-            "Public AgentVela Connect server addresses must use https://. Plain http:// is allowed only for loopback, LAN, or Tailscale addresses.",
+            "Public AgentHarbor Connect server addresses must use https://. Plain http:// is allowed only for loopback, LAN, or Tailscale addresses.",
           ),
         ]
       : [
           msg(
-            "The AgentVela Connect server URL must be an absolute origin such as https://relay.example.com.",
+            "The AgentHarbor Connect server URL must be an absolute origin such as https://relay.example.com.",
           ),
         ];
   }
@@ -68,7 +68,7 @@ export class RelayNotConfiguredError extends Schema.TaggedError<RelayNotConfigur
   }
 
   get i18nMessage(): MarkedText {
-    return [msg("No AgentVela Connect server URL is configured.")];
+    return [msg("No AgentHarbor Connect server URL is configured.")];
   }
 }
 
@@ -85,11 +85,11 @@ export class RelaySessionUnavailableError extends Schema.TaggedError<RelaySessio
   get i18nMessage(): MarkedText {
     switch (this.reason) {
       case "signed_out":
-        return [msg("Sign in to AgentVela Connect first.")];
+        return [msg("Sign in to AgentHarbor Connect first.")];
       case "relay_mismatch":
-        return [msg("This AgentVela Connect session belongs to a different server.")];
+        return [msg("This AgentHarbor Connect session belongs to a different server.")];
       case "refresh_failed":
-        return [msg("Your AgentVela Connect session expired. Sign in again.")];
+        return [msg("Your AgentHarbor Connect session expired. Sign in again.")];
     }
   }
 }
@@ -112,7 +112,7 @@ export class RelayApiRequestError extends Schema.TaggedError<RelayApiRequestErro
   get i18nMessage(): MarkedText {
     if (this.transportFailed) {
       return [
-        msg("Could not reach the AgentVela Connect server ({action}).", { action: this.action }),
+        msg("Could not reach the AgentHarbor Connect server ({action}).", { action: this.action }),
         NETWORK_BLOCKING_HINT,
       ];
     }
@@ -121,13 +121,13 @@ export class RelayApiRequestError extends Schema.TaggedError<RelayApiRequestErro
     }
     if (this.status !== undefined) {
       return [
-        msg("The AgentVela Connect server returned HTTP {status} during {action}.", {
+        msg("The AgentHarbor Connect server returned HTTP {status} during {action}.", {
           status: this.status,
           action: this.action,
         }),
       ];
     }
-    return [msg("AgentVela Connect request ({action}) failed.", { action: this.action })];
+    return [msg("AgentHarbor Connect request ({action}) failed.", { action: this.action })];
   }
 }
 
@@ -145,7 +145,7 @@ export class RelayApiTimeoutError extends Schema.TaggedError<RelayApiTimeoutErro
 
   get i18nMessage(): MarkedText {
     return [
-      msg("AgentVela Connect request ({action}) timed out.", { action: this.action }),
+      msg("AgentHarbor Connect request ({action}) timed out.", { action: this.action }),
       NETWORK_BLOCKING_HINT,
     ];
   }
@@ -163,7 +163,7 @@ export class RelayDpopScopeError extends Schema.TaggedError<RelayDpopScopeError>
   }
 
   get i18nMessage(): MarkedText {
-    return [msg("The AgentVela Connect server granted fewer DPoP scopes than requested.")];
+    return [msg("The AgentHarbor Connect server granted fewer DPoP scopes than requested.")];
   }
 }
 
@@ -233,18 +233,18 @@ export function hasMissingDpopScopes(
 function relayAuthErrorText(error: RelayAuthError): MarkedText {
   switch (error.reason) {
     case "missing_credentials":
-      return [msg("AgentVela Connect session credentials are missing.")];
+      return [msg("AgentHarbor Connect session credentials are missing.")];
     case "invalid_credentials":
       return [msg("Invalid username or password.")];
     case "invalid_token":
-      return [msg("The AgentVela Connect server rejected the session token.")];
+      return [msg("The AgentHarbor Connect server rejected the session token.")];
     case "token_expired":
-      return [msg("Your AgentVela Connect session expired. Sign in again.")];
+      return [msg("Your AgentHarbor Connect session expired. Sign in again.")];
     case "account_disabled":
-      return [msg("Your AgentVela Connect account has been disabled by an administrator.")];
+      return [msg("Your AgentHarbor Connect account has been disabled by an administrator.")];
     case "invalid_dpop":
       return dpopFailureText(
-        msg("The AgentVela Connect server rejected the DPoP proof."),
+        msg("The AgentHarbor Connect server rejected the DPoP proof."),
         error.dpopFailureReason,
       );
   }
@@ -253,15 +253,15 @@ function relayAuthErrorText(error: RelayAuthError): MarkedText {
 function relayForbiddenErrorText(error: RelayForbiddenError): MarkedText {
   switch (error.reason) {
     case "admin_required":
-      return [msg("This action requires AgentVela Connect administrator privileges.")];
+      return [msg("This action requires AgentHarbor Connect administrator privileges.")];
     case "registration_closed":
-      return [msg("Registration is closed on this AgentVela Connect server.")];
+      return [msg("Registration is closed on this AgentHarbor Connect server.")];
     case "invite_invalid":
       return [msg("The invite code is invalid, expired, or has already been used.")];
     case "environment_not_owned":
-      return [msg("This AgentVela Connect account does not own the requested environment.")];
+      return [msg("This AgentHarbor Connect account does not own the requested environment.")];
     case "not_authorized":
-      return [msg("The AgentVela Connect server rejected the request as unauthorized.")];
+      return [msg("The AgentHarbor Connect server rejected the request as unauthorized.")];
   }
 }
 
@@ -270,17 +270,19 @@ function relayBadRequestErrorText(error: RelayBadRequestError): MarkedText {
     case "proof_expired":
       return [msg("The environment proof expired. Try linking again.")];
     case "proof_replayed":
-      return [msg("The AgentVela Connect server rejected a replayed environment proof.")];
+      return [msg("The AgentHarbor Connect server rejected a replayed environment proof.")];
     case "challenge_invalid":
-      return [msg("The AgentVela Connect link challenge is invalid or expired.")];
+      return [msg("The AgentHarbor Connect link challenge is invalid or expired.")];
     case "password_too_weak":
-      return [msg("Password does not meet the AgentVela Connect server's strength requirements.")];
+      return [
+        msg("Password does not meet the AgentHarbor Connect server's strength requirements."),
+      ];
     case "invalid_proof":
-      return [msg("The AgentVela Connect server rejected the cryptographic environment proof.")];
+      return [msg("The AgentHarbor Connect server rejected the cryptographic environment proof.")];
     case "invalid_input":
       return error.detail
-        ? [msg("Invalid AgentVela Connect request ({detail}).", { detail: error.detail })]
-        : [msg("The AgentVela Connect server rejected the request input.")];
+        ? [msg("Invalid AgentHarbor Connect request ({detail}).", { detail: error.detail })]
+        : [msg("The AgentHarbor Connect server rejected the request input.")];
   }
 }
 
@@ -291,9 +293,9 @@ function relayConflictErrorText(error: RelayConflictError): MarkedText {
     case "environment_key_mismatch":
       return [msg("This environment key is already bound to a different public key.")];
     case "environment_already_linked":
-      return [msg("This environment is already linked to AgentVela Connect.")];
+      return [msg("This environment is already linked to AgentHarbor Connect.")];
     case "already_initialized":
-      return [msg("This AgentVela Connect server has already been initialized.")];
+      return [msg("This AgentHarbor Connect server has already been initialized.")];
   }
 }
 
@@ -316,7 +318,7 @@ function agentVelaRelayErrorText(error: AgentVelaRelayErrorType): MarkedText {
       return relayForbiddenErrorText(error);
     case "RelayNotFoundError":
       return [
-        msg("AgentVela Connect {resource} could not be found.", { resource: error.resource }),
+        msg("AgentHarbor Connect {resource} could not be found.", { resource: error.resource }),
       ];
     case "RelayBadRequestError":
       return relayBadRequestErrorText(error);
@@ -324,7 +326,7 @@ function agentVelaRelayErrorText(error: AgentVelaRelayErrorType): MarkedText {
       return relayConflictErrorText(error);
     case "RelayRateLimitedError":
       return [
-        msg("AgentVela Connect rate limit reached. Try again in {seconds}s.", {
+        msg("AgentHarbor Connect rate limit reached. Try again in {seconds}s.", {
           seconds: error.retryAfterSeconds,
         }),
       ];
@@ -332,11 +334,11 @@ function agentVelaRelayErrorText(error: AgentVelaRelayErrorType): MarkedText {
       return relayTunnelOfflineErrorText(error);
     case "RelayEndpointTimedOutError":
       return [
-        msg("The AgentVela Connect server timed out waiting for the environment to respond."),
+        msg("The AgentHarbor Connect server timed out waiting for the environment to respond."),
       ];
     case "RelayInternalError":
       return [
-        msg("The AgentVela Connect server encountered an internal error ({reason}).", {
+        msg("The AgentHarbor Connect server encountered an internal error ({reason}).", {
           reason: error.reason,
         }),
       ];

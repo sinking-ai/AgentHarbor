@@ -467,7 +467,7 @@ export const queryClaudeSubscriptionUsage = Effect.fn("queryClaudeSubscriptionUs
       return unavailableUsage({
         checkedAt,
         reason: "unsupported",
-        message: "Claude is disabled in AgentVela settings.",
+        message: "Claude is disabled in AgentHarbor settings.",
       });
     }
 

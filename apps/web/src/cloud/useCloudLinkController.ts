@@ -39,7 +39,7 @@ export function useCloudLinkController(environmentId: EnvironmentId | null) {
 
   const reportUpdateFailure = (cause: unknown, reason?: string) => {
     const message =
-      thrownErrorMessage(cause, m) ?? m(msg("Could not update AgentVela Connect access."));
+      thrownErrorMessage(cause, m) ?? m(msg("Could not update AgentHarbor Connect access."));
     const traceId = findErrorTraceId(cause);
     console.error("[relay] Could not update Relay access", { message, traceId, cause });
     setOperationError(
@@ -48,7 +48,7 @@ export function useCloudLinkController(environmentId: EnvironmentId | null) {
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: m(msg("Could not update AgentVela Connect access")),
+        title: m(msg("Could not update AgentHarbor Connect access")),
         description: reason ?? message,
         ...(traceId
           ? {
@@ -83,7 +83,11 @@ export function useCloudLinkController(environmentId: EnvironmentId | null) {
     ) {
       reportUpdateFailure(
         new Error(
-          m(msg("This connection needs permission to view and manage AgentVela Connect settings.")),
+          m(
+            msg(
+              "This connection needs permission to view and manage AgentHarbor Connect settings.",
+            ),
+          ),
         ),
       );
       return false;
@@ -104,14 +108,14 @@ export function useCloudLinkController(environmentId: EnvironmentId | null) {
     }
 
     if (!isSignedIn) {
-      reportUpdateFailure(new Error(m(msg("Sign in to AgentVela Connect before linking."))));
+      reportUpdateFailure(new Error(m(msg("Sign in to AgentHarbor Connect before linking."))));
       return false;
     }
 
     if (!readEnvironmentCanConfigureRelay(environmentId)) {
       reportUpdateFailure(
         new Error(
-          m(msg("This connection needs permission to configure AgentVela Connect access.")),
+          m(msg("This connection needs permission to configure AgentHarbor Connect access.")),
         ),
       );
       return false;

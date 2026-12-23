@@ -52,7 +52,7 @@ function summarize(
           ? {
               title: resolve(msg("Open this thread")),
               description: resolve(
-                msg("It opens in AgentVela if you're connected to the machine it runs on."),
+                msg("It opens in AgentHarbor if you're connected to the machine it runs on."),
               ),
               prompt: null,
               details: [],
@@ -177,7 +177,7 @@ function HostedPromptLinkLanding({
           </AlertTitle>
           <AlertDescription>
             {gt(
-              "{count, plural, one {AgentVela removed {count} hidden character. Read the prompt before you send it.} other {AgentVela removed {count} hidden characters. Read the prompt before you send it.}}",
+              "{count, plural, one {AgentHarbor removed {count} hidden character. Read the prompt before you send it.} other {AgentHarbor removed {count} hidden characters. Read the prompt before you send it.}}",
               { count: prompt.hiddenCharacters },
             )}
           </AlertDescription>
@@ -201,7 +201,7 @@ function HostedPromptLinkLanding({
           </Button>
         ) : null}
         <Button variant="ghost" render={<a href={DESKTOP_DOWNLOAD_URL} />}>
-          <T>Get AgentVela</T>
+          <T>Get AgentHarbor</T>
         </Button>
       </div>
       <label className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">

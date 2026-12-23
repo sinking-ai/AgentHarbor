@@ -184,7 +184,7 @@ export function ServerUpdatesAction({
         const confirmed =
           (await requestConfirmDialog(
             gt(
-              "Update the AgentVela desktop apps on {servers}? They will close and relaunch on those machines.",
+              "Update the AgentHarbor desktop apps on {servers}? They will close and relaunch on those machines.",
               { servers: desktopTargets.map((target) => target.serverLabel).join(", ") },
             ),
             { initialFocus: "confirm" },
@@ -275,7 +275,7 @@ export function ServerUpdateAction({
         type: "success",
         title: gt("Update command copied"),
         description: gt(
-          "Run `{command}` on {serverLabel}, then restart agentvela with your usual options.",
+          "Run `{command}` on {serverLabel}, then restart agentharbor with your usual options.",
           { command, serverLabel },
         ),
       });
@@ -300,7 +300,7 @@ export function ServerUpdateAction({
       const confirmed =
         (await requestConfirmDialog(
           gt(
-            "Update the AgentVela desktop app that runs the {serverLabel}? It will close and relaunch on that machine.",
+            "Update the AgentHarbor desktop app that runs the {serverLabel}? It will close and relaunch on that machine.",
             { serverLabel },
           ),
           { initialFocus: "confirm" },

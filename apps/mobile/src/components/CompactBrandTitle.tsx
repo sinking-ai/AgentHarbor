@@ -8,7 +8,7 @@ import { IPAD_HOME_TITLE_OFFSET } from "../lib/layoutMetrics";
 import { useAndroidControlSizing } from "./ui/useAndroidControlSizing";
 
 const BRAND_MAX_FONT_SCALE = 1.4;
-const WORDMARK_SUFFIX = "AgentVela";
+const WORDMARK_SUFFIX = "AgentHarbor";
 
 export function brandTitleOffset(): number {
   if (Platform.OS !== "ios") return 0;
@@ -29,7 +29,7 @@ export function CompactBrandTitle(
   const title = (
     <View
       aria-level={1}
-      accessibilityLabel={props.accessibilityLabel ?? gt("AgentVela, Threads")}
+      accessibilityLabel={props.accessibilityLabel ?? gt("AgentHarbor, Threads")}
       accessible
       role="heading"
       className="flex-row items-center gap-1.5"

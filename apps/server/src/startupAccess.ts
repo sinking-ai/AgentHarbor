@@ -257,7 +257,7 @@ export const renderTerminalQrCode = (value: string, margin = 2): string => {
 
 const formatHeadlessServeOutput = (accessInfo: HeadlessServeAccessInfo): string =>
   [
-    "AgentVela server is ready.",
+    "AgentHarbor server is ready.",
     `Connection string: ${accessInfo.connectionString}`,
     `Token: ${accessInfo.token}`,
     `Pairing URL: ${accessInfo.pairingUrl}`,
@@ -333,7 +333,7 @@ const issueHeadlessServeAccessInfo = Effect.fn("issueHeadlessServeAccessInfo")(f
 });
 
 /**
- * What `agentvela serve` prints once it is ready. A terminal gets pairing details. The background
+ * What `agentharbor serve` prints once it is ready. A terminal gets pairing details. The background
  * service's output is its log file, so it gets the address and the command that pairs a device.
  */
 export const headlessServeOutput = Effect.fn("headlessServeOutput")(function* (options: {
@@ -349,9 +349,9 @@ export const headlessServeOutput = Effect.fn("headlessServeOutput")(function* (o
     );
   }
   return [
-    "AgentVela server is ready.",
+    "AgentHarbor server is ready.",
     `Connection string: ${yield* resolveServeConnectionString}`,
-    "Run `agentvela pair` on this machine to connect a device.",
+    "Run `agentharbor pair` on this machine to connect a device.",
     "",
   ].join("\n");
 });

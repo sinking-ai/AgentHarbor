@@ -31,7 +31,7 @@ const GNOME_ACCESS_COPY = {
   "not-installed": {
     title: msg("Install the extension"),
     description: msg(
-      "The AgentVela GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
+      "The AgentHarbor GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
     ),
   },
   "restart-required": {
@@ -178,7 +178,7 @@ export function SnapShotSetupDialog({
                       ? gt("Update the capture helper")
                       : gt("Allow snapshots"),
                   description: gt(
-                    "AgentVela's capture helper lets you capture other apps and return to your draft. It's included with AgentVela.",
+                    "AgentHarbor's capture helper lets you capture other apps and return to your draft. It's included with AgentHarbor.",
                   ),
                 }
           : backend === "niri"
@@ -370,7 +370,7 @@ export function SnapShotSetupDialog({
                   ))}
                   {step === "access" && (backend === "gnome" || helperBackend) ? (
                     <p>
-                      <T>Included with AgentVela. No download needed.</T>
+                      <T>Included with AgentHarbor. No download needed.</T>
                     </p>
                   ) : null}
                   {step === "access" && backend === "gnome" && extension?.status === "enabled" ? (

@@ -1,4 +1,4 @@
-# AgentVela Mobile
+# AgentHarbor Mobile
 
 > [!NOTE]
 > See [Mobile setup](../../docs/user/install.md#mobile-app) for connection overview. This guide covers building and running the app from source.
@@ -10,9 +10,9 @@
 
 This app has three variants:
 
-- `development`: Expo dev client, installable side-by-side as `AgentVela Dev`
-- `preview`: persistent internal preview build, installable side-by-side as `AgentVela Preview`
-- `production`: release build as `AgentVela`
+- `development`: Expo dev client, installable side-by-side as `AgentHarbor Dev`
+- `preview`: persistent internal preview build, installable side-by-side as `AgentHarbor Preview`
+- `production`: release build as `AgentHarbor`
 
 Run commands from `apps/mobile`.
 

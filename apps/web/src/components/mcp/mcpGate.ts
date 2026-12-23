@@ -89,7 +89,7 @@ export function resolveMcpGate(
     if (relay.status === "failed")
       return {
         kind: "error",
-        message: resolve(msg("Could not reach the AgentVela Connect server.")),
+        message: resolve(msg("Could not reach the AgentHarbor Connect server.")),
       };
     if (endpoint === undefined) return { kind: "turn-on" };
   }

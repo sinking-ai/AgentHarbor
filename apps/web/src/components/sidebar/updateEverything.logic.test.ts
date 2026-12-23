@@ -97,13 +97,13 @@ describe("collectServerUpdateTargets", () => {
       ["no-scope", "no permission"],
       ["busy", "already updating"],
       ["manual", "needs a manual update"],
-      ["wsl-backend", "update AgentVela on that machine"],
+      ["wsl-backend", "update AgentHarbor on that machine"],
     ]);
   });
 
   it("says why a disconnected server was skipped when its connection says", () => {
     const replaced =
-      "This address now runs a different AgentVela install (b7a4, not 0359). Remove this connection and add it again.";
+      "This address now runs a different AgentHarbor install (b7a4, not 0359). Remove this connection and add it again.";
     const { skipped } = collectServerUpdateTargets(
       [
         machine("replaced", "0.0.40", "boot-service", {
@@ -150,7 +150,7 @@ describe("collectServerUpdateTargets", () => {
         entry.label,
         entry.reason,
       ]),
-    ).toEqual([["off", "Example Corp manages AgentVela updates."]]);
+    ).toEqual([["off", "Example Corp manages AgentHarbor updates."]]);
   });
 });
 
@@ -256,7 +256,7 @@ describe("runUpdateEverything", () => {
 });
 
 describe("describeUpdateEverything", () => {
-  it("gives each machine one row with its AgentVela and provider updates", () => {
+  it("gives each machine one row with its AgentHarbor and provider updates", () => {
     const id = EnvironmentId.make;
     const codex = { driver: ProviderDriverKind.make("codex") };
     const claude = { driver: ProviderDriverKind.make("claudeAgent") };

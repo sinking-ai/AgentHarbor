@@ -113,7 +113,7 @@ export function resolvePiLaunchArgs(launchArgs: string): PiLaunchArgsResolution 
     if (reserved !== undefined) {
       return {
         ok: false,
-        message: `Pi launch argument '${reserved}' is controlled by AgentVela and cannot be overridden.`,
+        message: `Pi launch argument '${reserved}' is controlled by AgentHarbor and cannot be overridden.`,
       };
     }
     if (arg === "--") {
@@ -147,7 +147,7 @@ export function resolvePiLaunchArgs(launchArgs: string): PiLaunchArgsResolution 
       continue;
     }
     if (arg.startsWith("-")) {
-      return { ok: false, message: `Pi launch argument '${arg}' is not supported by AgentVela.` };
+      return { ok: false, message: `Pi launch argument '${arg}' is not supported by AgentHarbor.` };
     }
     return {
       ok: false,

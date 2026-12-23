@@ -19,10 +19,10 @@ const notOnPath = (launcherPath: string | null): DesktopCliCommandState => ({
 });
 
 describe("resolveTriageCommand", () => {
-  it("prefers agentvela on PATH, then the desktop launcher", async () => {
+  it("prefers agentharbor on PATH, then the desktop launcher", async () => {
     const onPath = { ...notOnPath("/home/me/.agentvela/bin/agentvela"), onPath: true };
     await expect(resolveTriageCommand(desktopWith(async () => onPath))).resolves.toBe(
-      "agentvela triage",
+      "agentharbor triage",
     );
     await expect(
       resolveTriageCommand(desktopWith(async () => notOnPath("/home/me/.agentvela/bin/agentvela"))),
@@ -49,18 +49,18 @@ describe("resolveTriageCommand", () => {
 
   it("falls back to the plain command without a usable desktop launcher", async () => {
     using _warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    await expect(resolveTriageCommand(undefined)).resolves.toBe("agentvela triage");
-    await expect(resolveTriageCommand({} as DesktopBridge)).resolves.toBe("agentvela triage");
+    await expect(resolveTriageCommand(undefined)).resolves.toBe("agentharbor triage");
+    await expect(resolveTriageCommand({} as DesktopBridge)).resolves.toBe("agentharbor triage");
     await expect(resolveTriageCommand(desktopWith(async () => notOnPath(null)))).resolves.toBe(
-      "agentvela triage",
+      "agentharbor triage",
     );
     const staleWindowsPathEntry = { ...notOnPath(null), supported: true, onPath: true };
     await expect(
       resolveTriageCommand(desktopWith(async () => staleWindowsPathEntry)),
-    ).resolves.toBe("agentvela triage");
+    ).resolves.toBe("agentharbor triage");
     await expect(
       resolveTriageCommand(desktopWith(() => Promise.reject(new Error("ipc closed")))),
-    ).resolves.toBe("agentvela triage");
+    ).resolves.toBe("agentharbor triage");
   });
 });
 

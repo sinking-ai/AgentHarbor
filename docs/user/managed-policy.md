@@ -1,14 +1,14 @@
 # Managed policy
 
-A managed policy lets an administrator set defaults, lock settings, and restrict capabilities (such as maximum permission mode, allowed providers, or remote access) for every user on a machine. The AgentVela server enforces the policy for all connected clients (desktop, web, and mobile).
+A managed policy lets an administrator set defaults, lock settings, and restrict capabilities (such as maximum permission mode, allowed providers, or remote access) for every user on a machine. The AgentHarbor server enforces the policy for all connected clients (desktop, web, and mobile).
 
 ## Roll out a policy
 
 1. Author a JSON policy (see [Write a policy](#write-a-policy)). Do **not** include secrets—all local users can read the policy.
-2. Validate it: `agentvela policy check policy.json`.
+2. Validate it: `agentharbor policy check policy.json`.
 3. Deploy via MDM/GPO or a file to [one supported location](#where-the-policy-goes).
-4. Restart AgentVela on the machine (policies load at startup only).
-5. Verify with `agentvela policy show`.
+4. Restart AgentHarbor on the machine (policies load at startup only).
+5. Verify with `agentharbor policy show`.
 
 ## Write a policy
 
@@ -33,7 +33,7 @@ A managed policy lets an administrator set defaults, lock settings, and restrict
 
 ## Where the policy goes
 
-Use **one** source per machine (having both a native policy and a policy file prevents AgentVela from starting):
+Use **one** source per machine (having both a native policy and a policy file prevents AgentHarbor from starting):
 
 | OS          | Native policy                                                                          | Policy file (admin-writable only)                    |
 | ----------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -41,19 +41,19 @@ Use **one** source per machine (having both a native policy and a policy file pr
 | **Windows** | GPO template or `Policy` (`REG_SZ`) under `HKLM\SOFTWARE\Policies\AgentVela\AgentVela` | `C:\Program Files\AgentVela\policy.json`             |
 | **Linux**   | —                                                                                      | `/etc/agentvela/policy.json`                         |
 
-- **macOS profile**: Generate `macos/agentvela.mobileconfig` with `agentvela policy templates <dir> --policy policy.json` (or `plutil -convert xml1 -o io.github.redwolf2019.agentvela.plist policy.json`). Deploy as a single device profile (profiles cannot represent `null`; use a policy file if needed).
-- **Windows GPO**: Generate `windows/agentvela.admx` and `windows/en-US/agentvela.adml` with `agentvela policy templates <dir>`, import into `PolicyDefinitions`/Intune under **Computer Configuration → Administrative Templates → AgentVela**, set **Organization**, run `gpupdate /target:computer /force`, and restart AgentVela.
+- **macOS profile**: Generate `macos/agentvela.mobileconfig` with `agentharbor policy templates <dir> --policy policy.json` (or `plutil -convert xml1 -o io.github.redwolf2019.agentvela.plist policy.json`). Deploy as a single device profile (profiles cannot represent `null`; use a policy file if needed).
+- **Windows GPO**: Generate `windows/agentvela.admx` and `windows/en-US/agentvela.adml` with `agentharbor policy templates <dir>`, import into `PolicyDefinitions`/Intune under **Computer Configuration → Administrative Templates → AgentHarbor**, set **Organization**, run `gpupdate /target:computer /force`, and restart AgentHarbor.
 - **Windows registry**: Set `Policy` (`REG_SZ`) to single-line JSON (do not mix with GPO template values).
 
 ## Check what the server loaded
 
-Run `agentvela policy show` as the user running AgentVela to inspect the installed policy, fingerprint, and whether the running server has loaded it. After any policy change or removal, restart the desktop app or run `agentvela service restart`. Removing a policy restores the user's own saved settings.
+Run `agentharbor policy show` as the user running AgentHarbor to inspect the installed policy, fingerprint, and whether the running server has loaded it. After any policy change or removal, restart the desktop app or run `agentharbor service restart`. Removing a policy restores the user's own saved settings.
 
-> Note: AgentVela **refuses to start** if a policy is unreadable, invalid, uses unknown keys from a newer version, or conflicts with another policy source. Always validate with `agentvela policy check` and upgrade AgentVela before deploying newer keys.
+> Note: AgentHarbor **refuses to start** if a policy is unreadable, invalid, uses unknown keys from a newer version, or conflicts with another policy source. Always validate with `agentharbor policy check` and upgrade AgentHarbor before deploying newer keys.
 
 ## Settings
 
-Run `agentvela policy settings` to list every manageable path from `settings.json` and its default.
+Run `agentharbor policy settings` to list every manageable path from `settings.json` and its default.
 
 - `"locked": false` sets a default (users can override).
 - `"locked": true` enforces the value across Settings and project overrides.
@@ -96,16 +96,16 @@ Key constraints:
 
 ### Permission modes
 
-`maxRuntimeMode` caps all threads (`approval-required`, `auto-accept-edits`, `auto`, or `full-access`). Threads above the cap cannot run until lowered.
+`maxRuntimeMode` caps all threads (`approval-required`, `auto-accept-edits`, `auto`, or `full-access`). Threads above the cap cannot run until lowered. Workflow agents that ask for more start at the cap.
 
 When `maxRuntimeMode` is set, users cannot modify provider launch settings (`binaryPath`, `launchArgs`, config home, or env vars)—pin required values (including absolute `binaryPath`s so user `PATH` entries can't shadow them) in `providers.instances`. Leave `acpRegistry` out of `allowedDrivers` if you don't want users adding arbitrary ACP Registry agents.
 
-### Clients and AgentVela Connect
+### Clients and AgentHarbor Connect
 
 `clients` allows any subset of `desktop`, `local-browser`, and `remote` (keep `desktop` on desktop machines).
 
-- Omitting `remote` restricts the server to loopback, revokes paired devices, disables LAN/Tailscale Serve/AgentVela Connect, and refuses startup if a Tailscale Serve route still forwards to AgentVela (or if a legacy service has LAN enabled—run `agentvela up --no-lan`).
-- Set `"connect": false` to turn off AgentVela Connect while allowing LAN/Tailscale remote access.
+- Omitting `remote` restricts the server to loopback, revokes paired devices, disables LAN/Tailscale Serve/AgentHarbor Connect, and refuses startup if a Tailscale Serve route still forwards to AgentHarbor (or if a legacy service has LAN enabled—run `agentharbor up --no-lan`).
+- Set `"connect": false` to turn off AgentHarbor Connect while allowing LAN/Tailscale remote access.
 
 ### Other capabilities
 
@@ -113,8 +113,8 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 - `browserCookieImport: false`: Disables importing cookies from other browsers.
 - `previewTunnel: false`: Disables remote `localhost` tunneling and port forwarding (streams tabs instead).
 - `worktreeLayoutCommands: false`: Disables `t3.json` `worktreeLayout` `create`/`remove` commands.
-- `linkedEnvironments: false`: Disables [linked environments](remote-access.md), including existing links: AgentVela stops reading, waiting on, or interrupting threads through them and stops checking whether linked machines are reachable. Users can still unlink and revoke access. Policies that lock the older `linkedEnvironmentsEnabled` setting to `false` keep working and mean the same.
-- `telemetry: false`: Stops the server from exporting traces, metrics, and logs to a configured OpenTelemetry endpoint, including the browser traces it forwards. AgentVela has no built-in product analytics, so `true` turns nothing on.
+- `linkedEnvironments: false`: Disables [linked environments](remote-access.md), including existing links: AgentHarbor stops reading, waiting on, or interrupting threads through them and stops checking whether linked machines are reachable. Users can still unlink and revoke access. Policies that lock the older `linkedEnvironmentsEnabled` setting to `false` keep working and mean the same.
+- `telemetry: false`: Stops the server from exporting traces, metrics, and logs to a configured OpenTelemetry endpoint, including the browser traces it forwards. AgentHarbor has no built-in product analytics, so `true` turns nothing on.
 
 ### Providers
 
@@ -124,11 +124,11 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 ### Updates
 
 - `mode`: `"auto"` or `"off"` (when updates are managed externally).
-- `feedUrl`: Custom update mirror matching GitHub Release layout (`latest*.yml` and installers at root; `agentvela-*` archives and `SHA256SUMS` under `v<version>/`).
+- `feedUrl`: Custom update mirror matching GitHub Release layout (`latest*.yml` and installers at root; `agentharbor-*` archives and `SHA256SUMS` under `v<version>/`).
 - `allowNightly: false`: Disables the nightly channel.
 
 ## What a policy does not cover
 
 - **Provider CLIs**: Restrict underlying CLIs with their own managed settings (e.g., Claude Code managed settings).
 - **WSL**: Managed Windows desktop disables its WSL environment; a server started manually inside WSL reads `/etc/agentvela/policy.json` in that distro.
-- **Local admins / port forwarding**: Administrators can modify policies or AgentVela binaries, and users can still port-forward loopback sockets with external tools. Use OS/MDM controls for binary integrity and network isolation.
+- **Local admins / port forwarding**: Administrators can modify policies or AgentHarbor binaries, and users can still port-forward loopback sockets with external tools. Use OS/MDM controls for binary integrity and network isolation.

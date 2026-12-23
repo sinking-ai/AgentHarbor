@@ -106,7 +106,7 @@ const PROJECT_FAVICONS = {
 export const SHOWCASE_PROJECTS = [
   {
     id: "t3code",
-    title: "AgentVela",
+    title: "AgentHarbor",
     directory: "t3code",
     repositoryUrl: "https://github.com/redwolf2019/AgentVela.git",
     favicon: PROJECT_FAVICONS.t3code,

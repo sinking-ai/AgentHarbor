@@ -171,7 +171,7 @@ describe("DesktopPreReadyPlatform", () => {
         const identity = yield* Effect.promise(() => portalIdentity);
         assert.equal(identity.desktopName, "io.github.redwolf2019.AgentVela.desktop");
         assert.include(identity.desktopEntry ?? "", "Exec=/Applications/current.AppImage %U");
-        assert.include(identity.desktopEntry ?? "", "Name=AgentVela");
+        assert.include(identity.desktopEntry ?? "", "Name=AgentHarbor");
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/agentvela;");
         assert.include(
           identity.desktopEntry ?? "",

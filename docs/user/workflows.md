@@ -6,7 +6,7 @@ Use a **scheduled task** for a single prompt on a timer or webhook; use a **work
 
 ## Enable workflows
 
-The paths below assume the AgentHarbor desktop app or `AgentHarbor.command`. For another server, use its configured data directory. The CLI still uses the name `agentvela` and opens `~/.agentharbor` unless `T3CODE_HOME` or `--base-dir` names another folder. If the AgentVela app is also installed, a bare `agentvela` can be that app's command and open its data. In that case run `~/.agentharbor/bin/agentvela`, which the AgentHarbor desktop app creates.
+The paths below assume the AgentHarbor desktop app or `AgentHarbor.command`. For another server, use its configured data directory. The `agentharbor` command opens `~/.agentharbor` unless `T3CODE_HOME` or `--base-dir` names another folder.
 
 Turn on **Settings → Labs → Workflows** on the server that will run them (or set `"workflowsEnabled": true` in `~/.agentharbor/userdata/settings.json` on headless servers). Existing runs pause while disabled and resume when re-enabled.
 
@@ -44,13 +44,13 @@ export default workflow(
 
 ## Team review
 
-In the web or desktop app, click **Team mode** beside sidebar search and select the host, or use **Team review** on the Workflows page. You need terminal access and permission to read and operate agents. Pick a registered Git project and enter a review scope. The server resolves the revision (default `HEAD`) to a commit before starting the agents. Uncommitted files are excluded.
+In the web or desktop app, click **Team mode** beside sidebar search and select the host, or use **Team review** on the Workflows page. If Workflows is off on that host, **Turn on team mode** enables it from the same dialog. You need terminal access and permission to read and operate agents. Pick a registered Git project and enter a review scope. The server resolves the revision (default `HEAD`) to a commit before starting the agents. Uncommitted files are excluded.
 
 **Assign models** overrides the project default for this run. If the project has no default, the first selection fills all three roles. Change them individually as needed. The first launch installs the bundled template as `team-review.ts`. When an update ships a newer template, the next launch replaces a copy you have not edited. Finish or cancel the reviews still open first, because they need the earlier version. An edited file is preserved and blocks the launch. Check **Definitions** for conflicts. Retrying an unchanged submission in the same form uses the same request ID. After closing the form, check **Team tasks** for the run before submitting again.
 
 Each host runs the two review agents for one task at a time, and fixes for one task at a time. Other tasks queue. A task waiting for your decision holds no place, so it never delays another project.
 
-The panel shows up to six tasks, prioritizing questions and paused runs. Select a task to inspect the code review, test coverage, decision and implementation stages. Click a linked stage to open its agent thread. The Workflows page also offers the full history, pause recovery and cancellation.
+The panel shows up to six tasks, prioritizing questions and paused runs. Select a task to inspect the code review, test coverage, decision and implementation stages. Click a linked stage to open its agent thread. A stage says when its agent waits for your approval or answer. Both reports appear above the decision, with the findings listed and the evidence under **How it was checked**. The Workflows page also offers the full history, pause recovery and cancellation.
 
 For manual CLI launches without the panel, under **Definitions**, select **Team review template** to open an unsaved copy of [team-review.ts](../../examples/workflows/team-review.ts). Save it on the host with the project. The template has no automatic triggers. Point your CLI at the same server and replace the example values with a registered project ID or absolute project path, a committed local Git ref, and the scope of the review. Use a commit SHA to keep all three worktrees on the same revision.
 
@@ -58,23 +58,23 @@ For manual CLI launches without the panel, under **Definitions**, select **Team 
 node apps/server/src/bin.ts workflow start team-review --base-dir "$HOME/.agentharbor" --input '{"project":"/path/to/repo","baseRef":"main","task":"Check retry handling in the sync worker"}' --key sync-review-1
 ```
 
-The reviewer and tester run in parallel in separate worktrees. Read both reports at the approval step. Choose **Stop** to finish or **Implement** to open a third worktree for fixes. Inspect the changes there before merging. Each agent has a 45-minute timeout. To override project defaults, add any of `reviewer`, `tester`, or `implementer` to the input with a value like `{"instanceId":"your-instance","model":"your-model"}`.
+The reviewer and tester run in parallel in separate worktrees, in [Auto](./permission-modes.md) with Plan mode. Codex reviews their commands itself, while Claude still asks about commands Plan mode does not allow. The agent that makes fixes runs in **Supervised**. Read both reports at the approval step. Choose **Stop** to finish or **Implement** to open a third worktree for fixes. Inspect the changes there before merging. Each agent has a 45-minute timeout. To override project defaults, add any of `reviewer`, `tester`, or `implementer` to the input with a value like `{"instanceId":"your-instance","model":"your-model"}`.
 
 ## CLI commands
 
 ```sh
-agentvela workflow start <name> --input '<json>' --key <key>
-agentvela workflow list [--status paused] [--tag <tag>] [--subject <url or id>]
-agentvela workflow show <run>
-agentvela workflow resume <run>
-agentvela workflow cancel <run> [--reason '<why>']
-agentvela workflow questions [--kind <kind>]
-agentvela workflow signal '{"choice":"yes"}' --run <run> --wait <name>
-agentvela workflow signal '<json>' --workflow <name> --channel <channel>
-agentvela workflow withdraw --run <run> --wait <name> [--reason '<why>']
-agentvela workflow hooks
-agentvela workflow store list
-agentvela workflow store set <key> '<json>'
+agentharbor workflow start <name> --input '<json>' --key <key>
+agentharbor workflow list [--status paused] [--tag <tag>] [--subject <url or id>]
+agentharbor workflow show <run>
+agentharbor workflow resume <run>
+agentharbor workflow cancel <run> [--reason '<why>']
+agentharbor workflow questions [--kind <kind>]
+agentharbor workflow signal '{"choice":"yes"}' --run <run> --wait <name>
+agentharbor workflow signal '<json>' --workflow <name> --channel <channel>
+agentharbor workflow withdraw --run <run> --wait <name> [--reason '<why>']
+agentharbor workflow hooks
+agentharbor workflow store list
+agentharbor workflow store set <key> '<json>'
 ```
 
 - `--key` deduplicates starts across retries and version bumps.
@@ -84,9 +84,9 @@ agentvela workflow store set <key> '<json>'
 
 ## Questions, tags, and subjects
 
-- **Question kinds & tags**: Declare `asks: { kindKey: "Label" }` in workflow options and pass `kind` to `ask(...)` to filter open questions under **Needs you** (and `agentvela workflow questions --kind <kind>`). Use `tags([...])` to label runs for filtering.
+- **Question kinds & tags**: Declare `asks: { kindKey: "Label" }` in workflow options and pass `kind` to `ask(...)` to filter open questions under **Needs you** (and `agentharbor workflow questions --kind <kind>`). Use `tags([...])` to label runs for filtering.
 - **Rich choices & links**: Pass `links: [{ label, url }]` and choice objects `{ value, description, requireReason }` to require an explanation before answering. Answers record `answeredAt` and `answeredBy`.
-- **Subjects**: Call `subject(issueOrPrOrThreadOrUrl)` (or pass `{ subject }` to `start(...)`) to display and link the target item in run lists, issue/PR views, and `agentvela workflow list --subject <url>`.
+- **Subjects**: Call `subject(issueOrPrOrThreadOrUrl)` (or pass `{ subject }` to `start(...)`) to display and link the target item in run lists, issue/PR views, and `agentharbor workflow list --subject <url>`.
 
 ## Concurrency limits
 
@@ -97,7 +97,7 @@ agentvela workflow store set <key> '<json>'
 ## Triggers
 
 - **Schedules**: `every` runs on an interval; `daily` runs at a local time of day (skipped if missed by >10 minutes while offline).
-- **Webhooks**: Run `agentvela workflow hooks` to get each hook's secret path (prepend your server URL). Deduplicates retries by delivery header (e.g. `X-GitHub-Delivery`), rejects bodies >1 MiB, and rate-limits to 60 runs/min (`429`). Blocked if managed policy disables webhooks.
+- **Webhooks**: Run `agentharbor workflow hooks` to get each hook's secret path (prepend your server URL). Deduplicates retries by delivery header (e.g. `X-GitHub-Delivery`), rejects bodies >1 MiB, and rate-limits to 60 runs/min (`429`). Blocked if managed policy disables webhooks.
 - **Issues & PRs**: Triggers automatically on new issues or PRs via **Settings → Source control & issues** (polled ~every minute; only items opened after the workflow first loads).
 
 ## Follow runs, agent threads, and failures

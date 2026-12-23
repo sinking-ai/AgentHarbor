@@ -282,7 +282,7 @@ function PairingForm({
               {pairingConnectionError ??
                 (linked
                   ? gt(
-                      "Create a pairing code on {environment}, in its Settings → Sharing & access or with `agentvela auth pairing create`, and enter it here.",
+                      "Create a pairing code on {environment}, in its Settings → Sharing & access or with `agentharbor auth pairing create`, and enter it here.",
                       { environment: linked.label },
                     )
                   : gt(
@@ -408,7 +408,7 @@ function T3ConnectSection() {
   return (
     <View collapsable={false} className="gap-2">
       <Text className="px-4 text-sm font-t3-medium text-foreground-muted">
-        <T>Or connect via AgentVela Connect</T>
+        <T>Or connect via AgentHarbor Connect</T>
       </Text>
       {isSignedIn ? (
         <CloudEnvironmentRows
@@ -421,7 +421,7 @@ function T3ConnectSection() {
         <ListRow
           label={gt("Sign in to {product}", { product: AGENTVELA_CONNECT_NAME })}
           description={gt(
-            "Reach your machines from anywhere through your self-hosted AgentVela Connect server.",
+            "Reach your machines from anywhere through your self-hosted AgentHarbor Connect server.",
           )}
           onPress={() => navigation.navigate("SettingsAuth")}
         />

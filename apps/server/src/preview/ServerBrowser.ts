@@ -144,7 +144,7 @@ const REVEAL_VIEWER_WAIT_MS = 1000;
 const REVEAL_DESKTOP_SHOWN_WAIT_MS = 3000;
 
 const DESKTOP_MISSED_WARNING =
-  "The desktop app did not take this tab, usually because no AgentVela window is open. It runs in AgentVela's separate headless browser, which does not share the desktop app's sign-ins or cookies, and some sites refuse to sign in there. If the page needs the user's accounts, ask them to open the AgentVela window, then open the page again in a new tab (reuseExistingTab false).";
+  "The desktop app did not take this tab, usually because no AgentHarbor window is open. It runs in AgentHarbor's separate headless browser, which does not share the desktop app's sign-ins or cookies, and some sites refuse to sign in there. If the page needs the user's accounts, ask them to open the AgentHarbor window, then open the page again in a new tab (reuseExistingTab false).";
 
 const sleepUntil = (deadline: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, Math.max(0, deadline - Date.now())));
@@ -3243,7 +3243,7 @@ const make = Effect.gen(function* () {
           throw new ServerBrowserPage.ServerBrowserOperationError({
             tag: "PreviewAutomationExecutionError",
             message:
-              "The desktop did not draw the page at the new size. Show or restore the AgentVela window and try again.",
+              "The desktop did not draw the page at the new size. Show or restore the AgentHarbor window and try again.",
           });
         }
         // Only a read after the draw, with no page resize or load during it, measures this resize.

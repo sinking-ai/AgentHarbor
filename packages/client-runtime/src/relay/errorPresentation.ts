@@ -41,10 +41,10 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
       switch (error.reason) {
         case "missing_bearer":
         case "invalid_bearer":
-          return [msg("The AgentVela Connect server rejected the session token.")];
+          return [msg("The AgentHarbor Connect server rejected the session token.")];
         case "invalid_dpop":
           return dpopFailureText(
-            msg("The AgentVela Connect server rejected the DPoP proof."),
+            msg("The AgentHarbor Connect server rejected the DPoP proof."),
             error.dpopFailureReason,
           );
         case "not_authorized":
@@ -62,7 +62,7 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
       if (error.reason === "environment_link_not_found") {
         return [
           msg(
-            "The AgentVela Connect server has no active link for this environment. If it was unlinked, link it again on that machine.",
+            "The AgentHarbor Connect server has no active link for this environment. If it was unlinked, link it again on that machine.",
           ),
         ];
       }
@@ -79,22 +79,22 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
       return error.reason
         ? [
             msg(
-              "The AgentVela Connect server rejected the environment connection request ({reason}).",
+              "The AgentHarbor Connect server rejected the environment connection request ({reason}).",
               {
                 reason: error.reason,
               },
             ),
           ]
-        : [msg("The AgentVela Connect server rejected the environment connection request.")];
+        : [msg("The AgentHarbor Connect server rejected the environment connection request.")];
     case "RelayEnvironmentEndpointUnavailableError":
       return [
-        msg("The AgentVela Connect server could not reach the environment endpoint ({reason}).", {
+        msg("The AgentHarbor Connect server could not reach the environment endpoint ({reason}).", {
           reason: error.reason,
         }),
       ];
     case "RelayEnvironmentEndpointTimedOutError":
       return [
-        msg("The AgentVela Connect server timed out waiting for the environment to respond."),
+        msg("The AgentHarbor Connect server timed out waiting for the environment to respond."),
       ];
     case "RelayEnvironmentLinkFailedError":
       return [msg("Relay could not link the environment ({reason}).", { reason: error.reason })];
@@ -139,7 +139,7 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
       ];
     case "RelayInternalError":
       return [
-        msg("The AgentVela Connect server encountered an internal error ({reason}).", {
+        msg("The AgentHarbor Connect server encountered an internal error ({reason}).", {
           reason: error.reason,
         }),
       ];
@@ -156,7 +156,7 @@ export function relayProtectedErrorMessage(
 // The relay cuts off a request it cannot finish in time with a 504 that no
 // endpoint declares, so the client sees only the status.
 export const RELAY_GATEWAY_TIMEOUT_MESSAGE = msg(
-  "The AgentVela Connect server timed out before it finished the request (HTTP 504). Try again in a few minutes. If it keeps failing, copy the trace ID when you report it.",
+  "The AgentHarbor Connect server timed out before it finished the request (HTTP 504). Try again in a few minutes. If it keeps failing, copy the trace ID when you report it.",
 );
 
 export function relayRequestFailureText(error: {
@@ -167,7 +167,7 @@ export function relayRequestFailureText(error: {
   if (error.status === 504) return [RELAY_GATEWAY_TIMEOUT_MESSAGE];
   if (error.status !== undefined)
     return [
-      msg("The AgentVela Connect server returned an unexpected HTTP {status}.", {
+      msg("The AgentHarbor Connect server returned an unexpected HTTP {status}.", {
         status: error.status,
       }),
     ];
@@ -193,7 +193,7 @@ export function relayOfflineReasonMessage(
     case "tunnel_released":
       return resolve(
         msg(
-          "Offline for a while, so its T3 Connect tunnel was removed. Start AgentVela on that computer and update it to the latest version to reconnect.",
+          "Offline for a while, so its T3 Connect tunnel was removed. Start AgentHarbor on that computer and update it to the latest version to reconnect.",
         ),
       );
     case undefined:

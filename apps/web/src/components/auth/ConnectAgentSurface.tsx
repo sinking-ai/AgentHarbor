@@ -351,8 +351,8 @@ export function McpConsent({
             />
             <p className="text-xs text-muted-foreground">
               <T>
-                Get one from Use AgentVela in another app (MCP), Settings → Sharing & access, or{" "}
-                <code>agentvela auth pairing create</code> on this machine.
+                Get one from Use AgentHarbor in another app (MCP), Settings → Sharing & access, or{" "}
+                <code>agentharbor auth pairing create</code> on this machine.
               </T>
             </p>
           </div>

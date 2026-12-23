@@ -64,14 +64,16 @@ export function RelayDeviceAuthPage() {
                 username: session.user.username,
                 relayUrl: session.relayUrl,
               })
-            : gt("Sign in to your AgentVela Connect account to approve `agentvela relay login`.")
+            : gt(
+                "Sign in to your AgentHarbor Connect account to approve `agentharbor relay login`.",
+              )
         }
       />
 
       <div className="mt-6 space-y-4">
         {session.status !== "signed_in" || urlState.relayUrl === null ? (
           <Button type="button" onClick={() => openRelayAuthDialog()}>
-            <T>Sign in / Configure AgentVela Connect</T>
+            <T>Sign in / Configure AgentHarbor Connect</T>
           </Button>
         ) : approved ? (
           <Alert variant="success">

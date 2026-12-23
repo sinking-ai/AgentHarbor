@@ -74,7 +74,7 @@ function desktopReleaseTarget(
   return {
     id: "client",
     group: "client",
-    label: "AgentVela",
+    label: "AgentHarbor",
     currentVersion: state.currentVersion,
     latestVersion: state.availableVersion ?? state.downloadedVersion,
     source: state.effectiveReleaseBaseUrl ?? "",
@@ -104,7 +104,7 @@ function showReleaseToast(
     type: "info",
     title:
       group === "client"
-        ? gt("AgentVela {version} is available.", { version: targets[0]?.latestVersion ?? "" })
+        ? gt("AgentHarbor {version} is available.", { version: targets[0]?.latestVersion ?? "" })
         : targets.length === 1
           ? gt("Server update available")
           : gt("Updates are available for {count} servers.", { count: targets.length }),

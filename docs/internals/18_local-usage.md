@@ -2,7 +2,7 @@
 
 The separate `server.providerQuotas` command requires `providers:manage`, the same permission as a single provider usage query. Only a click starts a host request. The server serializes CodexBar dashboard reads, skips cost refresh, requests redacted identity, and bounds runtime and output. It accepts [Dashboard v1](https://github.com/steipete/CodexBar/blob/v0.87.0/docs/dashboard-api.md) and projects only display names, timestamps, windows, credit balances and failure flags. It drops account details, idle rows and raw errors. A failed provider never contributes a zero balance. The report lives in the open view and never feeds the local daily totals or the instance-level subscription cache.
 
-Each selected environment serves its own daily ccusage report over the existing AgentVela connection. The server runs a fixed command under its OS account when the Usage page requests data. The daily RPC requires `terminal:operate` because npx can download and execute a package.
+Each selected environment serves its own daily ccusage report over the existing AgentHarbor connection. The server runs a fixed command under its OS account when the Usage page requests data. The daily RPC requires `terminal:operate` because npx can download and execute a package.
 
 ```mermaid
 flowchart LR
@@ -13,7 +13,7 @@ flowchart LR
   Summary --> View
 ```
 
-AgentVela runs each Antigravity instance with a profile under `<stateDir>/providers/antigravity`, which ccusage does not search by default. The server sets `ANTIGRAVITY_DATA_DIR` to that directory plus the server's own `ANTIGRAVITY_DATA_DIR` roots, or plus ccusage's default Antigravity roots when the variable is unset, because setting the variable replaces those defaults. Keep the default list in `antigravityUsageRoots` in step with ccusage.
+AgentHarbor runs each Antigravity instance with a profile under `<stateDir>/providers/antigravity`, which ccusage does not search by default. The server sets `ANTIGRAVITY_DATA_DIR` to that directory plus the server's own `ANTIGRAVITY_DATA_DIR` roots, or plus ccusage's default Antigravity roots when the variable is unset, because setting the variable replaces those defaults. Keep the default list in `antigravityUsageRoots` in step with ccusage.
 
 The server bounds command output, validates daily rows, and fills inactive dates in the 30-day report. Each environment uses its own time zone. The client selects the last 1, 7, or 30 dates from each report before adding totals by date. Equal histories from different environments count once per environment. The client takes the daily total directly from ccusage because the token categories can omit an unattributed remainder.
 

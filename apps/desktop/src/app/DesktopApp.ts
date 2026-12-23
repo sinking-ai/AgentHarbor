@@ -151,7 +151,7 @@ const handleFatalStartupError = Effect.fn("desktop.startup.handleFatalStartupErr
   const wasQuitting = yield* Ref.getAndSet(state.quitting, true);
   if (!wasQuitting) {
     yield* electronDialog.showErrorBox(
-      m(msg("AgentVela failed to start")),
+      m(msg("AgentHarbor failed to start")),
       `Stage: ${stage}\n${message}${detail}`,
     );
   }
@@ -245,7 +245,7 @@ const startLocalBackend = Effect.gen(function* () {
       owner: Option.getOrNull(owner),
     });
     yield* (yield* ElectronDialog.ElectronDialog).showErrorBox(
-      m(msg("This AgentVela home is unavailable")),
+      m(msg("This AgentHarbor home is unavailable")),
       DesktopHomeOwner.homeOwnedMessage(owner),
     );
     yield* (yield* ElectronApp.ElectronApp).quit;
@@ -326,7 +326,7 @@ const bootstrap = Effect.fn("desktop.bootstrap")(function* (backendStarted: bool
     Effect.tap(() => logBootstrapInfo("desktop app control socket ready")),
     Effect.catch((error) => logStartupError("desktop app control socket unavailable", { error })),
   );
-  // AgentHarbor and AgentVela can coexist on macOS. Don't claim the upstream shell command.
+  // On macOS, only Install in Settings adds the shell command.
   if (environment.platform !== "darwin") {
     const installCli = (yield* DesktopCliCommand.DesktopCliCommand).installOnFirstLaunch;
     yield* Effect.forkScoped(

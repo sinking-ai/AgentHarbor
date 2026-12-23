@@ -179,7 +179,7 @@ export function HomeRouteScreen() {
   return (
     <>
       <WorkspaceListHeader
-        accessibilityLabel={gt("AgentVela, Threads")}
+        accessibilityLabel={gt("AgentHarbor, Threads")}
         onOpenEnvironments={() => openSettings(navigation, "SettingsEnvironments")}
         search={{
           value: searchQuery,

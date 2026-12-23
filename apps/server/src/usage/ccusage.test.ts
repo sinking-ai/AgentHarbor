@@ -123,7 +123,7 @@ it.effect("cancels an in-flight command and releases the host for the next reade
   }),
 );
 
-it.effect("adds AgentVela Antigravity profiles unless ccusage would split a path", () =>
+it.effect("adds AgentHarbor Antigravity profiles unless ccusage would split a path", () =>
   Effect.gen(function* () {
     const cases = [
       {

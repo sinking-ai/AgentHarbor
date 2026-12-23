@@ -39,7 +39,7 @@ export type EnvironmentReleaseCheckInput =
     };
 
 /**
- * Looks up the newest AgentVela release for one environment. The atom is not
+ * Looks up the newest AgentHarbor release for one environment. The atom is not
  * kept alive, so leaving the screen interrupts the lookup and aborts its fetch.
  * The argument reads the server version (and optional mirror override), which an
  * outdated server only reports through a separate description request.

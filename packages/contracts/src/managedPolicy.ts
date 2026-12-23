@@ -151,7 +151,7 @@ export type ManagedPolicySummary = typeof ManagedPolicySummary.Type;
 
 /** The message every surface shows when the policy stops an update. */
 export function managedUpdatesMessage(organization: string): string {
-  return `${organization} manages AgentVela updates.`;
+  return `${organization} manages AgentHarbor updates.`;
 }
 
 /** Whether `path` is locked itself, sits inside a locked setting, or contains one. */

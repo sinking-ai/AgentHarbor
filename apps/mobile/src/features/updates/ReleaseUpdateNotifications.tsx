@@ -138,7 +138,7 @@ function releaseNotice(
           ? gt("Project version {version} is available. Rebuild the iOS app to update.", {
               version,
             })
-          : gt("AgentVela {version} is available.", { version }),
+          : gt("AgentHarbor {version} is available.", { version }),
     description:
       group === "server"
         ? [
