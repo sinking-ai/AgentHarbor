@@ -2,6 +2,18 @@
 
 [GitHub Releases](https://github.com/sinking-ai/AgentHarbor/releases) · [发布流程 / Release process](docs/operations/03_release.md)
 
+## [0.1.42](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.42) · 2026-12-24
+
+- **用量窗口重做**。点「Token」或「费用」就能切换图表，悬停某天可看各智能体的用量。只有一台主机时不再显示环境列表，读取时也不再显示「不可用」。
+- **打开更快**。窗口会先显示上次的结果，再在后台更新。当天第一次之后，读取时间约缩短一半。
+- **用量统计自动恢复**。统计工具更新到一半被打断后，用量窗口不再一直显示「无法读取用量」。下次打开或刷新时会自动重装。
+
+### English
+
+The usage window has a new layout. Click the token or cost total to switch the chart, and hover over a day to see each agent's share. With a single host there is no environment list, and totals no longer read **N/A** while they load. The window opens with the last result and updates it in the background. After the first report of a day, reading takes about half as long.
+
+If an update of the usage tool was cut short, the usage window no longer stays on **Could not read usage**. The next time you open or refresh it, AgentHarbor reinstalls the tool.
+
 ## [0.1.41](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.41) · 2026-12-24
 
 - **用量面板**。点击左下角的百分比，就能看到每个账号的会员类型、各项额度和距重置的时间，不用再逐个展开。点百分比可切换剩余和已用。

@@ -1,6 +1,6 @@
 import "../../index.css";
 import { RegistryContext } from "@effect/atom-react";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId, LocalUsageError } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import { Atom, AtomRegistry, AsyncResult } from "effect/reactivity";
 import { GTProvider, getTranslationsSnapshot } from "gt-react";
@@ -43,9 +43,11 @@ const snapshot: { readAt: number; days: readonly DailyUsage[] } = {
   ],
 };
 
-function fixture() {
+type Scan = AsyncResult.AsyncResult<typeof snapshot, LocalUsageError>;
+
+function fixture(initial: Scan = AsyncResult.success(snapshot), single = false) {
   const registry = AtomRegistry.make();
-  const scan = Atom.make(AsyncResult.success(snapshot));
+  const scan = Atom.make(initial);
   const query = vi.fn(() => Effect.die("The dialog must not check quotas"));
   const usage = {
     permissionAtom: () => Atom.make(true),
@@ -58,14 +60,15 @@ function fixture() {
       run: query,
     },
   };
-  const environments = Atom.make([
+  const hosts = [
     { environmentId: local, label: "MacBook Pro", connection: { phase: "connected" } },
     { environmentId: remote, label: "Linux workstation", connection: { phase: "connected" } },
     { environmentId: offline, label: "Offline environment", connection: { phase: "disconnected" } },
-  ]);
+  ];
+  const environments = Atom.make(single ? hosts.slice(0, 1) : hosts);
   const view = createLocalUsageViewAtoms(usage, environments);
   activeView.current = view;
-  return { registry, view, query, environments, [Symbol.dispose]: () => registry.dispose() };
+  return { registry, view, scan, query, environments, [Symbol.dispose]: () => registry.dispose() };
 }
 
 it("adds connected environments, reports missing hosts and changes metrics", async () => {
@@ -80,20 +83,22 @@ it("adds connected environments, reports missing hosts and changes metrics", asy
     </RegistryContext>,
     { router: false },
   );
-  await expect.element(page.getByText("Reporting environments: 2 of 3")).toBeVisible();
+  await expect
+    .element(page.getByText("Some environments are unavailable. Totals are partial."))
+    .toBeVisible();
   expect(state.registry.get(state.view.summary).totals.totalTokens).toBe(44_000);
   await page.getByText("Daily report", { exact: true }).click();
   await expect.element(page.getByRole("cell", { name: "44,000" })).toBeVisible();
-  await page.getByRole("combobox", { name: "Time range" }).click();
-  await page.getByRole("option", { name: "Today" }).click();
-  expect(state.registry.get(state.view.summary).periods.map((row) => row.key)).toEqual([
-    "2026-11-30",
-  ]);
-  await page.getByRole("button", { name: "Estimated cost", exact: true }).click();
+  await page.getByRole("button", { name: /API equivalent cost estimate/ }).click();
   expect(state.registry.get(state.view.metric)).toBe("cost");
   await page.getByRole("checkbox", { name: /Linux workstation/ }).click();
   expect(state.registry.get(state.view.summary).totals.totalTokens).toBe(22_000);
   await expect.element(page.getByRole("img").last()).toHaveAccessibleName(/\$0\.09/);
+  await page.getByRole("button", { name: "Today" }).click();
+  expect(state.registry.get(state.view.summary).periods.map((row) => row.key)).toEqual([
+    "2026-11-30",
+  ]);
+  await expect.element(page.getByRole("img", { name: /^2026-/ })).not.toBeInTheDocument();
   expect(state.query).not.toHaveBeenCalled();
   await page.getByRole("button", { name: "Close", exact: true }).click();
   expect(close).toHaveBeenCalledOnce();
@@ -114,16 +119,32 @@ it("renders a narrow layout without horizontal overflow", async () => {
     { router: false },
   );
   await expect.element(page.getByText("已处理 Token")).toBeVisible();
-  const range = page.getByRole("combobox").element().getBoundingClientRect();
-  const tokens = page
-    .getByRole("button", { name: "Token", exact: true })
-    .element()
-    .getBoundingClientRect();
-  expect(range.right).toBeLessThanOrEqual(tokens.left);
-  const bar = page.getByRole("img", { name: /44K/ });
-  const total = bar.getByText("44K", { exact: true }).element().getBoundingClientRect();
+  const bar = page.getByRole("img", { name: /4\.4万/ });
+  const total = bar.getByText("4.4万", { exact: true }).element().getBoundingClientRect();
   const column = bar.element().getBoundingClientRect();
   expect(total.top).toBeGreaterThanOrEqual(column.top - 1);
   expect(total.bottom).toBeLessThan(column.bottom);
   expect(document.body.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+});
+
+it("never calls a report unavailable while it loads, and offers a retry when it fails", async () => {
+  using state = fixture(AsyncResult.initial(true), true);
+  await using _screen = await render(
+    <RegistryContext value={state.registry}>
+      <GTProvider locale="en" translations={await getTranslationsSnapshot("en")}>
+        <UsageDialog onClose={() => {}} />
+      </GTProvider>
+    </RegistryContext>,
+    { router: false },
+  );
+  await expect.element(page.getByText("Updating…")).toBeVisible();
+  expect(document.body.textContent).not.toMatch(/N\/A|Could not read usage/);
+  await expect.element(page.getByRole("checkbox")).not.toBeInTheDocument();
+  state.registry.set(
+    state.scan,
+    AsyncResult.fail(new LocalUsageError({ detail: "ccusage did not return a daily report." })),
+  );
+  await expect.element(page.getByText("Could not read usage")).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  expect(state.registry.get(state.view.revision)).toBe(1);
 });

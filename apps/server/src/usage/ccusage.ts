@@ -4,6 +4,7 @@ import { usagePeriodKey } from "@t3tools/shared/localUsageTime";
 import * as DateTime from "effect/DateTime";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
@@ -60,35 +61,50 @@ const ccusageEnvironment = Effect.fn("LocalUsage.ccusageEnvironment")(function* 
 
 export const makeDailyUsage = Effect.fn("LocalUsage.makeDailyUsage")(function* (stateDir: string) {
   const runner = yield* ProcessRunner;
-  const env = yield* ccusageEnvironment(stateDir);
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const npmCache = path.join(stateDir, "ccusage-npm");
+  const env = { ...(yield* ccusageEnvironment(stateDir)), npm_config_cache: npmCache };
   const lock = yield* Semaphore.make(1);
+  let checkedDay = "";
   const read = Effect.gen(function* () {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const dates = usageDates(usagePeriodKey(zone, false)(yield* Clock.currentTimeMillis));
-    const output = yield* runner
-      .run({
-        command: "npx",
-        args: [
-          "--yes",
-          "ccusage@latest",
-          "--since",
-          dates[0]!,
-          "--until",
-          dates[29]!,
-          "--by-agent",
-          "--json",
-          "--timezone",
-          zone,
-        ],
-        cwd: stateDir,
-        env,
-        timeout: "2 minutes",
-        maxOutputBytes: 4 * 1024 * 1024,
-      })
-      .pipe(Effect.mapError(() => new LocalUsageError({ detail: "Could not run ccusage." })));
+    const today = dates[29]!;
+    // Asking npm for a newer ccusage doubles the wait, so only the first report of a day does.
+    const run = (offline: boolean) =>
+      runner
+        .run({
+          command: "npx",
+          args: [
+            "--yes",
+            ...(offline ? ["--prefer-offline"] : []),
+            "ccusage@latest",
+            "--since",
+            dates[0]!,
+            "--until",
+            today,
+            "--by-agent",
+            "--json",
+            "--timezone",
+            zone,
+          ],
+          cwd: stateDir,
+          env,
+          timeout: "2 minutes",
+          maxOutputBytes: 4 * 1024 * 1024,
+        })
+        .pipe(Effect.mapError(() => new LocalUsageError({ detail: "Could not run ccusage." })));
+    let output = yield* run(checkedDay === today);
+    if (output.code !== 0) {
+      // Closing the page can stop npx mid-install, and npm cannot repair what that leaves behind.
+      yield* fs.remove(path.join(npmCache, "_npx"), { recursive: true }).pipe(Effect.ignore);
+      output = yield* run(false);
+    }
     if (output.code !== 0 || output.stdoutInvalidUtf8) {
       return yield* new LocalUsageError({ detail: "ccusage did not return a daily report." });
     }
+    checkedDay = today;
     const report = yield* decode(output.stdout).pipe(Effect.mapError(invalid));
     return yield* completeUsageDays(report.daily, dates);
   });

@@ -1,115 +1,154 @@
-import { formatUsageCost } from "@t3tools/client-runtime/state/localUsageSummary";
-import { T, useGT, useLocale } from "gt-react";
 import {
-  PROVIDER_COLORS,
-  type UsagePeriod,
+  formatUsageCost,
+  usageProviderLabel,
   type UsageMetric,
+  type UsagePeriod,
 } from "@t3tools/client-runtime/state/localUsageSummary";
-import { formatTokens } from "@t3tools/shared/tokenFormat";
-import { Tooltip, TooltipTrigger, TooltipPopup } from "../ui/tooltip";
+import { useGT, useLocale } from "gt-react";
+import { cn } from "../../lib/utils";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import {
+  agentColor,
+  compactTokens,
+  inColorOrder,
+  metricValue,
+  shortCost,
+  shortDay,
+} from "./usageDisplay";
 
-type ChartProps = {
-  readonly periods: readonly UsagePeriod[];
-  readonly metric: UsageMetric;
-};
+const LABELLED_DAYS = 7;
 
-function UsageBars({ periods, metric }: ChartProps) {
+function useDayLabel(metric: UsageMetric) {
   const gt = useGT();
   const locale = useLocale();
-  const value = (period: UsagePeriod) =>
-    metric === "tokens" ? period.totals.totalTokens : period.totals.costUsd;
-  const peak = Math.max(0, ...periods.map(value)) || 1;
-  const format = (period: UsagePeriod) => {
+  return (period: UsagePeriod) => {
     if (period.missing) return gt("Data unavailable");
-    if (metric === "tokens") return formatTokens(value(period));
-    if (period.totals.unpricedRecords && !value(period)) return gt("Unpriced");
-    const amount = formatUsageCost(value(period), locale);
+    const value = metricValue(period.totals, metric);
+    if (metric === "tokens") return compactTokens(value, locale);
+    if (period.totals.unpricedRecords && !value) return gt("Unpriced");
+    const amount = shortCost(value, locale);
     return period.totals.unpricedRecords ? `${amount} · ${gt("Partial estimate")}` : amount;
   };
-  return (
-    <div
-      className="flex h-48 min-w-0 items-end gap-1 overflow-x-auto border-b border-border"
-      role="group"
-      aria-label={gt("Usage by agent")}
-    >
-      {periods.map((period) => (
-        <PeriodBar
-          key={period.key}
-          period={period}
-          metric={metric}
-          peak={peak}
-          label={format(period)}
-        />
-      ))}
-    </div>
-  );
 }
 
-function PeriodBar({
+function DayBar({
   period,
   metric,
   peak,
   label,
+  labelled,
 }: {
   readonly period: UsagePeriod;
   readonly metric: UsageMetric;
   readonly peak: number;
   readonly label: string;
+  readonly labelled: boolean;
 }) {
+  const locale = useLocale();
+  const agents = inColorOrder(period.providers).filter(([, t]) => metricValue(t, metric) > 0);
+  const share = (metricValue(period.totals, metric) / peak) * 100;
   return (
     <Tooltip>
       <TooltipTrigger
         render={<div />}
         role="img"
         tabIndex={0}
-        className={`flex h-full flex-1 flex-col-reverse rounded-t-sm focus-visible:outline-2 focus-visible:outline-ring ${metric === "tokens" ? "min-w-11 pt-5" : "min-w-1"}`}
         aria-label={`${period.key}: ${label}`}
+        className="group flex h-full min-w-0 flex-1 flex-col justify-end rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        {[...period.providers].map(([provider, totals]) => (
+        {labelled && (share > 0 || period.missing) ? (
           <span
-            key={provider}
-            className="w-full max-w-16 self-center"
-            style={{
-              flexShrink: metric === "tokens" ? 0 : 1,
-              height: `${((metric === "tokens" ? totals.totalTokens : totals.costUsd) / peak) * 100}%`,
-              backgroundColor: PROVIDER_COLORS[provider] ?? "var(--muted-foreground)",
-            }}
-          />
-        ))}
-        {period.missing || (metric === "cost" && period.totals.unpricedRecords > 0) ? (
-          <span className="h-1 border-t border-dashed border-muted-foreground" />
-        ) : null}
-        {metric === "tokens" && !period.missing ? (
-          <span
-            aria-hidden="true"
-            className="shrink-0 pb-0.5 text-center text-xs leading-4 whitespace-nowrap text-muted-foreground tabular-nums"
+            aria-hidden
+            className="pb-1 text-center text-2xs text-muted-foreground tabular-nums group-hover:text-foreground"
           >
             {label}
           </span>
         ) : null}
+        <span
+          className="mx-auto flex w-full max-w-10 shrink flex-col-reverse gap-0.5 overflow-hidden rounded-t-sm transition-[height] duration-300 ease-out motion-reduce:transition-none"
+          style={{ height: `${share}%`, minHeight: share > 0 ? 2 : 0 }}
+        >
+          {agents.map(([agent, totals]) => (
+            <span
+              key={agent}
+              className="min-h-px w-full"
+              style={{ flexGrow: metricValue(totals, metric), backgroundColor: agentColor(agent) }}
+            />
+          ))}
+        </span>
       </TooltipTrigger>
       <TooltipPopup>
-        {period.key}: {label}
+        <div className="grid min-w-36 gap-1 tabular-nums">
+          <div className="flex justify-between gap-4 font-medium">
+            <span>{shortDay(period.key, locale)}</span>
+            <span>{label}</span>
+          </div>
+          {agents.map(([agent, totals]) => (
+            <div key={agent} className="flex items-center gap-1.5">
+              <span
+                aria-hidden
+                className="size-2 rounded-xs"
+                style={{ backgroundColor: agentColor(agent) }}
+              />
+              <span className="me-auto">{usageProviderLabel(agent)}</span>
+              <span>
+                {metric === "tokens"
+                  ? compactTokens(totals.totalTokens, locale)
+                  : formatUsageCost(totals.costUsd, locale)}
+              </span>
+            </div>
+          ))}
+        </div>
       </TooltipPopup>
     </Tooltip>
   );
 }
 
-export function UsageChart({ periods, metric }: ChartProps) {
+export function UsageChart({
+  periods,
+  metric,
+}: {
+  readonly periods: readonly UsagePeriod[];
+  readonly metric: UsageMetric;
+}) {
   const gt = useGT();
+  const locale = useLocale();
+  const dayLabel = useDayLabel(metric);
+  const peak = Math.max(0, ...periods.map((p) => metricValue(p.totals, metric))) || 1;
+  const labelled = periods.length <= LABELLED_DAYS;
+  const last = periods.length - 1;
   return (
-    <section className="space-y-3" aria-label={gt("Usage trend")}>
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-medium">
-          <T>Usage trend</T>
-        </h3>
+    <section aria-label={gt("Usage trend")}>
+      <div
+        className={cn("flex h-40 border-b border-border", labelled ? "gap-2 pt-5" : "gap-0.5")}
+        role="group"
+        aria-label={gt("Usage by agent")}
+      >
+        {periods.map((period) => (
+          <DayBar
+            key={period.key}
+            period={period}
+            metric={metric}
+            peak={peak}
+            label={dayLabel(period)}
+            labelled={labelled}
+          />
+        ))}
       </div>
-      <UsageBars periods={periods} metric={metric} />
-      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className={periods.length === 1 ? "mx-auto" : undefined}>
-          {periods[0]?.key ?? ""}
-        </span>
-        {periods.length > 1 ? <span>{periods.at(-1)?.key}</span> : null}
+      <div
+        aria-hidden
+        className={cn(
+          "flex pt-1.5 text-2xs text-muted-foreground tabular-nums",
+          labelled ? "gap-2" : "gap-0.5",
+        )}
+      >
+        {periods.map((period, i) => (
+          <span key={period.key} className="flex min-w-0 flex-1 justify-center">
+            {labelled || (last - i) % LABELLED_DAYS === 0 ? (
+              <span className="whitespace-nowrap">{shortDay(period.key, locale)}</span>
+            ) : null}
+          </span>
+        ))}
       </div>
     </section>
   );

@@ -31,7 +31,6 @@ export function usageProviderColors(
     dsh: "#4d6bfe",
   });
 }
-export const PROVIDER_COLORS = usageProviderColors("currentColor", "#71717a");
 const PROVIDER_LABELS: Readonly<Record<string, string>> = {
   codex: "Codex",
   claude: "Claude Code",

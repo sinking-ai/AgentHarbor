@@ -3,11 +3,16 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";
 import * as Fiber from "effect/Fiber";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
 import * as Spawner from "effect/process/ChildProcessSpawner";
 import * as Stream from "effect/Stream";
+import * as TestClock from "effect/testing/TestClock";
 import { ProcessRunner, type ProcessRunInput } from "../processRunner.ts";
 import { expect, it } from "@effect/vitest";
 import { makeDailyUsage, completeUsageDays } from "./ccusage.ts";
+
+const platform = Layer.merge(NodePath.layerPosix, FileSystem.layerNoop({}));
 
 const dates = [
   ...Array.from({ length: 28 }, (_, i) => "2026-11-" + String(i + 3).padStart(2, "0")),
@@ -67,7 +72,7 @@ it.effect(
       };
       const reader = yield* makeDailyUsage("/tmp").pipe(
         Effect.provideService(ProcessRunner, ProcessRunner.of({ run })),
-        Effect.provide(NodePath.layerPosix),
+        Effect.provide(platform),
       );
       const days = yield* Stream.runCollect(reader);
       expect(args.slice(0, 2)).toEqual(["--yes", "ccusage@latest"]);
@@ -82,12 +87,13 @@ it.effect(
 
 it.effect("discards partial output and lets the next request retry", () =>
   Effect.gen(function* () {
-    const outputs = [output('{"daily":[]}', 1), output("malformed"), output('{"daily":[]}')];
+    const failed = output('{"daily":[]}', 1);
+    const outputs = [failed, failed, output("malformed"), output('{"daily":[]}')];
     const reader = yield* makeDailyUsage("/tmp").pipe(
       Effect.provideService(ProcessRunner, {
         run: () => Effect.succeed(outputs.shift()!),
       }),
-      Effect.provide(NodePath.layerPosix),
+      Effect.provide(platform),
     );
     for (let i = 0; i < 2; i++) {
       expect(yield* Stream.runCollect(reader).pipe(Effect.flip)).toMatchObject({
@@ -95,6 +101,54 @@ it.effect("discards partial output and lets the next request retry", () =>
       });
     }
     expect(yield* Stream.runCollect(reader)).toHaveLength(30);
+  }),
+);
+
+it.effect("reinstalls ccusage from its own npm cache when an interrupted install broke it", () =>
+  Effect.gen(function* () {
+    const steps: string[] = [];
+    const reader = yield* makeDailyUsage("/state").pipe(
+      Effect.provideService(ProcessRunner, {
+        run: (input) => {
+          steps.push("run " + input.env?.npm_config_cache);
+          return Effect.succeed(steps.length === 1 ? output("", 190) : output('{"daily":[]}'));
+        },
+      }),
+      Effect.provide(
+        Layer.merge(
+          NodePath.layerPosix,
+          FileSystem.layerNoop({
+            remove: (target) => Effect.sync(() => void steps.push("remove " + target)),
+          }),
+        ),
+      ),
+    );
+    expect(yield* Stream.runCollect(reader)).toHaveLength(30);
+    expect(steps).toEqual([
+      "run /state/ccusage-npm",
+      "remove /state/ccusage-npm/_npx",
+      "run /state/ccusage-npm",
+    ]);
+  }),
+);
+
+it.effect("asks npm for a newer ccusage only until the first report of the day", () =>
+  Effect.gen(function* () {
+    const offline: boolean[] = [];
+    const reader = yield* makeDailyUsage("/state").pipe(
+      Effect.provideService(ProcessRunner, {
+        run: (input) => {
+          offline.push(input.args.includes("--prefer-offline"));
+          return Effect.succeed(output('{"daily":[]}'));
+        },
+      }),
+      Effect.provide(platform),
+    );
+    yield* Stream.runCollect(reader);
+    yield* Stream.runCollect(reader);
+    yield* TestClock.adjust("1 day");
+    yield* Stream.runCollect(reader);
+    expect(offline).toEqual([false, true, false]);
   }),
 );
 
@@ -113,7 +167,7 @@ it.effect("cancels an in-flight command and releases the host for the next reade
               )
             : Effect.succeed(output('{"daily":[]}')),
       }),
-      Effect.provide(NodePath.layerPosix),
+      Effect.provide(platform),
     );
     const fiber = yield* Stream.runCollect(reader).pipe(Effect.forkChild);
     yield* Deferred.await(started);
@@ -162,5 +216,5 @@ it.effect("adds AgentHarbor Antigravity profiles unless ccusage would split a pa
       expect(received?.DO_NOT_TRACK).toBe("1");
       expect(received?.ANTIGRAVITY_DATA_DIR?.split(",")).toEqual(roots);
     }
-  }).pipe(Effect.provide(NodePath.layerPosix)),
+  }).pipe(Effect.provide(platform)),
 );

@@ -20,7 +20,7 @@ Install a Dashboard v1 compatible CLI on the server (tested with 0.87.0). Put `c
 
 ## Local totals
 
-Choose **Today**, **7 days** (the default), or **30 days**. Each range includes today in each host's local time zone. The trend shows usage by date. Open **Daily report** for exact token counts and estimated costs, or expand an agent to see its models and environments. Two machines with copies of the same history each contribute their own usage to the total.
+Choose **Today**, **7 days** (the default), or **30 days**. Each range includes today in each host's local time zone. On desktop and web, click the token or cost total to choose what the chart shows, and hover over a day to see each agent's share. The trend shows usage by date. Open **Daily report** for exact token counts and estimated costs, or expand an agent to see its models and environments. Two machines with copies of the same history each contribute their own usage to the total.
 
 Each selected server needs terminal operation permission and a working `npx`. Opening the page or choosing **Refresh** runs ccusage against the history available to the server's OS user, including sessions started outside AgentHarbor. To check one machine, select only that environment and run this command there with the same user and time zone:
 
@@ -32,4 +32,4 @@ Antigravity sessions started in AgentHarbor are stored in `~/.agentharbor/userda
 
 The page uses each day's `totalTokens` and the USD estimate supplied by ccusage. A model breakdown includes only tokens assigned to a category. An agent’s reported total can also include unclassified tokens. When ccusage omits prices, its tokens still count. Switching date ranges reuses the same report.
 
-The environment count shows how many selected machines have returned a fresh report. An offline machine, a failed command, or a missing permission leaves the other machines' totals visible. A dated preview can appear while fresh reports load. Use **Refresh** after restoring the connection or fixing the command.
+The environment count shows how many selected machines have returned a fresh report. An offline machine, a failed command, or a missing permission leaves the other machines' totals visible. The last report appears while a fresh one loads. If a report fails, choose **Try again**. Use **Refresh** after restoring the connection or fixing the command.
