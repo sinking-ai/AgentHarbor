@@ -67,7 +67,7 @@ it.layer(NodeServices.layer)("codexSubscriptionUsage", (it) => {
           credits: {
             hasCredits: true,
             unlimited: false,
-            balance: "$18.40",
+            balance: "36258.0040955000",
           },
         },
         rateLimitsByLimitId: {
@@ -123,7 +123,7 @@ it.layer(NodeServices.layer)("codexSubscriptionUsage", (it) => {
       ],
       extra: {
         label: "Credits",
-        detail: "$18.40",
+        detail: "36258",
       },
       externalUrl: CODEX_USAGE_URL,
     });

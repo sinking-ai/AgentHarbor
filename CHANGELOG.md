@@ -2,6 +2,19 @@
 
 [GitHub Releases](https://github.com/sinking-ai/AgentHarbor/releases) · [发布流程 / Release process](docs/operations/03_release.md)
 
+## [0.1.41](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.41) · 2026-12-24
+
+- **用量面板**。点击左下角的百分比，就能看到每个账号的会员类型、各项额度和距重置的时间，不用再逐个展开。点百分比可切换剩余和已用。
+- **用得太快会提醒**。进度条上的刻度表示匀速使用时此刻应到的位置。按目前的平均速度会明显早于重置用完时，会显示预计还能用多久。
+- **切换账号**。同一服务商登录了多个账号时，在账号卡片右上角的菜单里选择下一次发送用哪个，或设置触及额度时的备用账号。
+- **入口合并**。用量窗口里的「上游供应商额度」标签页已去掉，额度统一在左下角查看。以前靠电脑端这个标签页查看其他 CodexBar 账号的，请直接使用 CodexBar。手机端不变。
+
+### English
+
+Click the percentage at the bottom left to see the plan, every quota and the time until reset for each account, with nothing to expand. Click a percentage to switch between remaining and used. A mark on each bar shows where even use would be by now, and a warning estimates when a quota runs out if the average pace so far would use it up well before it resets.
+
+With several accounts for one provider, use the menu on an account's card to pick it for your next message or as the backup when a chat hits its limit. The provider quota tab is gone from the usage window on desktop and web, because quotas now live in one place. If you used it for other CodexBar accounts, open CodexBar itself. The mobile app is unchanged.
+
 ## [0.1.40](https://github.com/sinking-ai/AgentHarbor/releases/tag/v0.1.40) · 2026-12-23
 
 - **审查报告**。团队审查页直接列出代码审查和测试覆盖的全部发现，做决定前不用再翻会话记录。以前这里只显示每个智能体的开场白。

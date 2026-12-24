@@ -400,6 +400,18 @@ export function formatRelativeTimeLabel(
   return elapsedMs === null ? "" : relativeElapsedLabel(elapsedMs, resolve);
 }
 
+/** Time left in its two largest units, such as "2d 4h". Rounded up, so it never reads as zero. */
+export function formatCountdownLabel(leftMs: number, resolve: MessageResolver = m): string {
+  const total = Math.max(1, Math.ceil(leftMs / 60_000));
+  const days = Math.floor(total / 1440);
+  const hours = Math.floor((total % 1440) / 60);
+  const minutes = total % 60;
+  const parts = days
+    ? [daysLabel(days, resolve), hours && hoursLabel(hours, resolve)]
+    : [hours && hoursLabel(hours, resolve), minutes && minutesLabel(minutes, resolve)];
+  return parts.filter(Boolean).join(" ");
+}
+
 export function formatElapsedDurationLabel(
   isoDate: string,
   nowMs: number = Date.now(),

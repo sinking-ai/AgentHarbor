@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   formatChatTimestampTooltip,
+  formatCountdownLabel,
   formatDateTimeTimestamp,
   formatDayAwareTimestamp,
   formatUpcomingTimestamp,
@@ -43,6 +44,15 @@ it("localizes the day period while honoring the system clock and explicit 24-hou
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it("counts down in the two largest units and never to zero", () => {
+  const minute = 60_000;
+  expect(formatCountdownLabel(52 * 60 * minute)).toBe("2d 4h");
+  expect(formatCountdownLabel(48 * 60 * minute + 5 * minute)).toBe("2d");
+  expect(formatCountdownLabel(233 * minute)).toBe("3h 53m");
+  expect(formatCountdownLabel(120 * minute)).toBe("2h");
+  expect(formatCountdownLabel(1)).toBe("1m");
 });
 
 describe("timestamps in an explicit time zone", () => {

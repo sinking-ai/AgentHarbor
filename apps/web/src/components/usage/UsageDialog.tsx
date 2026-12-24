@@ -10,8 +10,6 @@ import {
   DialogDescription,
   DialogPanel,
 } from "../ui/dialog";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
-import { UsageQuotas } from "./UsageQuotas";
 import { UsageChart } from "./UsageChart";
 import { UsageControls, UsageEnvironments } from "./UsageControls";
 import { UsageBreakdown } from "./UsageBreakdown";
@@ -118,10 +116,6 @@ function UsageContent({ view }: { readonly view: UsageView }) {
 export function UsageDialog({ onClose }: { readonly onClose: () => void }) {
   const [view] = useState(createUsageView);
   const gt = useGT();
-  const [showQuotas, setShowQuotas] = useState(false);
-  const hasQuotas = useAtomValue(view.quotaHosts).length > 0;
-  if (!hasQuotas && showQuotas) setShowQuotas(false);
-  const quotasOpen = hasQuotas && showQuotas;
   return (
     <Dialog
       open
@@ -134,38 +128,13 @@ export function UsageDialog({ onClose }: { readonly onClose: () => void }) {
           <DialogTitle>
             <T>Usage</T>
           </DialogTitle>
-          {hasQuotas ? (
-            <ToggleGroup
-              className="max-w-full [&>button]:h-auto [&>button]:min-h-6 [&>button]:min-w-0 [&>button]:shrink [&>button]:whitespace-normal [&>button]:wrap-anywhere"
-              aria-label={gt("Usage")}
-              value={[quotasOpen ? "quotas" : "overview"]}
-              onValueChange={([next]) => {
-                if (next) setShowQuotas(next === "quotas");
-              }}
-            >
-              <Toggle value="overview">{gt("Overview")}</Toggle>
-              <Toggle value="quotas">{gt("Provider quotas")}</Toggle>
-            </ToggleGroup>
-          ) : null}
           <DialogDescription>
-            {quotasOpen
-              ? gt(
-                  "Checks the accounts enabled in CodexBar on each host. These may differ from your chat account.",
-                )
-              : gt("Daily totals from the selected environments, using each host’s local dates.")}
+            {gt("Daily totals from the selected environments, using each host’s local dates.")}
           </DialogDescription>
         </DialogHeader>
-        {/* Preserve each scroll position and the manually fetched quota results. */}
-        <div hidden={quotasOpen} className="min-h-0 flex-1">
-          <DialogPanel>
-            <UsageContent view={view} />
-          </DialogPanel>
-        </div>
-        <div hidden={!quotasOpen} className="min-h-0 flex-1">
-          <DialogPanel>
-            <UsageQuotas view={view} />
-          </DialogPanel>
-        </div>
+        <DialogPanel>
+          <UsageContent view={view} />
+        </DialogPanel>
       </DialogContent>
     </Dialog>
   );

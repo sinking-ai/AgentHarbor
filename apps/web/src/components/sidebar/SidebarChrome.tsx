@@ -303,8 +303,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
       )}
       {!isOnUtilityPage ? (
         <>
-          <SidebarUsageButton />
           <SidebarQuotaSlot />
+          <SidebarUsageButton />
         </>
       ) : null}
       <SidebarThreadUndoNotice />

@@ -69,6 +69,6 @@ These T3 Code changes were adapted to this checkout.
 | Scheduled tasks                                         | Preserve weekday and interval cadence across clock changes and late polling.                                          | `9734cba6ce`, `4609234627`                             |
 | [Workflows](docs/user/workflows.md)                     | Anchor interval triggers to their due time, snapshot weekdays and issue labels, and validate options.                 | `a83ce09905`, `d200741650`, `48de72d4ea`, `cfb31f6018` |
 
-Use [CodexBar](https://github.com/steipete/CodexBar) for [provider quotas](docs/user/local-usage.md). Hosted T3 Connect, Jira and full cross-machine thread migration are outside this edition. Delegating a task to a linked machine remains supported.
+Check [plans and quotas](docs/user/local-usage.md) at the bottom of the desktop sidebar. The mobile app reads them through [CodexBar](https://github.com/steipete/CodexBar). Hosted T3 Connect, Jira and full cross-machine thread migration are outside this edition. Delegating a task to a linked machine remains supported.
 
 [Development guide](docs/operations/00_development.md) · [MIT license](LICENSE)

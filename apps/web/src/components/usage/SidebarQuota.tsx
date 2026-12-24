@@ -3,7 +3,6 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import {
   canQueryProviderSubscriptionUsage,
   formatSubscriptionUsageResetTime,
-  subscriptionUsageTone,
 } from "@t3tools/client-runtime/state/subscription-usage";
 import type { EnvironmentId, ServerProvider } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
@@ -17,7 +16,17 @@ import { useProviderSubscriptionUsage } from "../settings/useProviderSubscriptio
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { SidebarMenuButton, SidebarMenuItem, useSidebarVisibility } from "../ui/sidebar";
 import { Popover, PopoverTrigger, PopoverPopup, PopoverTitle } from "../ui/popover";
+import { ArrowLeftRightIcon, ChartNoAxesColumnIcon } from "lucide-react";
 import { Button } from "../ui/button";
+import { usageDialogOpen } from "./SidebarUsageButton";
+import {
+  accountName,
+  currentWindows,
+  OtherQuotaAccount,
+  QuotaAccount,
+  type SwitchOption,
+} from "./QuotaAccount";
+import { QuotaMeterFill, quotaPercent } from "./QuotaWindowRow";
 
 const quotaSlot = Atom.make<HTMLLIElement | null>(null);
 export function SidebarQuotaSlot() {
@@ -26,12 +35,11 @@ export function SidebarQuotaSlot() {
   return visible ? (
     <SidebarMenuItem
       ref={attach}
-      className="w-12 shrink-0 empty:hidden @max-[14.5rem]/footer:w-10"
+      className="peer/quota w-12 shrink-0 empty:hidden @max-[14.5rem]/footer:w-10"
     />
   ) : null;
 }
 
-type SwitchOption = { readonly model: string; readonly select: () => void };
 interface QuotaTarget {
   readonly environmentId: EnvironmentId;
   readonly provider: ServerProvider;
@@ -51,30 +59,6 @@ function eligible(p: ServerProvider) {
   );
 }
 
-function currentWindows(p: ServerProvider, now: number) {
-  const usage = p.subscriptionUsage;
-  if (!usage || usage.unavailable) return [];
-  return usage.windows
-    .filter((w) => !w.resetsAt || Date.parse(w.resetsAt) > now)
-    .sort((a, b) => b.usedPercent - a.usedPercent);
-}
-
-function meterColor(used: number, status?: "normal" | "warning" | "critical") {
-  const tone = subscriptionUsageTone(used, status);
-  return tone === "error"
-    ? "block h-full bg-error"
-    : tone === "warning"
-      ? "block h-full bg-warning"
-      : "block h-full bg-success";
-}
-
-function percent(used: number, showUsed: boolean, locale: string) {
-  return ((showUsed ? used : 100 - used) / 100).toLocaleString(locale, {
-    style: "percent",
-    maximumFractionDigits: 1,
-  });
-}
-
 export function SidebarQuota(props: QuotaTarget) {
   const slot = useAtomValue(quotaSlot);
   if (!slot || (!eligible(props.provider) && !props.providers?.some(eligible))) return null;
@@ -84,138 +68,6 @@ export function SidebarQuota(props: QuotaTarget) {
       {...props}
     />,
     slot,
-  );
-}
-
-type Check = ReturnType<typeof useProviderSubscriptionUsage>;
-interface RowProps {
-  readonly provider: ServerProvider;
-  readonly now: number;
-  readonly showUsed: boolean;
-  readonly current: boolean;
-  readonly pick: SwitchOption | null;
-  readonly close: () => void;
-  readonly backup: boolean;
-  readonly setBackup: (() => void) | null;
-}
-
-function OtherAccount({
-  environmentId,
-  ...props
-}: RowProps & { readonly environmentId: EnvironmentId }) {
-  const check = useProviderSubscriptionUsage({ environmentId, provider: props.provider });
-  return check.canManage ? <AccountRow {...props} check={check} /> : null;
-}
-
-function AccountRow({
-  provider,
-  check,
-  now,
-  showUsed,
-  current,
-  pick,
-  close,
-  backup,
-  setBackup,
-}: RowProps & { readonly check: Check }) {
-  const gt = useGT();
-  const locale = useLocale();
-  const windowLabel = useQuotaWindowLabel();
-  const { usage, canTrigger, triggerCheck, pending, cooldownSeconds, requestError } = check;
-  const windows = requestError ? [] : currentWindows(provider, now);
-  const name = provider.displayName ?? provider.driver;
-  return (
-    <section className="grid gap-2 border-t py-3 text-xs">
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-medium">
-            {name}{" "}
-            {current ? <span className="text-info-foreground">· {gt("Current")}</span> : null}
-          </div>
-          <div className="truncate text-muted-foreground">
-            {[provider.instanceId, usage?.plan].filter(Boolean).join(" · ")}
-          </div>
-        </div>
-        {canQueryProviderSubscriptionUsage(provider) ? (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!canTrigger}
-            onClick={() => void triggerCheck()}
-          >
-            {pending
-              ? gt("Checking...")
-              : cooldownSeconds > 0
-                ? gt("Check again in {seconds}s", { seconds: cooldownSeconds })
-                : gt("Refresh")}
-          </Button>
-        ) : null}
-      </div>
-      {windows.map((row) => {
-        const reset = row.resetsAt && formatSubscriptionUsageResetTime(row.resetsAt, locale, now);
-        return (
-          <div key={row.id} className="grid gap-1">
-            <div className="flex justify-between gap-2">
-              <span>{windowLabel(row.label)}</span>
-              <strong className="tabular-nums">{percent(row.usedPercent, showUsed, locale)}</strong>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted-foreground/15">
-              <span
-                className={meterColor(row.usedPercent, row.status)}
-                style={{ width: (showUsed ? row.usedPercent : 100 - row.usedPercent) + "%" }}
-              />
-            </div>
-            {reset ? (
-              <span className="text-muted-foreground">{gt("Resets {time}", { time: reset })}</span>
-            ) : null}
-          </div>
-        );
-      })}
-      {!usage?.unavailable && !requestError && usage?.extra ? (
-        <div>
-          {usage.extra.label} · {usage.extra.detail}
-        </div>
-      ) : null}
-      {!pending && !windows.length && (!usage?.extra || requestError || usage.unavailable) ? (
-        <span className="text-muted-foreground">
-          {requestError || usage ? gt("Quota unavailable") : gt("Not checked yet")}
-        </span>
-      ) : null}
-      {usage && !usage.unavailable && !requestError ? (
-        <span className="text-muted-foreground">
-          {gt("As of {time}", {
-            time: new Date(usage.checkedAt).toLocaleString(locale, {
-              dateStyle: "short",
-              timeStyle: "short",
-            }),
-          })}
-        </span>
-      ) : null}
-      {pick ? (
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={windows[0]?.usedPercent === 100}
-          onClick={() => {
-            close();
-            pick.select();
-          }}
-        >
-          {gt("Use {model} on this account", { model: pick.model })}
-        </Button>
-      ) : null}
-      {setBackup ? (
-        <Button
-          size="sm"
-          variant="ghost"
-          aria-pressed={backup}
-          disabled={!backup && windows[0]?.usedPercent === 100}
-          onClick={setBackup}
-        >
-          {backup ? gt("Remove backup") : gt("Switch once if this chat hits a limit")}
-        </Button>
-      ) : null}
-    </section>
   );
 }
 
@@ -233,6 +85,7 @@ function QuotaButton({
   const windowLabel = useQuotaWindowLabel();
   const now = Date.parse(useNowMinute() + ":00.000Z");
   const [open, setOpen] = useState(false);
+  const openUsage = useAtomSet(usageDialogOpen);
   const [backup, setBackup] = useState<{ id: string; model: string } | null>(null);
   const handled = useRef<string | null>(null);
   const [showUsed, setShowUsed] = useLocalStorage("agentharbor:quota-used", false, Schema.Boolean);
@@ -281,21 +134,25 @@ function QuotaButton({
   )
     return null;
   const limiting = supported && !requestError ? windows[0] : undefined;
-  const name = provider.displayName ?? provider.driver;
-  const format = (used: number) => percent(used, showUsed, locale);
+  const toggleUsed = () => setShowUsed((used) => !used);
+  const name = accountName(provider);
+  const format = (used: number) => quotaPercent(used, showUsed, locale);
   const label = (used: number) =>
     showUsed
       ? gt("{percent}% used", { percent: used })
       : gt("{percent} remaining", { percent: format(used) });
-  const title = gt("Provider quotas");
+  const title = gt("Usage");
   const summary = limiting
     ? [name, windowLabel(limiting.label), label(limiting.usedPercent), title].join(" · ")
     : title;
-  const rows = [...(supported ? [provider] : []), ...other].sort(
-    (a, b) =>
-      (currentWindows(b, now)[0]?.usedPercent ?? -1) -
-      (currentWindows(a, now)[0]?.usedPercent ?? -1),
-  );
+  const rows = [
+    ...(supported ? [provider] : []),
+    ...other.toSorted(
+      (a, b) =>
+        (currentWindows(b, now)[0]?.usedPercent ?? -1) -
+        (currentWindows(a, now)[0]?.usedPercent ?? -1),
+    ),
+  ];
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <SharedTooltipTrigger
@@ -352,31 +209,34 @@ function QuotaButton({
               </span>
               {limiting ? (
                 <span className="h-1 overflow-hidden rounded-full bg-sidebar-muted-foreground/20">
-                  <span
-                    className={meterColor(limiting.usedPercent, limiting.status)}
-                    style={{
-                      width: (showUsed ? limiting.usedPercent : 100 - limiting.usedPercent) + "%",
-                    }}
-                  />
+                  <QuotaMeterFill row={limiting} showUsed={showUsed} />
                 </span>
               ) : null}
             </span>
           </PopoverTrigger>
         }
       />
-      <PopoverPopup width="md" side="top" align="start" padding="compact">
-        <div className="flex items-center justify-between gap-1 pb-2">
+      <PopoverPopup width="lg" side="top" align="start" padding="compact">
+        <div className="flex items-center justify-between gap-2 pb-2">
           <PopoverTitle>{title}</PopoverTitle>
-          <Button
-            size="sm"
-            variant="outline"
-            aria-pressed={showUsed}
-            onClick={() => setShowUsed((v) => !v)}
-          >
-            {showUsed ? gt("Used") : gt("Remaining")}
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              size="micro"
+              variant="ghost-muted"
+              aria-label={
+                showUsed ? gt("Used. Show remaining quota") : gt("Remaining. Show used quota")
+              }
+              onClick={toggleUsed}
+            >
+              <ArrowLeftRightIcon />
+              {showUsed ? gt("Used") : gt("Remaining")}
+            </Button>
+            <span aria-hidden className="min-w-21 text-end text-2xs text-muted-foreground">
+              {gt("Until reset")}
+            </span>
+          </div>
         </div>
-        <div className="max-h-[min(62dvh,32rem)] overflow-y-auto">
+        <div className="-mx-3 grid max-h-[min(62dvh,32rem)] grid-cols-1 content-start gap-1.5 overflow-y-auto px-1">
           {rows.map((p) => {
             const current = p.instanceId === provider.instanceId;
             const pick = open && !current ? (switchFor?.(p) ?? null) : null;
@@ -384,23 +244,40 @@ function QuotaButton({
             const props = {
               provider: p,
               current,
+              ambiguous: rows.some(
+                (o) => o.instanceId !== p.instanceId && accountName(o) === accountName(p),
+              ),
               showUsed,
+              toggleUsed,
               now,
               pick,
               close: () => setOpen(false),
               backup: selected,
-              setBackup: selected
-                ? () => setBackup(null)
-                : allowBackup && supported && pick
-                  ? () => setBackup({ id: p.instanceId, model: pick.model })
+              setBackup:
+                selected || (allowBackup && supported && pick)
+                  ? (on: boolean) =>
+                      setBackup(on && pick ? { id: p.instanceId, model: pick.model } : null)
                   : null,
             };
             return current ? (
-              <AccountRow key={p.instanceId} {...props} check={check} />
+              <QuotaAccount key={p.instanceId} {...props} check={check} />
             ) : (
-              <OtherAccount key={p.instanceId} {...props} environmentId={environmentId} />
+              <OtherQuotaAccount key={p.instanceId} {...props} environmentId={environmentId} />
             );
           })}
+        </div>
+        <div className="mt-1.5 grid border-t pt-1.5">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setOpen(false);
+              openUsage(true);
+            }}
+          >
+            <ChartNoAxesColumnIcon />
+            {gt("Token usage and cost")}
+          </Button>
         </div>
       </PopoverPopup>
     </Popover>

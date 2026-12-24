@@ -110,7 +110,12 @@ function readCodexCredits(
   if (!credits.hasCredits && !balance) return undefined;
   return {
     label: "Credits",
-    ...(balance ? { detail: balance } : { detail: "Available" }),
+    // Codex sends ten decimals. A balance with a currency sign is not a number and stays as sent.
+    detail: balance
+      ? Number.isFinite(+balance)
+        ? `${+(+balance).toFixed(2)}`
+        : balance
+      : "Available",
   };
 }
 
